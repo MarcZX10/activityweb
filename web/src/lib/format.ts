@@ -134,3 +134,10 @@ export function metricParts(text: string | null | undefined): { text: string; me
 	if (last < text.length) out.push({ text: text.slice(last), metric: false });
 	return out;
 }
+
+/** Solid progress colour: red when low, through amber and yellow, to green when nearly complete. */
+export function progressColor(value: number | null | undefined): string {
+	const v = Math.max(0, Math.min(100, value ?? 0));
+	const hue = 25 + (v / 100) * 120;
+	return `oklch(0.72 0.17 ${hue.toFixed(1)})`;
+}

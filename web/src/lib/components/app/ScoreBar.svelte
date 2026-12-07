@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { progressColor } from '#lib/format.js';
 	let { value, label = 'Score', class: className = '' }: { value: number | null; label?: string; class?: string } = $props();
 </script>
 
@@ -11,5 +12,5 @@
 	aria-valuenow={value ?? undefined}
 	aria-valuetext={value === null ? 'Not measured' : `${value} of 100`}
 >
-	<span style:width="{value ?? 0}%"></span>
+	<span style:width="{value ?? 0}%" style:background={progressColor(value)}></span>
 </div>

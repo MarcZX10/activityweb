@@ -46,7 +46,7 @@
 			</span>
 			<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
 				<span class="flex items-baseline justify-end gap-1.5">
-					<span class="type-heading text-[22px] tabular-nums">{s ?? '–'}</span>
+					<span class="type-heading text-[22px] tabular-nums">{s ?? '–'}{#if s !== null}<span class="text-[15px] text-text-2">%</span>{/if}</span>
 					{#if build.scoreDelta}
 						<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
 					{/if}
@@ -88,7 +88,7 @@
 		</span>
 		<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
 			<span class="flex items-baseline justify-end gap-1.5">
-				<span class="type-heading text-[20px] tabular-nums">{s ?? '–'}</span>
+				<span class="type-heading text-[20px] tabular-nums">{s ?? '–'}{#if s !== null}<span class="text-[14px] text-text-2">%</span>{/if}</span>
 				{#if build.scoreDelta}
 					<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
 				{/if}

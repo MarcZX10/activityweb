@@ -1,8 +1,6 @@
 <script lang="ts">
 	import LogoMark from './LogoMark.svelte';
-	import CreatorChip from './CreatorChip.svelte';
 
-	const creators = ['tlafinas', 'nathanRdev'];
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import SearchIcon from '@lucide/svelte/icons/search';
@@ -47,17 +45,6 @@
 </script>
 
 <div class="flex min-h-dvh flex-col bg-stage">
-	<!-- Creators strip -->
-	<div class="border-b border-line bg-toolbar-bg">
-		<div class="site-container flex h-8 items-center justify-center gap-2 text-[11.5px] text-text-3">
-			<span>Created by</span>
-			{#each creators as handle, i (handle)}
-				{#if i}<span aria-hidden="true">&amp;</span>{/if}
-				<CreatorChip {handle} small />
-			{/each}
-		</div>
-	</div>
-
 	<!-- Top bar -->
 	<header class="sticky top-0 z-40 border-b border-line bg-titlebar">
 		<div class="site-container flex h-16 items-center gap-4">

@@ -9,6 +9,7 @@
 	import Confidence from '#lib/components/app/Confidence.svelte';
 	import Cover from '#lib/components/app/Cover.svelte';
 	import Metrics from '#lib/components/app/Metrics.svelte';
+	import CreatorChip from '#lib/components/app/CreatorChip.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
 	import { ago, osLabel, vendorLabel } from '#lib/format.js';
 	import PlugIcon from '@lucide/svelte/icons/plug-zap';
@@ -55,6 +56,15 @@
 	</div>
 {:else}
 	<div use:reveal class="site-container flex flex-col pb-20 pt-6 phone:pt-10">
+		<!-- Creator credit, just above the hero -->
+		<div class="mb-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11.5px] text-text-3" data-reveal>
+			<span>Created by</span>
+			{#each ['tlafinas', 'nathanRdev'] as handle, i (handle)}
+				{#if i}<span aria-hidden="true">&amp;</span>{/if}
+				<CreatorChip {handle} small />
+			{/each}
+		</div>
+
 		<!-- Hero: centred, the only mesh on the page (R-002) -->
 		<section class="mesh-hero items-center px-6 pb-20 pt-14 text-center phone:pb-36 phone:pt-20" data-reveal>
 			<p class="type-eyebrow hero-eyebrow">{today} · {o.counts.builds} builds tracked</p>
@@ -121,7 +131,7 @@
 			<div class="mx-auto mt-8 grid w-full max-w-[900px] grid-cols-1 gap-[18px] md:grid-cols-3">
 				<Card.Root href="/builds/{top.id}" class="md:col-span-1">
 					<p class="type-eyebrow">actiVIty score</p>
-					<p class="type-number m-0 mt-1" use:countUp={top.score?.value ?? null}>{top.score?.value ?? '–'}</p>
+					<p class="m-0 mt-1 flex items-baseline gap-0.5"><span class="type-number" use:countUp={top.score?.value ?? null}>{top.score?.value ?? '–'}</span>{#if top.score}<span class="type-heading text-[22px] text-text-2">%</span>{/if}</p>
 					<Confidence score={top.score} />
 					<ScoreBar value={top.score?.value ?? null} label="actiVIty score" class="mt-auto" />
 				</Card.Root>
@@ -129,7 +139,7 @@
 					{@const best = o.bestVerified[v as 'nvidia' | 'amd']}
 					<Card.Root href={best ? `/builds/${best.id}` : undefined}>
 						<p class="type-eyebrow">Best verified · {label}</p>
-						<p class="type-number m-0 mt-1" use:countUp={best?.score ?? null}>{best?.score ?? '–'}</p>
+						<p class="m-0 mt-1 flex items-baseline gap-0.5"><span class="type-number" use:countUp={best?.score ?? null}>{best?.score ?? '–'}</span>{#if best}<span class="type-heading text-[22px] text-text-2">%</span>{/if}</p>
 						<p class="m-0 text-[13px] text-text-2">{best ? best.name : 'No verified build yet'}</p>
 						<ScoreBar value={best?.score ?? null} label="Best verified {label} score" class="mt-auto" />
 					</Card.Root>

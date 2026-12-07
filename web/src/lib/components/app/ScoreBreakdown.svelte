@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Metrics from './Metrics.svelte';
 	import type { Score } from '#lib/api.js';
-	import { basisLabel } from '#lib/format.js';
+	import { progressColor, basisLabel } from '#lib/format.js';
 
 	let { score }: { score: Score } = $props();
 </script>
@@ -13,11 +13,11 @@
 				<span class="text-[14px] font-semibold">{p.label}</span>
 				<span class="text-[12px] text-text-3">{Math.round(p.weight * 100)}% of the score</span>
 			</span>
-			<span class="text-right text-[14px] font-semibold tabular-nums">{p.value === null ? 'Not measured' : Math.round(p.value)}</span>
+			<span class="text-right text-[14px] font-semibold tabular-nums">{p.value === null ? 'Not measured' : `${Math.round(p.value)}%`}</span>
 			<div class="col-span-2 mesh-bar" role="progressbar" aria-label={p.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.value ?? undefined}>
-				<span style:width="{p.value ?? 0}%"></span>
+				<span style:width="{p.value ?? 0}%" style:background={progressColor(p.value)}></span>
 			</div>
-			<span class="col-span-2 text-[12px] text-text-3">{#if p.basis}{basisLabel(p.basis)} · {/if}<Metrics text={p.note} /></span>
+			<span class="col-span-2 text-[12px] text-text-3">{#if p.basis}{`${basisLabel(p.basis)} · `}{/if}<Metrics text={p.note} /></span>
 		</div>
 	{/each}
 </div>
