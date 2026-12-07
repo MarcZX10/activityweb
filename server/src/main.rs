@@ -1,6 +1,7 @@
 //! actiVIty server: JSON API, repo tracker and the static SvelteKit build, in one binary.
 
 mod api;
+mod news;
 mod score;
 mod seed;
 mod tracker;
@@ -54,7 +55,20 @@ async fn main() -> Result<()> {
         tracker.clone().spawn(Duration::from_secs(poll_secs));
     }
 
-    let state = api::AppState { pool, tracker, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled };
+    // Creator news from X. Off unless X_BEARER_TOKEN is set (the X API charges per post read).
+    let handles: Vec<String> = var("X_HANDLES")
+        .unwrap_or_else(|| "nathanRdev,tlafinas".into())
+        .split(',')
+        .map(|h| h.trim().trim_start_matches('@').to_string())
+        .filter(|h| !h.is_empty())
+        .collect();
+    let news = news::News::new(var("X_BEARER_TOKEN"), handles);
+    let news_secs: u64 = var("X_POLL_SECONDS").and_then(|v| v.parse().ok()).unwrap_or(1800);
+    if tracker_enabled {
+        news.clone().spawn(Duration::from_secs(news_secs));
+    }
+
+    let state = api::AppState { pool, tracker, news, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled };
     let web_dir = var("WEB_DIR").unwrap_or_else(|| "../web/build".into());
     let spa = ServeDir::new(&web_dir).fallback(ServeFile::new(format!("{web_dir}/index.html")));
 

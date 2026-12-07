@@ -8,7 +8,7 @@
 	href="https://x.com/{handle}"
 	target="_blank"
 	rel="noopener noreferrer"
-	class="inline-flex items-center rounded-full font-semibold transition-colors duration-150 {small
+	class="inline-flex w-fit items-center rounded-full font-semibold transition-colors duration-150 {small
 		? 'gap-1.5 text-[11.5px] text-text-2 hover:text-text'
 		: 'h-9 gap-2 border border-line bg-panel py-1 pl-1 pr-3 text-[13px] text-text hover:border-line-strong hover:bg-hover'}"
 >

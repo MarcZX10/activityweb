@@ -56,6 +56,9 @@ All settings are environment variables; see `server/.env.example`.
 | `WEB_DIR` | `../web/build` | Built front end to serve. |
 | `GITHUB_TOKEN` | none | Read-only token. Without it the tracker checks hourly to stay under GitHub's anonymous limit. |
 | `POLL_SECONDS` | 300 with a token, 3600 without | How often the tracker runs. |
+| `X_BEARER_TOKEN` | none | X API app token for the "From the creators" posts. Without it the site shows X's own embedded timelines instead. The X API bills per post read (about $0.005 each); the server only asks for posts newer than the last one it saw, so this stays at cents a month. |
+| `X_HANDLES` | `nathanRdev,tlafinas` | Accounts whose latest posts are shown. |
+| `X_POLL_SECONDS` | 1800 | How often to check X for new posts. |
 | `TRACKER` | `on` | `off` turns the tracker off. |
 | `EDITOR_TOKEN` | none | Turns on the editor API. |
 

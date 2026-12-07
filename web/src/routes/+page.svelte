@@ -10,6 +10,7 @@
 	import Cover from '#lib/components/app/Cover.svelte';
 	import Metrics from '#lib/components/app/Metrics.svelte';
 	import CreatorChip from '#lib/components/app/CreatorChip.svelte';
+	import CreatorNews from '#lib/components/app/CreatorNews.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
 	import { ago, osLabel, vendorLabel } from '#lib/format.js';
 	import PlugIcon from '@lucide/svelte/icons/plug-zap';
@@ -150,6 +151,9 @@
 			</div>
 			</div>
 		{/if}
+
+		<!-- Creator news from X -->
+		<CreatorNews />
 
 		<!-- Feature columns -->
 		<div class="mt-24" data-reveal>
