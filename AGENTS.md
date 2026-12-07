@@ -16,6 +16,7 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 | `server/src/og.rs` | Serves the HTML shell with per-route Open Graph / Twitter tags (link previews). | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md#open-graph-link-preview-images) |
 | `research/buildwatch/` | Seed data (`builds.json`) and estimator model (`estimator-model.json`). Compiled into the binary. | [`docs/tracking/seed-data.md`](docs/tracking/seed-data.md) |
 | `brand/` | Discord icon (SVG/PNG), PNG masters of the link-preview cards (`brand/og/`). | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
+| `.github/workflows/deploy.yml`, `deploy/` | Auto-deploy: build, check and ship to the server on every push to `main`; systemd units, server setup and deploy scripts. | [`docs/ops/auto-deploy.md`](docs/ops/auto-deploy.md) |
 | `web/scripts/build-preview.sh` | Fully static preview build with snapshot data. | [`docs/ops/preview-build.md`](docs/ops/preview-build.md) |
 
 ## Where to look for...
@@ -37,7 +38,8 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 | Hardware estimator, countdown | [`docs/tracking/estimator.md`](docs/tracking/estimator.md) |
 | X posts / Discord banner | [`docs/tracking/x-feed.md`](docs/tracking/x-feed.md), [`docs/tracking/discord-banner.md`](docs/tracking/discord-banner.md) |
 | Run locally, checks before pushing | [`docs/ops/local-dev.md`](docs/ops/local-dev.md) |
-| Deploy (OCI + nginx, planned) | [`docs/ops/deploy.md`](docs/ops/deploy.md) |
+| Deploy (OCI + nginx) | [`docs/ops/deploy.md`](docs/ops/deploy.md) |
+| Auto-deploy on push, deploy secrets, failed deploys | [`docs/ops/auto-deploy.md`](docs/ops/auto-deploy.md) |
 | Name, logo, icons | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
 | Link previews (Open Graph / Twitter cards, `SITE_URL`) | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md#open-graph-link-preview-images), `server/src/og.rs` |
 | Pin X posts without the X API | [`docs/tracking/x-feed.md`](docs/tracking/x-feed.md#pinned-posts-editor-api) |
@@ -69,7 +71,7 @@ cd server && cargo test                # score.rs and seed.rs unit tests
 cd server && cargo run --release -- sync   # one tracker run, then exit
 ```
 
-There is no CI. Run `pnpm check`, `pnpm build` and `cargo test` before pushing.
+Run `pnpm check`, `pnpm build` and `cargo test` before pushing. Every push to `main` also runs them in `.github/workflows/deploy.yml` and, if they pass, deploys to the server ([`docs/ops/auto-deploy.md`](docs/ops/auto-deploy.md)). A push to `main` goes live within minutes.
 
 ## Working in this repo
 

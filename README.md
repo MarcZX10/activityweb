@@ -97,7 +97,9 @@ curl -X POST https://your.host/api/editor/news \
 
 ## Deploying (Oracle Cloud)
 
-nginx is left for the server set-up. The app needs only:
+Every push to `main` is built, checked and deployed by GitHub Actions (`.github/workflows/deploy.yml`). One-time server setup (`deploy/server-setup.sh`) and the GitHub secrets to add are in [`docs/ops/auto-deploy.md`](docs/ops/auto-deploy.md); nginx and TLS in [`docs/ops/deploy.md`](docs/ops/deploy.md).
+
+By hand, the app needs only:
 
 1. `pnpm build` in `web/` and copy `web/build` to `WEB_DIR`.
 2. `cargo build --release` in `server/` and copy `server/target/release/activity-server`.

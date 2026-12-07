@@ -1,0 +1,10 @@
+# /etc/systemd/system/activity-backup.timer
+[Unit]
+Description=Daily actiVIty SQLite backup
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target

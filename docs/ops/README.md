@@ -20,12 +20,14 @@ How actiVIty is built, run, previewed and deployed, plus where the brand assets 
 | `research/buildwatch/builds.json` | Seed data, embedded in the binary by `include_str!` in `server/src/seed.rs`. |
 | `brand/` | Discord server icon (`discord-icon.svg`, `discord-icon.png`) and PNG masters of the link-preview cards (`og/`). |
 | `web/static/` | `favicon.svg`, `robots.txt` (allow all), `og/*.jpg` link-preview cards. |
+| `.github/workflows/deploy.yml` | Builds, checks and deploys on every push to `main`. See [auto-deploy.md](auto-deploy.md). |
+| `deploy/` | systemd units, sudoers rule, `server-setup.sh` (one-time) and `remote-deploy.sh` (runs on each deploy). |
 | `.gitignore` | Ignores `server/target/`, `*.db`, `*.db-shm`, `*.db-wal`, `web/build/`, `web/build-preview/`, `.env*` (except `.env.example`). |
 
 ## Shape of the system
 
 ```
-browser ──> (nginx, planned) ──> activity-server (127.0.0.1:8080)
+browser ──> nginx ──> activity-server (127.0.0.1:8080)
                                    ├── /api/*         JSON API (server/src/api.rs)
                                    ├── everything else  static files from WEB_DIR; page routes get index.html with per-route OG tags (og.rs)
                                    ├── tracker loop     GitHub/Gitea polling every POLL_SECONDS
@@ -55,6 +57,7 @@ Front-end work: `pnpm dev` in `web/` (port 5173) with the server running on 8080
 |---|---|
 | [local-dev.md](local-dev.md) | Toolchain, first run, dev loop and proxy, pre-push checks, common failures. |
 | [preview-build.md](preview-build.md) | `build-preview.sh`, how the preview differs, hosting it, screenshots. |
+| [auto-deploy.md](auto-deploy.md) | GitHub Actions deploy on every push to `main`: server setup, secrets, rollback. |
 | [deploy.md](deploy.md) | Production shape, env vars, the planned OCI VM + nginx + systemd setup, backups, upgrades. |
 | [brand-assets.md](brand-assets.md) | The actiVIty name and wordmark, the AV mark, favicon, Discord icon, OG images, NCF brand assets and licences. |
 
@@ -73,7 +76,7 @@ See [brand-assets.md](brand-assets.md).
 - The binary does **not** load a `.env` file (no `dotenv` crate). `server/.env.example` says "Copy to .env ... or set these in the systemd unit"; only the second works unless you export the variables yourself (or use systemd `EnvironmentFile=`).
 - `server/.env.example` lists only `BIND`, `DATABASE_URL`, `WEB_DIR`, `GITHUB_TOKEN`, `POLL_SECONDS`, `EDITOR_TOKEN`, `TRACKER`, `RUST_LOG`. The server also reads `X_BEARER_TOKEN`, `X_HANDLES`, `X_POLL_SECONDS` and `DISCORD_INVITE` (documented in the top-level `README.md`).
 - `TRACKER=off` disables all three background loops (tracker, X news, Discord), not only the repo tracker (`tracker_enabled` gates all of them in `server/src/main.rs`).
-- nginx/OCI deployment is described in prose only; no nginx config, systemd unit or deploy script is in the repo.
+- Deploys run from `.github/workflows/deploy.yml` with the systemd units and scripts in `deploy/` ([auto-deploy.md](auto-deploy.md)). There is still no nginx config in the repo; [deploy.md](deploy.md) has one to copy.
 
 ## Related
 

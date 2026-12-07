@@ -1,0 +1,34 @@
+# /etc/systemd/system/activity.service
+# Installed by deploy/server-setup.sh. Runs whichever release /opt/activity/current points at.
+[Unit]
+Description=actiVIty server (API, tracker, static web)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=activity
+Group=activity
+EnvironmentFile=/etc/activity/activity.env
+# Set here so the auto-deploy layout always wins over the env file.
+Environment=WEB_DIR=/opt/activity/current/web
+WorkingDirectory=/var/lib/activity
+ExecStart=/opt/activity/current/activity-server
+Restart=on-failure
+RestartSec=5
+# Creates /var/lib/activity owned by User=
+StateDirectory=activity
+StateDirectoryMode=0750
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/activity
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

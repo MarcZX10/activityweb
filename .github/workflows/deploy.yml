@@ -1,0 +1,136 @@
+# Build, check and deploy actiVIty on every push to main.
+# Setup and secrets: docs/ops/auto-deploy.md
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'brand/**'
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits for the running one instead of cancelling it mid-swap.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Asks the server for its CPU architecture so the binary is built on a matching runner.
+  # Without DEPLOY_HOST set, it builds and checks only (x86_64) and skips the deploy.
+  target:
+    runs-on: ubuntu-24.04
+    outputs:
+      deploy: ${{ steps.probe.outputs.deploy }}
+      arch: ${{ steps.probe.outputs.arch }}
+    steps:
+      - id: probe
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "::notice::Deploy secrets not set (DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS). Building and checking only."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "arch=x86_64" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          install -d -m 0700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 0600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          arch=$(ssh -i ~/.ssh/deploy_key -p "${DEPLOY_PORT:-22}" -o BatchMode=yes -o ConnectTimeout=15 \
+            "${DEPLOY_USER:-deploy}@$DEPLOY_HOST" uname -m)
+          case "$arch" in
+            x86_64|aarch64) ;;
+            *) echo "::error::Unsupported server architecture: $arch"; exit 1 ;;
+          esac
+          echo "Server architecture: $arch"
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+          echo "arch=$arch" >> "$GITHUB_OUTPUT"
+
+  build-deploy:
+    needs: target
+    # Native runner for the server's architecture (arm64 runners are free for public repos).
+    runs-on: ${{ needs.target.outputs.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    env:
+      RUST_TARGET: ${{ needs.target.outputs.arch }}-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@v6
+
+      # ---- web ----
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: web install
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+      - name: web check
+        working-directory: web
+        run: pnpm check
+      - name: web build
+        working-directory: web
+        run: pnpm build
+
+      # ---- server (static musl binary: runs on any Linux distro) ----
+      - name: musl toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q musl-tools
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ env.RUST_TARGET }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+          key: ${{ env.RUST_TARGET }}
+      - name: server tests
+        working-directory: server
+        run: cargo test --locked --target "$RUST_TARGET"
+      - name: server build
+        working-directory: server
+        run: cargo build --release --locked --target "$RUST_TARGET"
+
+      - name: package release
+        run: |
+          mkdir -p stage
+          cp "server/target/$RUST_TARGET/release/activity-server" stage/
+          strip stage/activity-server || true
+          cp -r web/build stage/web
+          tar -czf release.tgz -C stage .
+          ls -lh release.tgz
+
+      # ---- deploy ----
+      - name: deploy
+        if: needs.target.outputs.deploy == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 0700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 0600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          SSH="ssh -i $HOME/.ssh/deploy_key -p ${DEPLOY_PORT:-22} -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15"
+          DEST="${DEPLOY_USER:-deploy}@$DEPLOY_HOST"
+          RELEASE_ID="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+          echo "Uploading release $RELEASE_ID"
+          $SSH "$DEST" "cat > /opt/activity/incoming/$RELEASE_ID.tgz" < release.tgz
+          $SSH "$DEST" "bash -s -- $RELEASE_ID" < deploy/remote-deploy.sh
+
+      - name: cleanup key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

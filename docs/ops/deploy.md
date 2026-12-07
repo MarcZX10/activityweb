@@ -4,7 +4,7 @@ Production shape (one Rust binary + static web build + one SQLite file) and the 
 
 > Read this when: you are deploying, upgrading or backing up the production server, or changing anything that affects runtime config.
 
-**Status: the Oracle Cloud (OCI) + nginx + systemd setup below is PLANNED and NOT in the repo.** The repo contains no nginx config, systemd unit, deploy script or CI. The top-level `README.md` only says: build the web, build the binary, run under systemd, point nginx at `BIND` ("nginx is left for the server set-up"). Everything under "Recommended setup" is a proposal consistent with the code, not something already running.
+**Status: deploys are automated.** Every push to `main` is built, checked and shipped by `.github/workflows/deploy.yml` with the systemd units and scripts in `deploy/`; setup, secrets and failure handling are in [auto-deploy.md](auto-deploy.md). With auto-deploy, the binary and web build live in `/opt/activity/releases/<id>/` behind the symlink `/opt/activity/current` (not `/opt/activity/activity-server` and `/opt/activity/web` as in the manual layout below), and steps 2 to 4 below are done by `deploy/server-setup.sh`. nginx and TLS (steps 1, 5, 6) are still yours to set up; no nginx config is in the repo. Whether the server is live is not recorded here.
 
 ## Key files
 
@@ -52,7 +52,7 @@ Read in `server/src/main.rs` via `var()` (empty or whitespace-only values count 
 
 `X_BEARER_TOKEN`, `X_HANDLES`, `X_POLL_SECONDS` and `DISCORD_INVITE` are missing from `server/.env.example`; add them to the env file by hand if you need non-defaults.
 
-## Recommended setup (planned): OCI VM + systemd + nginx + certbot
+## Recommended setup: OCI VM + systemd + nginx + certbot
 
 ### 1. VM
 
@@ -206,7 +206,7 @@ sudo -u activity sqlite3 /var/lib/activity/activity.db \
 sudo -u activity sqlite3 /var/backups/activity/activity-<stamp>.db "PRAGMA integrity_check;"
 ```
 
-Schedule it with a systemd timer (planned, not in repo):
+Schedule it with a systemd timer (in the repo as `deploy/activity-backup.service` and `deploy/activity-backup.timer`, installed by `deploy/server-setup.sh`; the version there keeps timestamped files and also runs before every deploy):
 
 ```ini
 # /etc/systemd/system/activity-backup.service
@@ -228,6 +228,8 @@ Copy backups off the VM too (OCI Object Storage via `oci os object put`, or `rsy
 **Restore:** `systemctl stop activity`; move the current `activity.db`, `activity.db-wal`, `activity.db-shm` aside; copy the backup to `/var/lib/activity/activity.db`; `chown activity:activity`; `systemctl start activity`.
 
 ## Upgrade steps
+
+With auto-deploy these happen on every push to `main` (see [auto-deploy.md](auto-deploy.md)). The manual steps below are for a server without it.
 
 1. Build: `cd web && pnpm install --frozen-lockfile && pnpm build`; `cd server && cargo build --release` (on the VM or for its architecture).
 2. Back up the DB (above). Migrations run automatically on start and are forward-only; the backup is your rollback.
@@ -257,6 +259,7 @@ Downtime is a few seconds. Old browser tabs keep working for the hashed assets t
 ## Related
 
 - [README.md](README.md)
+- [auto-deploy.md](auto-deploy.md)
 - [local-dev.md](local-dev.md)
 - [preview-build.md](preview-build.md)
 - [../backend/config.md](../backend/config.md)

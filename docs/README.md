@@ -60,7 +60,8 @@ Agent-oriented documentation for every part of the site. Each file opens with a 
 | [ops/README.md](ops/README.md) | Build, run and deploy overview. |
 | [ops/local-dev.md](ops/local-dev.md) | Prerequisites, dev loop, checks before pushing, common failures. |
 | [ops/preview-build.md](ops/preview-build.md) | The static `PREVIEW=1` build and how to host it. |
-| [ops/deploy.md](ops/deploy.md) | Production shape and the planned OCI + nginx + systemd setup, backups, upgrades. |
+| [ops/auto-deploy.md](ops/auto-deploy.md) | Deploy on every push to `main` (GitHub Actions): server setup, secrets, rollback. |
+| [ops/deploy.md](ops/deploy.md) | Production shape and the OCI + nginx + systemd setup, backups, upgrades. |
 | [ops/brand-assets.md](ops/brand-assets.md) | actiVIty name and wordmark, logo, favicon, Discord icon, OG images, licences. |
 
 ## Keeping these docs true

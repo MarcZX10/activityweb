@@ -79,7 +79,7 @@ cd web && pnpm dev
 | `cargo clippy` | `server/` | Optional; no lint config or CI enforces it. |
 | `bash scripts/build-preview.sh` | `web/` | Only if you touched `api.ts`, routing, `nav.ts` or anything gated by `__PREVIEW__`. Needs `cargo build --release` first. |
 
-There is no CI configuration in the repo, so nothing runs these automatically.
+The deploy workflow (`.github/workflows/deploy.yml`) runs `pnpm check`, `pnpm build` and `cargo test` on every push to `main` and only deploys if they pass, but run them locally first: a failing push is still on `main`. See [auto-deploy.md](auto-deploy.md).
 
 ## Common failures
 

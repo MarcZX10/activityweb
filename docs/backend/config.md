@@ -45,7 +45,7 @@ Build-time inputs (not env): `research/buildwatch/builds.json` and `research/bui
 
 Local development (from `server/`): nothing needed. Defaults give `./activity.db`, `../web/build`, port 8080, tracker on hourly. Set `TRACKER=off` to avoid network calls; set `GITHUB_TOKEN` for 5-minute polling.
 
-Production: copy `server/.env.example`, fill in tokens, point systemd at it (`EnvironmentFile=/etc/activity.env`), and add `X_BEARER_TOKEN`/`X_HANDLES`/`DISCORD_INVITE` if needed (missing from the example). See [../ops/deploy.md](../ops/deploy.md).
+Production: `deploy/server-setup.sh` writes a template to `/etc/activity/activity.env` (loaded by `EnvironmentFile=` in `deploy/activity.service`, which also sets `WEB_DIR=/opt/activity/current/web`); fill in `SITE_URL` and tokens there. See [../ops/auto-deploy.md](../ops/auto-deploy.md) and [../ops/deploy.md](../ops/deploy.md).
 
 ## Adding a setting
 

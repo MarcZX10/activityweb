@@ -1,0 +1,3 @@
+# /etc/sudoers.d/activity-deploy (mode 0440). Installed by deploy/server-setup.sh.
+# The GitHub Actions deploy user may only back up the DB and restart the service.
+deploy ALL=(root) NOPASSWD: /usr/bin/systemctl start activity-backup.service, /usr/bin/systemctl restart activity.service

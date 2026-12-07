@@ -1,0 +1,11 @@
+# /etc/systemd/system/activity-backup.service
+# WAL-safe online backup of the SQLite DB. Run daily by activity-backup.timer
+# and before every auto-deploy (deploy/remote-deploy.sh). Keeps 14 days.
+[Unit]
+Description=actiVIty SQLite backup
+
+[Service]
+Type=oneshot
+User=activity
+Group=activity
+ExecStart=/bin/sh -c 'db=/var/lib/activity/activity.db; [ -f "$db" ] || { echo "no database yet, skipping"; exit 0; }; out=/var/backups/activity/activity-$(date +%%F-%%H%%M%%S).db; sqlite3 "$db" ".backup $out" && echo "backup written: $out" && find /var/backups/activity -name "activity-*.db" -mtime +14 -delete'
