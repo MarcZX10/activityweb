@@ -139,8 +139,22 @@ pub fn avatar(v: Option<&str>) -> Option<String> {
     Some(format!("https://raw.githubusercontent.com/Traizeryt/websiteport/main/{}", v.trim_start_matches("./")))
 }
 
-fn vendors(v: &str) -> String {
-    let list: Vec<&str> = match v { "both" | "nvidia+amd" => vec!["nvidia", "amd"], x => vec![x] };
+/// `vendor` is a string (`"nvidia"`, `"amd"`, `"both"`, `"nvidia+amd"`) or an array of them
+/// (JAXE: `["nvidia", "amd"]`). Missing or empty means NVIDIA.
+fn vendors(v: &Value) -> String {
+    let mut list: Vec<&str> = Vec::new();
+    let mut add = |s: &str| {
+        let parts: &[&str] = match s.trim() { "both" | "nvidia+amd" => &["nvidia", "amd"], "nvidia" => &["nvidia"], "amd" => &["amd"], _ => &[] };
+        for p in parts {
+            if !list.contains(p) { list.push(p); }
+        }
+    };
+    match v {
+        Value::Array(items) => items.iter().filter_map(Value::as_str).for_each(&mut add),
+        Value::String(s) => add(s),
+        _ => {}
+    }
+    if list.is_empty() { list.push("nvidia"); }
     serde_json::to_string(&list).unwrap()
 }
 
@@ -194,7 +208,7 @@ pub async fn seed(pool: &SqlitePool, json: &str) -> Result<()> {
         )
         .bind(&id).bind(&name).bind(p["author"].as_str().unwrap_or(""))
         .bind(avatar(p["avatar"].as_str()))
-        .bind(vendors(p["vendor"].as_str().unwrap_or("nvidia")))
+        .bind(vendors(&p["vendor"]))
         .bind(p["os"].as_str().unwrap_or("windows"))
         .bind(&url).bind(p["releasesUrl"].as_str())
         .bind(repo.as_ref().map(|r| r.host.clone()))
@@ -252,7 +266,7 @@ pub async fn seed(pool: &SqlitePool, json: &str) -> Result<()> {
             )
             .bind(&id).bind(rec["name"].as_str().unwrap_or(name)).bind(rec["author"].as_str().unwrap_or(""))
             .bind(avatar(rec["avatar"].as_str()))
-            .bind(vendors(rec["vendor"].as_str().unwrap_or("nvidia")))
+            .bind(vendors(&rec["vendor"]))
             .bind(rec["os"].as_str().unwrap_or("windows"))
             .bind(&url).bind(repo.as_ref().map(|r| r.host.clone()))
             .bind(rec["desc"].as_str().unwrap_or("")).bind(rec["details"].as_str().unwrap_or(""))
@@ -375,5 +389,13 @@ mod tests {
         assert_eq!(repo_ref("https://git.leonida.now/leonida/mandy/releases").unwrap().key, "git.leonida.now/leonida/mandy");
         assert_eq!(repo_ref("https://discord.gg/xyz").unwrap().kind, "untracked");
         assert_eq!(slug("KLBF Lab"), "klbf-lab");
+    }
+
+    #[test]
+    fn reads_vendor_strings_and_arrays() {
+        assert_eq!(vendors(&serde_json::json!(["nvidia", "amd"])), r#"["nvidia","amd"]"#);
+        assert_eq!(vendors(&serde_json::json!("both")), r#"["nvidia","amd"]"#);
+        assert_eq!(vendors(&serde_json::json!("amd")), r#"["amd"]"#);
+        assert_eq!(vendors(&Value::Null), r#"["nvidia"]"#);
     }
 }

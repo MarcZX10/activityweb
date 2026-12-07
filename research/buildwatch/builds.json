@@ -116,20 +116,20 @@
       "name": "larpcity",
       "author": "gamingwithhomie",
       "avatar": "https://github.com/gamingwithhomie.png?size=88",
-      "score": 93,
+      "score": 83,
       "status": "Playable",
       "vendor": "nvidia",
       "os": "windows",
       "verified": true,
       "url": "https://github.com/gamingwithhomie/larp",
-      "updated": "2026-12-07T18:53:00Z",
-      "desc": "#1 overall at 93% (CNF fork): v1.2.4 fixed a lot of shader issues and bugs, and improved performance, though there is some stuttering.",
-      "details": "larpcity (v1.2.4 by gamingwithhomie) is a CNF fork and the #1 verified NVIDIA/Windows build at 93% overall (85% stability, 90% graphics). The 1.2.4 update fixed a lot of shader issues and bugs and noticeably improved KB+M support (1:1 Raw Input mouse camera, keyboard vehicle driving, and map mouse controls). Tested on an NVIDIA RTX 5060 Ti 16GB, AMD Ryzen 5 7600X, and 32GB RAM at 2560 × 1440 output (1280 × 720 render via NVIDIA DLSS Preset M, Frame Gen Off, RT On). Excluding 60 FPS menu/map screens, 94 active gameplay windows (13,499 frames over ~8m 06s in play.log) averaged 28.0 FPS (26.9 Median, 53.6 Max, 11.9 Min) with a 34.8 ms median frame time (43.6 ms p95, 62.9 ms p99) and VRAM climbing cleanly from 7.37 GB to 9.43 GB.",
+      "updated": "2026-12-07T23:00:00Z",
+      "desc": "larpcity (gwh-larp, CNF fork) on the 7 Dec bench: 23 FPS at 1280x720 inside, no crashes.",
+      "details": "larpcity (gamingwithhomie, commit bf53ca5) benched on 7 Dec on a RTX 5050 Laptop GPU 8 GB, Ryzen 7 260, 31 GB RAM: Series S, 1920x1080 output, DLSS Quality forced to 1280x720 inside. Prologue 29.5 FPS (1% low 9.7), open world 18.9 FPS (1% low 2.7), no crashes or freezes. The first launch compiled about 83,000 pipelines (36 minutes). Fresh save copies, 180 s warm-up, then 300 s measured on a prologue save and 300 s on an open-world save, frame generation off; only seconds with 1,000+ draws count. FPS shown is our average of both saves x 0.95, the factor that matches our numbers to this site's for builds benched in both places.",
       "metrics": {
         "story": "N/A",
         "stability": "85%",
         "graphics": "90%",
-        "fps": "28"
+        "fps": "23"
       },
       "pros": [
         "v1.2.4 fixed a lot of shader issues and bugs (86 usable shader replacements, 0 refused, 0 frames dropped without a host pipeline).",
@@ -270,87 +270,7 @@
           "caption": "End-of-run capture — 2560 × 1440 native output"
         }
       ],
-      "benchmark": {
-        "title": "larpcity 1.2.4 – GTA VI Full Benchmark Report (play.log)",
-        "verdict": "#1 Overall · CNF Fork · 1.2.4",
-        "specs": {
-          "consoleProfile": "Xbox Series X",
-          "gpu": "NVIDIA RTX 5060 Ti 16GB",
-          "cpu": "AMD Ryzen 5 7600X",
-          "ram": "32 GB",
-          "resolution": "2560 × 1440 output",
-          "upscaling": "NVIDIA DLSS (Preset M · Quality 0)",
-          "frameGen": "Off",
-          "rayTracing": "On"
-        },
-        "performance": {
-          "targetFps": 60,
-          "bars": [
-            {
-              "label": "Average",
-              "value": 28.0
-            },
-            {
-              "label": "Median",
-              "value": 26.9
-            },
-            {
-              "label": "Max FPS",
-              "value": 53.6
-            },
-            {
-              "label": "Min FPS",
-              "value": 11.9
-            }
-          ],
-          "footerLeft": "94 gameplay windows (13,499 frames) · excl. 60 FPS menu",
-          "footerRight": "~8m 06s · DLSS Preset M · RT On"
-        },
-        "frameTime": {
-          "totalFrames": 13499,
-          "subtitle": "94 active gameplay windows (60 FPS menu excluded) · 13,499 frames",
-          "medianMs": 34.8,
-          "p90Ms": 40.5,
-          "p95Ms": 43.6,
-          "p99Ms": 62.9,
-          "over50Ms": 640,
-          "over100Ms": 38,
-          "longestMs": 2425.2
-        },
-        "vramGrowth": {
-          "subtitle": "Dedicated VRAM over the ~8m 06s gameplay session (14.9 GB budget).",
-          "minY": 6,
-          "maxY": 16,
-          "budgetGb": 14.9,
-          "points": [
-            {
-              "label": "Start",
-              "gb": 7.37
-            },
-            {
-              "label": "1.5 min",
-              "gb": 7.89
-            },
-            {
-              "label": "3 min",
-              "gb": 8.03
-            },
-            {
-              "label": "4.5 min",
-              "gb": 8.26
-            },
-            {
-              "label": "6 min",
-              "gb": 9.16
-            },
-            {
-              "label": "End",
-              "gb": 9.43
-            }
-          ]
-        },
-        "note": "larpcity v1.2.4 fixed a lot of shader issues and bugs and improved KB+M support. 28.0 Avg FPS (26.9 Median) across 94 gameplay windows (13,499 frames) on RTX 5060 Ti 16GB, Ryzen 5 7600X, 2560 × 1440 DLSS Preset M, RT On, Frame Gen Off. All 60 FPS menu/map windows were excluded."
-      },
+      "benchmark": null,
       "derived": {
         "vendors": [
           "nvidia"
@@ -415,21 +335,21 @@
       "name": "CNF",
       "author": "CNF",
       "avatar": "https://github.com/traizer2.png?size=88",
-      "score": 92,
+      "score": 82,
       "status": "Playable",
       "vendor": "nvidia",
       "os": "windows",
       "verified": true,
       "url": "https://fluxer.gg/4DO7J7CJ",
       "repoPopup": true,
-      "updated": "2026-12-07T17:39:00Z",
-      "desc": "#2 Visual Parity build: very, very, very stable at 19 FPS in 4K output with barely a single dropped frame, best graphics and anti-aliasing, and incredible ray tracing.",
-      "details": "Top-ranked #2 Visual Parity build, combining 16 GB of dedicated VRAM headroom with crisp 4K (3840 × 2160) NVIDIA DLSS Quality output (2560 × 1440 max render resolution), best-in-class anti-aliasing, and ray tracing, tested with DLSS Frame Generation turned off. Tested on an NVIDIA RTX 5060 Ti 16 GB, AMD Ryzen 5 7600X, and 32 GB of RAM with a 60 FPS cap. Across 75 logged gameplay samples (6,340 frames over roughly 9 minutes), it held a very steady 19 Avg FPS (16.1 Median FPS, 63.8 ms average frame time, 34.6 FPS peak, 9.1 FPS low) with barely a single dropped frame. \"this shit doesnt need to be benchmarked, try it out yourself.\"",
+      "updated": "2026-12-07T23:00:00Z",
+      "desc": "CNF on the 7 Dec bench: 23.8 FPS, rendering at 960x544 by default with FSR (DLSS did not start), no crashes.",
+      "details": "CNF benched on 7 Dec on a RTX 5050 Laptop GPU 8 GB, Ryzen 7 260, 31 GB RAM, 1920x1080 output, defaults: Series S 34.0 / 20.6 FPS and Series X 25.8 / 19.5 FPS (prologue / open world), no crashes. It renders 960x544 inside (half the selected resolution, its upscaler's default) and fell back to FSR 3.1.6 because DLSS did not start (FeatureInitResult 0xBAD00004). Graphics is rated lower for both. Fresh save copies, 180 s warm-up, then 300 s measured on a prologue save and 300 s on an open-world save, frame generation off; only seconds with 1,000+ draws count. FPS shown is our average of both saves x 0.95, the factor that matches our numbers to this site's for builds benched in both places.",
       "metrics": {
         "story": "N/A",
         "stability": "90%",
-        "graphics": "92%",
-        "fps": "19"
+        "graphics": "76%",
+        "fps": "23.8"
       },
       "pros": [
         "Very, very, very stable at 19 Avg FPS in 4K (3840 × 2160) output with DLSS Frame Generation off and barely a single dropped frame across 6,340 logged frames.",
@@ -440,87 +360,7 @@
       "cons": [
         "Join the Fluxer Discord server for the download link."
       ],
-      "benchmark": {
-        "title": "CNF – GTA VI Visual Parity Benchmark (play.log)",
-        "verdict": "#2 Visual Parity – Top Pick",
-        "specs": {
-          "consoleProfile": "Xbox Series X",
-          "gpu": "NVIDIA RTX 5060 Ti 16GB",
-          "cpu": "AMD Ryzen 5 7600X",
-          "ram": "32 GB",
-          "resolution": "3840 × 2160 (4K) output · 2560 × 1440 render",
-          "upscaling": "NVIDIA DLSS Quality",
-          "frameGen": "Off",
-          "rayTracing": "On"
-        },
-        "performance": {
-          "targetFps": 60,
-          "bars": [
-            {
-              "label": "Average",
-              "value": 19
-            },
-            {
-              "label": "Median",
-              "value": 16.1
-            },
-            {
-              "label": "Highest Sample",
-              "value": 34.6
-            },
-            {
-              "label": "Lowest Sample",
-              "value": 9.1
-            }
-          ],
-          "footerLeft": "6,340 logged frames · 75 samples",
-          "footerRight": "~9 minutes · 60 FPS cap"
-        },
-        "frameTime": {
-          "totalFrames": 6340,
-          "subtitle": "6,340 logged frames · 75 samples (~9 min)",
-          "medianMs": 63.8,
-          "p90Ms": 76,
-          "p95Ms": 82,
-          "p99Ms": 108,
-          "over50Ms": 1150,
-          "over100Ms": 32,
-          "longestMs": 182.8
-        },
-        "vramGrowth": {
-          "subtitle": "Dedicated VRAM over the ~9-minute session (16 GB total).",
-          "minY": 8,
-          "maxY": 16,
-          "budgetGb": 16,
-          "points": [
-            {
-              "label": "Start",
-              "gb": 10.4
-            },
-            {
-              "label": "2 min",
-              "gb": 11.8
-            },
-            {
-              "label": "4 min",
-              "gb": 12.6
-            },
-            {
-              "label": "6 min",
-              "gb": 13.2
-            },
-            {
-              "label": "8 min",
-              "gb": 13.5
-            },
-            {
-              "label": "9 min",
-              "gb": 13.7
-            }
-          ]
-        },
-        "note": "this shit doesnt need to be benchmarked, try it out yourself. — Test system: NVIDIA RTX 5060 Ti 16GB, AMD Ryzen 5 7600X, 32GB RAM, 4K (3840×2160) output via DLSS Quality (2560×1440 render), DLSS Frame Generation Off. 19 Avg FPS across 75 logged gameplay samples (6,340 frames)."
-      },
+      "benchmark": null,
       "images": [
         {
           "src": "https://i.postimg.cc/2ybTTRwk/cnf-build-Screenshot-2026-12-05-11-41-28-10.png",
@@ -742,20 +582,20 @@
       "name": "OceanDrive",
       "author": "SpaYco",
       "avatar": "https://i.postimg.cc/PxSpqg40/Control-V(2).png",
-      "score": 91,
+      "score": 83,
       "status": "Playable",
       "vendor": "nvidia",
       "os": "windows",
       "verified": true,
       "url": "https://oceanport.site/SpaYco/OceanDrive",
-      "updated": "2026-12-07T17:39:00Z",
-      "desc": "#3 overall at 91%: really stable 27.3 Avg FPS (even in Vice City) with solid graphics, though black shaders flicker frequently.",
-      "details": "OceanDrive (v0.9.14.0 by SpaYco) is a verified NVIDIA/Windows build ranked #3 at 91% overall (92% stability, 85% graphics). Graphics are solid—not quite at CNF's level, but clean—and FPS is really stable even when heading into Vice City. However, black shaders flicker frequently during gameplay. Tested on an NVIDIA RTX 5060 Ti 16GB, AMD Ryzen 5 7600X, and 32GB RAM at 2560 × 1440 output (1488 × 832 render via NVIDIA DLSS Balanced Preset M, Frame Gen Off, RT On). Across 98 active gameplay windows (13,990 frames over ~8m 49s in ocean-drive-20261207-184237.log, excluding menu/map screens), it averaged 27.3 FPS (26.4 Median, 48.5 Max, 20.1 Min) with a 37.3 ms median frame time (43.3 ms p95, 52.0 ms p99).",
+      "updated": "2026-12-07T23:00:00Z",
+      "desc": "OceanDrive on the 7 Dec bench: 23.8 FPS, rendering at 960x544 by default (CNF upscaler), no crashes.",
+      "details": "OceanDrive by SpaYco (commit 2e5456c) benched on 7 Dec on a RTX 5050 Laptop GPU 8 GB, Ryzen 7 260, 31 GB RAM: Series S, 1920x1080 output, DLSS Performance (960x544 inside, the launcher's 8 GB recommendation). Prologue 28.8 FPS (1% low 11.7), open world 21.1 FPS (1% low 16.7), no crashes or freezes. The first launch spent 34 minutes on pipelines. Graphics is rated lower because it draws the game at half the selected resolution. Fresh save copies, 180 s warm-up, then 300 s measured on a prologue save and 300 s on an open-world save, frame generation off; only seconds with 1,000+ draws count. FPS shown is our average of both saves x 0.95, the factor that matches our numbers to this site's for builds benched in both places.",
       "metrics": {
         "story": "N/A",
         "stability": "92%",
-        "graphics": "85%",
-        "fps": "27.3"
+        "graphics": "78%",
+        "fps": "23.8"
       },
       "pros": [
         "Really stable FPS at 27.3 Avg FPS (26.4 Median, 20.1 Min) with tight 37.3 ms median / 43.3 ms p95 frame times across 13,990 gameplay frames.",
@@ -833,87 +673,7 @@
           "caption": "End-of-run capture — OceanDrive 0.9.14"
         }
       ],
-      "benchmark": {
-        "title": "OceanDrive 0.9.14 – GTA VI Gameplay Benchmark (ocean-drive.log)",
-        "verdict": "#3 Overall (91%) · Very Stable FPS (Black Shader Flicker)",
-        "specs": {
-          "consoleProfile": "Xbox Series X",
-          "gpu": "NVIDIA RTX 5060 Ti 16GB",
-          "cpu": "AMD Ryzen 5 7600X",
-          "ram": "32 GB",
-          "resolution": "2560 × 1440 output · 1488 × 832 render",
-          "upscaling": "NVIDIA DLSS Balanced (Preset M · HDR)",
-          "frameGen": "Off",
-          "rayTracing": "On"
-        },
-        "performance": {
-          "targetFps": 60,
-          "bars": [
-            {
-              "label": "Average",
-              "value": 27.3
-            },
-            {
-              "label": "Median",
-              "value": 26.4
-            },
-            {
-              "label": "Max FPS",
-              "value": 48.5
-            },
-            {
-              "label": "Min FPS",
-              "value": 20.1
-            }
-          ],
-          "footerLeft": "98 gameplay windows (13,990 frames) · excl. menu/map",
-          "footerRight": "~8m 49s · DLSS Balanced · RT On"
-        },
-        "frameTime": {
-          "totalFrames": 13990,
-          "subtitle": "98 active gameplay windows (~8m 49s, menu/map excluded)",
-          "medianMs": 37.3,
-          "p90Ms": 41.5,
-          "p95Ms": 43.3,
-          "p99Ms": 52.0,
-          "over50Ms": 420,
-          "over100Ms": 14,
-          "longestMs": 1064.9
-        },
-        "vramGrowth": {
-          "subtitle": "Dedicated VRAM over the ~8m 49s gameplay session (15.9 GB total).",
-          "minY": 8,
-          "maxY": 16,
-          "budgetGb": 15.9,
-          "points": [
-            {
-              "label": "Start",
-              "gb": 9.8
-            },
-            {
-              "label": "2 min",
-              "gb": 10.9
-            },
-            {
-              "label": "4 min",
-              "gb": 11.6
-            },
-            {
-              "label": "6 min",
-              "gb": 12.1
-            },
-            {
-              "label": "8 min",
-              "gb": 12.4
-            },
-            {
-              "label": "End",
-              "gb": 12.5
-            }
-          ]
-        },
-        "note": "Solid graphics (not CNF level), really stable FPS (27.3 Avg / 26.4 Median) with minimal drop in Vice City, but black shaders flicker frequently. Parsed from ocean-drive-20261207-184237.log on RTX 5060 Ti 16GB, Ryzen 5 7600X, 2560 × 1440 DLSS Balanced, RT On, Frame Gen Off."
-      },
+      "benchmark": null,
       "derived": {
         "vendors": [
           "nvidia"
@@ -973,13 +733,13 @@
       "os": "windows",
       "verified": true,
       "url": "https://discord.gg/CCP2ej65yg",
-      "updated": "2026-12-07T17:39:00Z",
+      "updated": "2026-12-07T23:00:00Z",
       "desc": "ITS ALMOST HERE — #4 build at 90% overall: 3.0 improved visuals a lot, looking way sharper with better RT at the cost of performance (21 Avg FPS).",
       "details": "ITS ALMOST HERE. GIMZZY (3.0 update) is a fork of CNF at 90% overall (80% stability, 92% graphics) tested with RT On and Frame Generation Off (No FG) on an NVIDIA RTX 5060 Ti 16GB, AMD Ryzen 5 7600X, and 32GB RAM at 2560 × 1440. The 3.0 update improved visuals a lot—the game looks way sharper and better and RT looks noticeably better, at the cost of performance (averaging ~21 FPS). Shaders often flicker.",
       "metrics": {
         "story": "N/A",
         "stability": "80%",
-        "graphics": "92%",
+        "graphics": "82%",
         "fps": "21"
       },
       "pros": [
@@ -8996,6 +8756,67 @@
           "story": "20%"
         }
       ]
+    },
+    {
+      "id": "vodka",
+      "name": "vodka",
+      "author": "skuza-oss",
+      "avatar": "https://github.com/skuza-oss.png?size=88",
+      "score": 84,
+      "status": "Playable",
+      "vendor": "nvidia",
+      "os": "windows",
+      "verified": true,
+      "url": "https://github.com/skuza-oss/vodka",
+      "updated": "2026-12-07T23:00:00Z",
+      "desc": "vodka v0.2.2 (CNF fork) on the 7 Dec bench: 27 FPS at 1280x720 inside, the fastest run at that size, no crashes.",
+      "details": "vodka v0.2.2 by skuza-oss benched on 7 Dec on a RTX 5050 Laptop GPU 8 GB, Ryzen 7 260, 31 GB RAM: Series S, 1920x1080 output, DLSS Quality forced to 1280x720 inside (the author's 8 GB setup), DLSS preset K. Prologue 31.4 FPS (1% low 7.3), open world 25.3 FPS (1% low 20.3), no crashes or freezes. It holds input for about 5.5 minutes on first start while it finishes pipelines. Graphics is a provisional rating. Fresh save copies, 180 s warm-up, then 300 s measured on a prologue save and 300 s on an open-world save, frame generation off; only seconds with 1,000+ draws count. FPS shown is our average of both saves x 0.95, the factor that matches our numbers to this site's for builds benched in both places.",
+      "metrics": {
+        "story": "N/A",
+        "stability": "80%",
+        "graphics": "80%",
+        "fps": "27"
+      },
+      "pros": [
+        "Fastest build on the 7 Dec bench at 1280x720 inside",
+        "Steady open-world frame rate (1% low 20.3 FPS)"
+      ],
+      "cons": [
+        "Holds input for about 5.5 minutes on first start while it builds pipelines"
+      ],
+      "images": [],
+      "benchmark": null,
+      "scoreHistory": []
+    },
+    {
+      "id": "luna",
+      "name": "Luna",
+      "author": "",
+      "score": 67,
+      "status": "Playable",
+      "vendor": "nvidia",
+      "os": "windows",
+      "verified": true,
+      "url": "#",
+      "updated": "2026-12-07T23:00:00Z",
+      "desc": "Luna v2026.12.06.09 on the 7 Dec bench: 17.9 FPS on Series S; Series X crashed.",
+      "details": "Luna v2026.12.06.09 benched on 7 Dec on a RTX 5050 Laptop GPU 8 GB, Ryzen 7 260, 31 GB RAM. Series S: prologue 20.6 FPS (1% low 3.7), open world 16.9 FPS (1% low 4.0), no crashes, about 22% faster than the first Luna. Series X with the author's settings (1440p, DLSS off): about 6 FPS, and the prologue crashed after 14 s (GPU device removed, 0x887A0005). The score uses Series S. Fresh save copies, 180 s warm-up, then 300 s measured on a prologue save and 300 s on an open-world save, frame generation off; only seconds with 1,000+ draws count. FPS shown is our average of both saves x 0.95, the factor that matches our numbers to this site's for builds benched in both places.",
+      "metrics": {
+        "story": "N/A",
+        "stability": "65%",
+        "graphics": "80%",
+        "fps": "17.9"
+      },
+      "pros": [
+        "About 22% faster than the first Luna on Series S"
+      ],
+      "cons": [
+        "Series X crashed (GPU device removed) and runs about 6 FPS",
+        "Low 1% lows (under 4 FPS)"
+      ],
+      "images": [],
+      "benchmark": null,
+      "scoreHistory": []
     }
   ],
   "removedBuilds": {

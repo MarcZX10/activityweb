@@ -16,7 +16,6 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 
 ## Data and scoring
 
-- **JAXE seeded as NVIDIA-only.** Its `vendor` in `builds.json` is an array; `seed.rs` reads it with `as_str()` and falls back to `"nvidia"`, losing AMD.
 - **Editor FPS ignored for benchmarked builds.** The newest benchmark's average FPS wins, and no API adds benchmarks, so the README's curl example (darner, fps 19.2) does not change the score.
 - **Historical scores use today's benchmark.** `derivedScore` for past snapshots and `scoreDelta` use the newest benchmark, not the one that existed then.
 - **Missing GPU disagreement.** A benchmark with no GPU is comparable in `score.rs` but `referenceRig=false` in `api.rs`.
