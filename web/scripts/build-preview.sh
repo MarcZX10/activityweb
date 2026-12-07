@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PREVIEW=1 npx vite build
 # The hash-routed shell links its assets from the site root; make them relative so it works under any path.
-sed -i 's#"/app/#"./app/#g' build-preview/index.html
+sed -i 's#"/app/#"./app/#g; s#href="/favicon.svg"#href="./favicon.svg"#' build-preview/index.html
 sed -i 's#<title>actiVIty</title>#<title>actiVIty preview</title>\n\t\t<meta name="claude:search" content="A preview of actiVIty, a tracker for community GTA VI PC port builds. Browse a ranked table of builds with published scores, open a build for its benchmark, score history and screenshots, compare two builds or estimate performance on your hardware. Dark and light Mesh design with a sidebar and command palette." />#' build-preview/index.html
 db=$(mktemp -d)/preview.db
 port=8090

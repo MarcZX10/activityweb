@@ -8,7 +8,7 @@
 	const id = `av-grad-${n++}`;
 </script>
 
-<svg viewBox="0 0 120 50" class="h-[20px] w-auto shrink-0 {className}" aria-hidden="true" focusable="false">
+<svg viewBox="0 0 120 50" class="h-[16px] w-auto shrink-0 -translate-y-px {className}" aria-hidden="true" focusable="false">
 	<defs>
 		<linearGradient {id} x1="0" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse">
 			<stop offset="0" stop-color="var(--mesh-3)" />

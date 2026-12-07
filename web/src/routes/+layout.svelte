@@ -1,6 +1,5 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import fontUrl from '#lib/ncf-mesh/fonts/mona-sans-vf.woff2?url';
 	import { ModeWatcher } from 'mode-watcher';
 	import { invalidate } from '$app/navigation';
@@ -35,7 +34,6 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
 	<link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
 
