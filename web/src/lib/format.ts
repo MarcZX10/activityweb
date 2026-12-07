@@ -75,3 +75,29 @@ export function buildIcons(b: { avatarUrl?: string | null; repoUrl?: string | nu
 	}
 	return out;
 }
+
+export interface BuildLink {
+	label: string;
+	href: string;
+	kind: 'download' | 'source' | 'community';
+}
+
+/** Outbound links for a build, from real data only. Hosts with a releases page get Download + Source. */
+export function buildLinks(b: {
+	repoUrl?: string | null;
+	releasesUrl?: string | null;
+	repo?: { kind: string; host: string; webUrl: string } | null;
+}): BuildLink[] {
+	const links: BuildLink[] = [];
+	const repo = b.repo;
+	if (repo && (repo.kind === 'github' || repo.kind === 'gitea')) {
+		links.push({ label: 'Download', href: b.releasesUrl ?? `${repo.webUrl.replace(/\/+$/, '')}/releases`, kind: 'download' });
+		links.push({ label: repo.kind === 'github' ? 'GitHub' : 'Source', href: repo.webUrl, kind: 'source' });
+	} else if (b.repoUrl) {
+		const host = repo?.host ?? new URL(b.repoUrl).host;
+		const community: Record<string, string> = { 'discord.gg': 'Discord', 'discord.com': 'Discord', 'fluxer.gg': 'Fluxer' };
+		if (community[host]) links.push({ label: community[host], href: b.repoUrl, kind: 'community' });
+		else links.push({ label: 'Download', href: b.repoUrl, kind: 'download' });
+	}
+	return links;
+}

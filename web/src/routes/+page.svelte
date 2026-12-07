@@ -83,7 +83,7 @@
 							</p>
 						{/if}
 						{#each list.slice(0, 8) as b (b.id)}
-							<BuildRow build={b} />
+							<BuildRow build={b} actions />
 						{/each}
 					</Tabs.Content>
 				{/each}
