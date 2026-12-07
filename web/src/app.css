@@ -21,3 +21,31 @@
     padding-block: 56px 88px;
   }
 }
+
+/* Wordmark: Unbounded (SIL OFL 1.1), latin subset, used only for the logo. */
+@font-face {
+	font-family: 'Unbounded';
+	src: url('./lib/ncf-mesh/fonts/unbounded-vf.woff2') format('woff2');
+	font-weight: 200 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+.wordmark {
+	font-family: 'Unbounded', var(--display);
+	font-weight: 600;
+	font-size: 15px;
+	line-height: 1;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* The VI picks up the progress-bar sunrise gradient. */
+.wordmark-vi {
+	font-weight: 900;
+	background: linear-gradient(90deg, var(--mesh-3), var(--mesh-2), var(--mesh-4), var(--mesh-1));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}

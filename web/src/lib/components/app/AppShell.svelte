@@ -48,7 +48,7 @@
 		<div class="site-container flex h-16 items-center gap-4">
 			<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="actiVIty home">
 				<span class="mesh-mark grain" aria-hidden="true"></span>
-				<span class="text-[16px] font-bold [font-stretch:112%]">actiVIty</span>
+				<span class="wordmark">acti<span class="wordmark-vi">VI</span>ty</span>
 			</a>
 			<nav aria-label="Main" class="mx-auto hidden items-center gap-1 phone:flex">
 				{#each nav as n (n.href)}
@@ -90,7 +90,7 @@
 			<div class="col-span-2 flex flex-col gap-3 md:col-span-1">
 				<a href="/" class="flex items-center gap-2.5">
 					<span class="mesh-mark grain" aria-hidden="true"></span>
-					<span class="text-[16px] font-bold [font-stretch:112%]">actiVIty</span>
+					<span class="wordmark">acti<span class="wordmark-vi">VI</span>ty</span>
 				</a>
 				<p class="m-0 max-w-[36ch] text-[13px] text-text-2">
 					Community GTA VI PC builds, scored from published weights, with every change kept.
