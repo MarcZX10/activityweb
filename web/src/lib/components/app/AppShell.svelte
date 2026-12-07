@@ -29,6 +29,7 @@
 	const sync = $derived(overview?.sync);
 	const syncText = $derived.by(() => {
 		if (!sync) return 'Loading…';
+		if (__PREVIEW__) return 'Preview with a data snapshot · live tracking runs on the server';
 		if (!sync.enabled) return 'Repo tracking is off';
 		const r = sync.lastRun;
 		if (!r) return 'Waiting for the first sync…';

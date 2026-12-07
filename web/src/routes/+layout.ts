@@ -1,9 +1,7 @@
 import { api, type Overview } from '#lib/api.js';
 import type { LayoutLoad } from './$types';
 
-// Static SPA: the Rust server serves the build and the API from one origin.
-export const ssr = false;
-export const prerender = false;
+export * from '#lib/page-options.js';
 
 export const load: LayoutLoad = async ({ fetch, depends }) => {
 	depends('app:overview');

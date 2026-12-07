@@ -12,3 +12,4 @@ web/.svelte-kit/
 .env.*
 !.env.example
 .DS_Store
+web/build-preview/

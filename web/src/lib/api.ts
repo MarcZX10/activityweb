@@ -225,10 +225,31 @@ export class ApiError extends Error {
 	}
 }
 
+// In the static preview build the API is a snapshot of JSON files next to the page.
+function previewFile(path: string): string {
+	const [p, q = ''] = path.split('?');
+	if (p === '/builds' && q.includes('removed')) return 'builds-all.json';
+	if (p.startsWith('/builds/')) return `builds/${p.slice(8)}.json`;
+	return `${p.slice(1)}.json`;
+}
+
+async function previewActivity<T>(fetcher: typeof fetch, path: string): Promise<T> {
+	const res = await fetcher('./data/activity.json');
+	const all = await res.json();
+	const q = new URLSearchParams(path.split('?')[1] ?? '');
+	let ev = all.events as { buildId: string | null; kind: string; createdAt: string }[];
+	if (q.get('build')) ev = ev.filter((e) => e.buildId === q.get('build'));
+	if (q.get('kind')) ev = ev.filter((e) => e.kind === q.get('kind'));
+	if (q.get('before')) ev = ev.filter((e) => e.createdAt < q.get('before')!);
+	const limit = Number(q.get('limit') ?? 50);
+	return { ...all, events: ev.slice(0, limit), nextBefore: ev.length > limit ? ev[limit - 1].createdAt : null } as T;
+}
+
 export async function api<T>(fetcher: typeof fetch, path: string): Promise<T> {
 	let res: Response;
+	if (__PREVIEW__ && path.startsWith('/activity')) return previewActivity<T>(fetcher, path);
 	try {
-		res = await fetcher(`/api${path}`);
+		res = await fetcher(__PREVIEW__ ? `./data/${previewFile(path)}` : `/api${path}`);
 	} catch {
 		throw new ApiError(0, "Can't reach the actiVIty server. Check your connection and reload.");
 	}

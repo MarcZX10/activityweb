@@ -6,7 +6,7 @@
 	import Cover from '#lib/components/app/Cover.svelte';
 	import Confidence from '#lib/components/app/Confidence.svelte';
 	import { reveal } from '#lib/components/app/motion.js';
-	import { goto } from '$app/navigation';
+	import { navigate } from '#lib/nav.js';
 	import { page } from '$app/state';
 	import { num, vendorLabel, osLabel, basisLabel } from '#lib/format.js';
 	import type { BuildDetail } from '#lib/api.js';
@@ -21,13 +21,13 @@
 		const u = new URL(page.url.href);
 		u.searchParams.set(side, id);
 		if (!u.searchParams.get(side === 'a' ? 'b' : 'a')) u.searchParams.set(side === 'a' ? 'b' : 'a', (side === 'a' ? data.b : data.a) ?? '');
-		goto(u, { reset: false });
+		navigate(u.pathname + u.search, { reset: false });
 	}
 	function swap() {
 		const u = new URL(page.url.href);
 		u.searchParams.set('a', data.b ?? '');
 		u.searchParams.set('b', data.a ?? '');
-		goto(u, { reset: false });
+		navigate(u.pathname + u.search, { reset: false });
 	}
 
 	type Row = { label: string; get: (b: BuildDetail) => number | null; unit?: string; digits?: number; lowerIsBetter?: boolean; hint?: string };

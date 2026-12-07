@@ -10,7 +10,7 @@
 	import { reveal } from '#lib/components/app/motion.js';
 	import { api, type BuildSummary } from '#lib/api.js';
 	import { ago, osLabel, vendorLabel, num } from '#lib/format.js';
-	import { goto } from '$app/navigation';
+	import { navigate } from '#lib/nav.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -103,7 +103,7 @@
 			</thead>
 			<tbody>
 				{#each rows as b (b.id)}
-					<tr class="cursor-pointer" onclick={() => goto(`/builds/${b.id}`)}>
+					<tr class="cursor-pointer" onclick={() => navigate(`/builds/${b.id}`)}>
 						<td class="text-text-3">{b.rank ?? '–'}</td>
 						<td>
 							<a href="/builds/{b.id}" class="flex min-w-[220px] items-center gap-3" onclick={(e) => e.stopPropagation()}>

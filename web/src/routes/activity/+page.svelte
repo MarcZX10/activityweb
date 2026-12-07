@@ -9,7 +9,7 @@
 	import { reveal } from '#lib/components/app/motion.js';
 	import { api, type ActivityEvent, type ActivityPage } from '#lib/api.js';
 	import { ago } from '#lib/format.js';
-	import { goto } from '$app/navigation';
+	import { navigate } from '#lib/nav.js';
 	import { page } from '$app/state';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
 	import type { PageProps } from './$types';
@@ -34,7 +34,7 @@
 		const u = new URL(page.url.href);
 		if (v === 'all') u.searchParams.delete(k);
 		else u.searchParams.set(k, v);
-		goto(u, { reset: false });
+		navigate(u.pathname + u.search, { reset: false });
 	}
 
 	async function more() {

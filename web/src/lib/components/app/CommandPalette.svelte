@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Command from '#lib/components/ui/command/index.js';
-	import { goto } from '$app/navigation';
+	import { navigate } from '#lib/nav.js';
 	import { setMode } from 'mode-watcher';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import MoonIcon from '@lucide/svelte/icons/moon';
@@ -15,7 +15,7 @@
 
 	function go(href: string) {
 		open = false;
-		goto(href);
+		navigate(href);
 	}
 
 	function onKey(e: KeyboardEvent) {

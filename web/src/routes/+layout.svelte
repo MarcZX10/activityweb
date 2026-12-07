@@ -11,6 +11,22 @@
 
 	let { data, children }: LayoutProps = $props();
 
+	// Preview build uses hash routing: turn in-app links like /builds/x into #/builds/x.
+	function previewLinks(e: MouseEvent) {
+		if (!__PREVIEW__ || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+		const a = (e.target as Element).closest?.('a');
+		const href = a?.getAttribute('href');
+		if (!a || !href || !href.startsWith('/') || a.target) return;
+		e.preventDefault();
+		location.hash = '#' + href;
+	}
+
+	$effect(() => {
+		if (!__PREVIEW__) return;
+		document.addEventListener('click', previewLinks, true);
+		return () => document.removeEventListener('click', previewLinks, true);
+	});
+
 	// Live refresh: values swap in place, no animation, no pulsing (knowledge/18).
 	$effect(() => {
 		const t = setInterval(() => invalidate('app:overview'), 60_000);
