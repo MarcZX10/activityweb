@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { BuildSummary } from '#lib/api.js';
-	import { ago, osLabel, vendorLabel } from '#lib/format.js';
+	import { ago, osLabel, vendorLabel, buildIcons } from '#lib/format.js';
 	import Cover from './Cover.svelte';
 	import ScoreBar from './ScoreBar.svelte';
 
@@ -18,7 +18,7 @@
 	{:else}
 		<span class="w-0"></span>
 	{/if}
-	<Cover id={build.id} name={build.name} />
+	<Cover id={build.id} name={build.name} icons={buildIcons(build)} />
 	<span class="flex min-w-0 flex-col gap-0.5">
 		<span class="truncate text-[14px] font-semibold text-text">{build.name}</span>
 		<span class="truncate text-[12px] text-text-3">

@@ -7,8 +7,8 @@
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import MonitorIcon from '@lucide/svelte/icons/monitor';
 	import type { BuildSummary } from '#lib/api.js';
-	import { coverClass } from '#lib/ncf-mesh/mesh.js';
-	import { initials } from '#lib/format.js';
+	import { buildIcons } from '#lib/format.js';
+	import Cover from './Cover.svelte';
 	import { allPages } from './nav';
 
 	let { open = $bindable(false), builds }: { open: boolean; builds: BuildSummary[] } = $props();
@@ -38,7 +38,7 @@
 				<Command.Group heading="Builds">
 					{#each builds as b (b.id)}
 						<Command.Item value="{b.name} {b.author}" onSelect={() => go(`/builds/${b.id}`)}>
-							<span class="{coverClass(b.id)} !h-7 !w-[22px] !rounded-[6px] !text-[11px]"><span>{initials(b.name)}</span></span>
+							<Cover id={b.id} name={b.name} icons={buildIcons(b)} class="!h-6 !w-6 !rounded-[6px] !text-[11px]" />
 							<span class="flex-1 truncate">{b.name}</span>
 							<span class="text-[12px] text-text-3">{b.score?.value ?? '–'}</span>
 						</Command.Item>

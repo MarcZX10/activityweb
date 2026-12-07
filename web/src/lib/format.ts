@@ -63,3 +63,15 @@ export function basisLabel(b: string | null): string {
 export function initials(name: string): string {
 	return name.replace(/[^A-Za-z0-9 ]/g, ' ').trim().charAt(0).toUpperCase() || '?';
 }
+
+/** Candidate icon URLs for a build, best first: its own repository icon, then the repo owner's GitHub avatar. */
+export function buildIcons(b: { avatarUrl?: string | null; repoUrl?: string | null }): string[] {
+	const out: string[] = [];
+	if (b.avatarUrl && /^(https?:|\.\/|\/)/.test(b.avatarUrl)) out.push(b.avatarUrl);
+	const gh = b.repoUrl?.match(/^https:\/\/github\.com\/([^/]+)/);
+	if (gh) {
+		const owner = `https://avatars.githubusercontent.com/${gh[1]}?s=96`;
+		if (!out.includes(owner)) out.push(owner);
+	}
+	return out;
+}

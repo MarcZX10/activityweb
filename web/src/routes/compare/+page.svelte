@@ -8,7 +8,7 @@
 	import { reveal } from '#lib/components/app/motion.js';
 	import { navigate } from '#lib/nav.js';
 	import { page } from '$app/state';
-	import { num, vendorLabel, osLabel, basisLabel } from '#lib/format.js';
+	import { num, vendorLabel, osLabel, basisLabel, buildIcons } from '#lib/format.js';
 	import type { BuildDetail } from '#lib/api.js';
 	import ArrowLeftRightIcon from '@lucide/svelte/icons/arrow-left-right';
 	import type { PageProps } from './$types';
@@ -123,7 +123,7 @@
 			<Card.Root href={s ? `/builds/${s.id}` : undefined} data-reveal>
 				{#if s}
 					<div class="flex items-center gap-3">
-						<Cover id={s.id} name={s.name} />
+						<Cover id={s.id} name={s.name} icons={buildIcons(s)} />
 						<div class="min-w-0">
 							<p class="type-heading m-0 truncate">{s.name}</p>
 							<p class="m-0 truncate text-[12px] text-text-3">{s.author} · {vendorLabel(s.vendors)} · {osLabel(s.os)}</p>

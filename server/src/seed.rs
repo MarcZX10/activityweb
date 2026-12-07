@@ -119,6 +119,26 @@ fn same(a: &Snap, b: &Snap) -> bool {
         && a.stability == b.stability && a.graphics == b.graphics && a.story == b.story
 }
 
+/// BuildWatch stored icons as `github.com/<user>.png` redirects or paths relative to its own site.
+/// Store direct URLs instead: GitHub's avatar host, and the BuildWatch repo for relative files.
+pub fn avatar(v: Option<&str>) -> Option<String> {
+    let v = v?.trim();
+    if v.is_empty() {
+        return None;
+    }
+    if let Some(rest) = v.strip_prefix("https://github.com/") {
+        if let Some((user, _)) = rest.split_once(".png") {
+            if !user.contains('/') {
+                return Some(format!("https://avatars.githubusercontent.com/{user}?s=96"));
+            }
+        }
+    }
+    if v.starts_with("http://") || v.starts_with("https://") {
+        return Some(v.to_string());
+    }
+    Some(format!("https://raw.githubusercontent.com/Traizeryt/websiteport/main/{}", v.trim_start_matches("./")))
+}
+
 fn vendors(v: &str) -> String {
     let list: Vec<&str> = match v { "both" | "nvidia+amd" => vec!["nvidia", "amd"], x => vec![x] };
     serde_json::to_string(&list).unwrap()
@@ -173,7 +193,7 @@ pub async fn seed(pool: &SqlitePool, json: &str) -> Result<()> {
              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'buildwatch-import',?,?)",
         )
         .bind(&id).bind(&name).bind(p["author"].as_str().unwrap_or(""))
-        .bind(p["avatar"].as_str())
+        .bind(avatar(p["avatar"].as_str()))
         .bind(vendors(p["vendor"].as_str().unwrap_or("nvidia")))
         .bind(p["os"].as_str().unwrap_or("windows"))
         .bind(&url).bind(p["releasesUrl"].as_str())
@@ -231,7 +251,7 @@ pub async fn seed(pool: &SqlitePool, json: &str) -> Result<()> {
                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'buildwatch-import',?,?,?,?)",
             )
             .bind(&id).bind(rec["name"].as_str().unwrap_or(name)).bind(rec["author"].as_str().unwrap_or(""))
-            .bind(rec["avatar"].as_str())
+            .bind(avatar(rec["avatar"].as_str()))
             .bind(vendors(rec["vendor"].as_str().unwrap_or("nvidia")))
             .bind(rec["os"].as_str().unwrap_or("windows"))
             .bind(&url).bind(repo.as_ref().map(|r| r.host.clone()))

@@ -9,7 +9,7 @@
 	import Confidence from '#lib/components/app/Confidence.svelte';
 	import { reveal } from '#lib/components/app/motion.js';
 	import { api, type BuildSummary } from '#lib/api.js';
-	import { ago, osLabel, vendorLabel, num } from '#lib/format.js';
+	import { ago, osLabel, vendorLabel, num, buildIcons } from '#lib/format.js';
 	import { navigate } from '#lib/nav.js';
 	import type { PageProps } from './$types';
 
@@ -107,7 +107,7 @@
 						<td class="text-text-3">{b.rank ?? '–'}</td>
 						<td>
 							<a href="/builds/{b.id}" class="flex min-w-[220px] items-center gap-3" onclick={(e) => e.stopPropagation()}>
-								<Cover id={b.id} name={b.name} class="!h-9 !w-7 !rounded-[6px] !text-[13px]" />
+								<Cover id={b.id} name={b.name} icons={buildIcons(b)} class="!h-8 !w-8 !rounded-[6px] !text-[13px]" />
 								<span class="flex min-w-0 flex-col">
 									<span class="truncate font-semibold">{b.name}</span>
 									<span class="truncate text-[12px] text-text-3">
