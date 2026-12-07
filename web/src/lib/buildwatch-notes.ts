@@ -43,7 +43,7 @@ Artificially inflating rankings or relying on undisclosed techniques to make bui
 
 # Our new project actiVIty is now available!
 We're moving forward with the same principles Buildwatch was originally built around, without compromising on transparency or fairness.
-Discord: https://discord.gg/V3PH3NQwAy
+Discord: https://discord.gg/Edvew8yfgw
 `;
 
 const access = `
