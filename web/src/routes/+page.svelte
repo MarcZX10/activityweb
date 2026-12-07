@@ -28,20 +28,18 @@
 	import GaugeIcon from '@lucide/svelte/icons/gauge';
 	import VendorIcon from '#lib/components/app/brand/VendorIcon.svelte';
 	import { prefs } from '#lib/prefs.svelte.js';
+	import { notes, noteBlocks, linkParts, type NoteKey } from '#lib/buildwatch-notes.js';
 	import type { BuildSummary } from '#lib/api.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const o = $derived(data.overview);
 
-	// Hero info buttons about the old BuildWatch site. Texts are placeholders until the final copy arrives.
-	const notes = {
-		happened: { title: 'What happened to BuildWatch?', body: 'Message coming soon.' },
-		access: { title: 'How can I access BuildWatch?', body: 'Message coming soon.' }
-	};
-	let note = $state<keyof typeof notes>('happened');
+	// Hero info buttons about the old BuildWatch site; texts live in #lib/buildwatch-notes.ts.
+	let note = $state<NoteKey>('happened');
 	let noteOpen = $state(false);
-	function showNote(key: keyof typeof notes) {
+	const noteBody = $derived(noteBlocks(notes[note].body));
+	function showNote(key: NoteKey) {
 		note = key;
 		noteOpen = true;
 	}
@@ -237,14 +235,28 @@
 	</div>
 {/if}
 
+{#snippet rich(text: string)}
+	{#each linkParts(text) as part, i (i)}
+		{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer" class="break-all font-semibold text-signal-hi underline-offset-2 hover:underline">{part.text}</a>{:else}{part.text}{/if}
+	{/each}
+{/snippet}
+
 <Dialog.Root bind:open={noteOpen}>
-	<Dialog.Content size="sm">
+	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>{notes[note].title}</Dialog.Title>
 		</Dialog.Header>
-		<div class="flex flex-col gap-3 overflow-auto p-5">
-			{#each notes[note].body.split(/\n\s*\n/) as para, i (i)}
-				<p class="m-0 text-[14px] text-text-2">{para}</p>
+		<div class="flex min-h-0 flex-col gap-3 overflow-auto p-5">
+			{#each noteBody as block, i (i)}
+				{#if block.kind === 'heading'}
+					<h3 class="type-heading m-0 pt-2 text-text first:pt-0">{block.text}</h3>
+				{:else if block.kind === 'list'}
+					<ul class="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[14px] text-text-2">
+						{#each block.items as item, j (j)}<li>{@render rich(item)}</li>{/each}
+					</ul>
+				{:else}
+					<p class="m-0 text-[14px] text-text-2">{@render rich(block.text)}</p>
+				{/if}
 			{/each}
 		</div>
 		<Dialog.Footer>
