@@ -42,7 +42,34 @@
 	);
 </script>
 
-<div class="flex flex-col gap-7">
+<!-- Phone: one compact row per vendor (logo, ticked bar, best score). -->
+<div class="flex flex-col gap-3 phone:hidden">
+	{#each vendors as lane (lane.v)}
+		<div class="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3">
+			<span class="inline-flex items-center text-text-2"><VendorIcon vendor={lane.v} class={lane.v === 'nvidia' ? '!size-5' : ''} /></span>
+			<div
+				class="relative h-2.5 overflow-hidden rounded-full bg-sunken"
+				role="progressbar"
+				aria-label="{lane.label} overall progress"
+				aria-valuemin={0}
+				aria-valuemax={100}
+				aria-valuenow={lane.best ?? undefined}
+			>
+				<span class="block h-full rounded-full" style:width="{lane.best ?? 0}%" style:background={progressColor(lane.best)}></span>
+				{#each lane.placed as p (p.b.id)}
+					<span class="absolute inset-y-0 w-px bg-white/80 mix-blend-overlay" style:left="{p.score}%" aria-hidden="true"></span>
+				{/each}
+			</div>
+			<span class="type-heading min-w-[52px] text-right text-[24px] leading-none tabular-nums" style:color={progressColor(lane.best)}>
+				{lane.best ?? '–'}<span class="text-[14px]">%</span>
+			</span>
+		</div>
+	{/each}
+	<p class="m-0 text-center text-[11px] text-text-3">Best <b class="font-semibold text-text-2">verified</b> score per vendor. Ticks are verified builds.</p>
+</div>
+
+<!-- Wider screens: every verified build's icon above its tick. -->
+<div class="hidden flex-col gap-7 phone:flex">
 	{#each vendors as lane (lane.v)}
 		<div class="grid grid-cols-[minmax(0,1fr)] items-end gap-x-5 gap-y-2 phone:grid-cols-[minmax(0,1fr)_auto]">
 			<div bind:clientWidth={width} class="relative" style:height="{lane.rows * ROW + 14}px">

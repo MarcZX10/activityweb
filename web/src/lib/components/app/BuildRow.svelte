@@ -21,14 +21,14 @@
 				: 'No activity seen yet'
 	);
 	const base =
-		'relative z-10 h-8 items-center gap-1.5 rounded-sm border px-3 text-[13px] font-semibold transition-colors duration-150 [&_svg]:size-4';
+		'relative z-10 h-7 items-center gap-1.5 rounded-sm border px-2.5 text-[12px] font-semibold transition-colors duration-150 [&_svg]:size-3.5 phone:h-8 phone:px-3 phone:text-[13px] phone:[&_svg]:size-4';
 	const quiet = `${base} border-line-strong bg-panel text-text hover:bg-hover`;
 	const primary = `${base} border-transparent bg-signal text-ink hover:bg-signal-deep`;
 </script>
 
 {#if actions}
 	<!-- Expanded: identity and score on top, the build's links in their own row underneath. -->
-	<div data-reveal class="race-item group relative flex flex-col gap-2.5 px-3 py-3.5 phone:px-4">
+	<div data-reveal class="race-item group relative flex flex-col gap-2 p-2.5 phone:gap-2.5 phone:px-4 phone:py-3.5">
 		<a href="/builds/{build.id}" class="absolute inset-0 rounded-[12px]" aria-label="{build.name} details"></a>
 		<div class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 phone:grid-cols-[auto_auto_minmax(0,1fr)_220px] phone:gap-4">
 			{#if showRank}
@@ -36,9 +36,9 @@
 			{:else}
 				<span class="w-0"></span>
 			{/if}
-			<Cover id={build.id} name={build.name} icons={buildIcons(build)} class="!h-12 !w-12 !rounded-[10px]" />
+			<Cover id={build.id} name={build.name} icons={buildIcons(build)} class="!h-10 !w-10 !rounded-[9px] phone:!h-12 phone:!w-12 phone:!rounded-[10px]" />
 			<span class="flex min-w-0 flex-col gap-0.5">
-				<span class="truncate text-[15px] font-semibold text-text">{build.name}</span>
+				<span class="truncate text-[14px] font-semibold text-text phone:text-[15px]">{build.name}</span>
 				<span class="truncate text-[12px] text-text-3">
 					{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
 				</span>
@@ -46,7 +46,7 @@
 			</span>
 			<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
 				<span class="flex items-baseline justify-end gap-1.5">
-					<span class="type-heading text-[22px] tabular-nums">{s ?? '–'}{#if s !== null}<span class="text-[15px] text-text-2">%</span>{/if}</span>
+					<span class="type-heading text-[18px] tabular-nums phone:text-[22px]">{s ?? '–'}{#if s !== null}<span class="text-[15px] text-text-2">%</span>{/if}</span>
 					{#if build.scoreDelta}
 						<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
 					{/if}

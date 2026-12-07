@@ -28,33 +28,33 @@
 	const reached = $derived(now >= ETA);
 </script>
 
-<div class="grid grid-cols-1 gap-[14px] md:grid-cols-2">
-	<div class="race-item flex flex-col items-center gap-2 p-4 text-center">
-		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5"><TimerIcon class="size-3.5" aria-hidden="true" />Since the EXE was released</p>
-		<div class="flex gap-3">
+<div class="grid grid-cols-2 gap-2 phone:gap-[14px]">
+	<div class="race-item flex flex-col items-center gap-1.5 p-2.5 text-center phone:gap-2 phone:p-4">
+		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><TimerIcon class="size-3.5" aria-hidden="true" /><span>Since EXE<span class="hidden phone:inline"> was released</span></span></p>
+		<div class="flex gap-1.5 phone:gap-3">
 			{#each since as p (p.u)}
-				<span class="flex min-w-[44px] flex-col items-center">
-					<span class="type-heading text-[26px] tabular-nums">{String(p.v).padStart(2, '0')}</span>
-					<span class="text-[11px] text-text-3">{p.u}</span>
+				<span class="flex min-w-[26px] flex-col items-center phone:min-w-[44px]">
+					<span class="type-heading text-[18px] tabular-nums phone:text-[26px]">{String(p.v).padStart(2, '0')}</span>
+					<span class="text-[9.5px] text-text-3 phone:text-[11px]">{p.u}</span>
 				</span>
 			{/each}
 		</div>
-		<p class="m-0 text-[12px] text-text-3">23 Nov 2026, 14:36 UTC</p>
+		<p class="m-0 text-[10.5px] text-text-3 phone:text-[12px]">23 Nov 2026, 14:36 UTC</p>
 	</div>
-	<div class="race-item flex flex-col items-center gap-2 p-4 text-center">
-		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5"><FlagIcon class="size-3.5" aria-hidden="true" />Playable build prediction</p>
+	<div class="race-item flex flex-col items-center gap-1.5 p-2.5 text-center phone:gap-2 phone:p-4">
+		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><FlagIcon class="size-3.5" aria-hidden="true" /><span>Playable ETA<span class="hidden phone:inline"> (prediction)</span></span></p>
 		{#if reached}
-			<span class="type-heading text-[26px]">Window reached</span>
+			<span class="type-heading text-[18px] phone:text-[26px]">Window reached</span>
 		{:else}
-			<div class="flex gap-3">
+			<div class="flex gap-1.5 phone:gap-3">
 				{#each until as p (p.u)}
-					<span class="flex min-w-[44px] flex-col items-center">
-						<span class="type-heading text-[26px] tabular-nums">{String(p.v).padStart(2, '0')}</span>
-						<span class="text-[11px] text-text-3">{p.u}</span>
+					<span class="flex min-w-[26px] flex-col items-center phone:min-w-[44px]">
+						<span class="type-heading text-[18px] tabular-nums phone:text-[26px]">{String(p.v).padStart(2, '0')}</span>
+						<span class="text-[9.5px] text-text-3 phone:text-[11px]">{p.u}</span>
 					</span>
 				{/each}
 			</div>
 		{/if}
-		<p class="m-0 text-[12px] text-text-3"><b class="font-semibold text-text-2">{ETA_LABEL}</b> · BuildWatch's prediction, not worked out from scores</p>
+		<p class="m-0 text-[10.5px] text-text-3 phone:text-[12px]"><b class="font-semibold text-text-2">{ETA_LABEL}</b>&nbsp;<span class="hidden phone:inline">· BuildWatch's prediction, not worked out from scores</span><span class="phone:hidden">· BuildWatch's guess</span></p>
 	</div>
 </div>

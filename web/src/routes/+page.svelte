@@ -70,48 +70,46 @@
 		</div>
 
 		<!-- Hero: centred, the only mesh on the page (R-002) -->
-		<section class="mesh-hero items-center px-6 pb-20 pt-14 text-center phone:pb-36 phone:pt-20" data-reveal>
+		<section class="mesh-hero items-center gap-3 px-5 pb-20 pt-10 text-center phone:gap-4 phone:px-6 phone:pb-36 phone:pt-20" data-reveal>
 			<p class="type-eyebrow hero-eyebrow">{today} · {o.counts.builds} builds tracked</p>
-			<h1 class="type-hero m-0 max-w-[18ch] phone:text-[56px]">Track Progress of Translation Layers</h1>
-			<p class="hero-body max-w-[58ch] text-[15px] phone:text-[16px]">
+			<h1 class="type-hero m-0 max-w-[18ch] !text-[32px] phone:!text-[56px]">Track Progress of Translation Layers</h1>
+			<p class="hero-body max-w-[58ch] text-[14px] phone:text-[16px]">
 				We are the #1 site for tracking the progress on translation layers accurately, with every change tracked and benchmarked.
 			</p>
-			<div class="mt-3 flex flex-wrap justify-center gap-2.5">
-				<a href="/builds" class="inline-flex h-[46px] items-center rounded-sm px-[22px] text-[15px] font-semibold hero-primary transition-opacity duration-150 hover:opacity-90 active:translate-y-px">See every build</a>
-				<a href="/method" class="inline-flex h-[46px] items-center rounded-sm px-[22px] text-[15px] font-semibold hero-secondary transition-colors duration-150 hover:bg-white/20 active:translate-y-px">How scoring works</a>
+			<div class="mt-1 flex flex-wrap justify-center gap-2 phone:mt-3 phone:gap-2.5">
+				<a href="/builds" class="inline-flex h-10 items-center rounded-sm px-3.5 text-[13px] phone:h-[46px] phone:px-[22px] phone:text-[15px] font-semibold hero-primary transition-opacity duration-150 hover:opacity-90 active:translate-y-px">See every build</a>
+				<a href="/method" class="inline-flex h-10 items-center rounded-sm px-3.5 text-[13px] phone:h-[46px] phone:px-[22px] phone:text-[15px] font-semibold hero-secondary transition-colors duration-150 hover:bg-white/20 active:translate-y-px">How scoring works</a>
 			</div>
 		</section>
 
 		<!-- The race: the page's "product picture", lifted over the hero's lower edge -->
 		<!-- Overall progress and the playable prediction, lifted over the hero's lower edge -->
-		<Card.Root class="relative z-10 mx-auto -mt-8 w-full max-w-[1000px] gap-6 border-line-strong phone:-mt-24" data-reveal>
+		<Card.Root class="relative z-10 mx-auto -mt-8 w-full max-w-[1000px] gap-4 border-line-strong !p-4 phone:-mt-24 phone:gap-6 phone:!p-[22px]" data-reveal>
 			<div class="flex flex-col items-center gap-1 text-center">
 				<h2 class="type-section m-0">Overall progress</h2>
-				<p class="m-0 text-[13px] text-text-2">How close the best verified build is to fully playable, per GPU vendor.</p>
+				<p class="m-0 text-[12px] text-text-2 phone:text-[13px]">How close the best verified build is to fully playable, per GPU vendor.</p>
 			</div>
 			<OverallProgress builds={o.builds} />
 			<PlayablePrediction />
 		</Card.Root>
 
-		<Card.Root class="relative mx-auto mt-6 w-full {expanded ? 'max-w-[1000px]' : 'max-w-[900px]'} border-line-strong" data-reveal>
+		<Card.Root class="relative mx-auto mt-4 w-full {expanded ? 'max-w-[1000px]' : 'max-w-[900px]'} border-line-strong !p-3 phone:mt-6 phone:!p-[22px]" data-reveal>
 			<Tabs.Root bind:value={tab} class="gap-2.5">
-			<div class="flex flex-wrap items-center justify-between gap-3">
-				<div>
+			<div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 phone:flex phone:flex-wrap phone:justify-between">
+				<div class="min-w-0">
 					<h2 class="type-section m-0">Track Progress</h2>
-					<p class="m-0 text-[13px] text-text-2">Ranked by actiVIty score. Updated {ago(o.builds[0]?.updatedAt)}.</p>
+					<p class="m-0 truncate text-[12px] text-text-2 phone:text-[13px]">Ranked by actiVIty score. Updated {ago(o.builds[0]?.updatedAt)}.</p>
 				</div>
-				<div class="flex flex-wrap items-center gap-2">
-				<div class="inline-flex rounded-md border border-line bg-sunken p-0.5" role="group" aria-label="List layout">
+				<div class="inline-flex rounded-md border border-line bg-sunken p-0.5 phone:order-2" role="group" aria-label="List layout">
 					<button type="button" aria-pressed={prefs.raceLayout === 'expanded'} title="Expanded: show download and source buttons" class="inline-flex h-7 w-8 items-center justify-center rounded-[6px] text-text-3 transition-colors hover:text-text aria-pressed:bg-panel aria-pressed:text-text aria-pressed:shadow-sm [&_svg]:size-4" onclick={() => (prefs.raceLayout = 'expanded')}><LayoutListIcon aria-hidden="true" /><span class="sr-only">Expanded</span></button>
 					<button type="button" aria-pressed={prefs.raceLayout === 'compact'} title="Compact: just the ranking" class="inline-flex h-7 w-8 items-center justify-center rounded-[6px] text-text-3 transition-colors hover:text-text aria-pressed:bg-panel aria-pressed:text-text aria-pressed:shadow-sm [&_svg]:size-4" onclick={() => (prefs.raceLayout = 'compact')}><Rows3Icon aria-hidden="true" /><span class="sr-only">Compact</span></button>
 				</div>
-				<Tabs.List>
-						<Tabs.Trigger value="all" class="h-7 gap-1.5 px-[11px]"><LayoutGridIcon class="size-3.5" aria-hidden="true" />All <span class="text-text-3">{lists.all.length}</span></Tabs.Trigger>
-						<Tabs.Trigger value="nvidia" class="h-7 gap-1.5 px-[11px] data-[state=active]:[&_svg]:text-[#76B900]"><VendorIcon vendor="nvidia" />NVIDIA <span class="text-text-3">{lists.nvidia.length}</span></Tabs.Trigger>
-						<Tabs.Trigger value="amd" class="h-7 gap-1.5 px-[11px] data-[state=active]:[&_svg]:text-[#ED1C24]" aria-label="AMD"><VendorIcon vendor="amd" /><span class="text-text-3">{lists.amd.length}</span></Tabs.Trigger>
-						<Tabs.Trigger value="lowend" class="h-7 gap-1.5 px-[11px]"><GaugeIcon class="size-3.5" aria-hidden="true" />Low-end <span class="text-text-3">{lists.lowend.length}</span></Tabs.Trigger>
-					</Tabs.List>
-				</div>
+				<Tabs.List class="col-span-2 flex w-full phone:order-3 phone:ml-auto phone:w-fit">
+					<Tabs.Trigger value="all" class="group h-auto min-h-7 flex-1 flex-col gap-0.5 px-2 py-1 phone:flex-none phone:flex-row phone:gap-1.5 phone:px-[11px] phone:py-0" aria-label="All builds"><LayoutGridIcon class="!size-4 phone:!size-3.5" aria-hidden="true" /><span class="hidden text-[10px] leading-none group-data-[state=active]:inline phone:inline phone:text-[13px] phone:leading-normal">All</span> <span class="hidden text-text-3 phone:inline">{lists.all.length}</span></Tabs.Trigger>
+					<Tabs.Trigger value="nvidia" class="group h-auto min-h-7 flex-1 flex-col gap-0.5 px-2 py-1 phone:flex-none phone:flex-row phone:gap-1.5 phone:px-[11px] phone:py-0 data-[state=active]:[&_svg]:text-[#76B900]" aria-label="NVIDIA"><VendorIcon vendor="nvidia" /><span class="hidden text-[10px] leading-none group-data-[state=active]:inline phone:inline phone:text-[13px] phone:leading-normal">NVIDIA</span> <span class="hidden text-text-3 phone:inline">{lists.nvidia.length}</span></Tabs.Trigger>
+					<Tabs.Trigger value="amd" class="group h-auto min-h-7 flex-1 flex-col gap-0.5 px-2 py-1 phone:flex-none phone:flex-row phone:gap-1.5 phone:px-[11px] phone:py-0 data-[state=active]:[&_svg]:text-[#ED1C24]" aria-label="AMD"><VendorIcon vendor="amd" /><span class="hidden text-[10px] leading-none group-data-[state=active]:inline phone:inline phone:text-[13px] phone:leading-normal phone:!hidden">AMD</span> <span class="hidden text-text-3 phone:inline">{lists.amd.length}</span></Tabs.Trigger>
+					<Tabs.Trigger value="lowend" class="group h-auto min-h-7 flex-1 flex-col gap-0.5 px-2 py-1 phone:flex-none phone:flex-row phone:gap-1.5 phone:px-[11px] phone:py-0" aria-label="Low-end"><GaugeIcon class="!size-4 phone:!size-3.5" aria-hidden="true" /><span class="hidden text-[10px] leading-none group-data-[state=active]:inline phone:inline phone:text-[13px] phone:leading-normal">Low-end</span> <span class="hidden text-text-3 phone:inline">{lists.lowend.length}</span></Tabs.Trigger>
+				</Tabs.List>
 			</div>
 				{#each Object.entries(lists) as [k, list] (k)}
 					<Tabs.Content value={k} class="flex flex-col {expanded ? 'gap-2.5' : 'gap-2'}">

@@ -92,8 +92,8 @@
 				<tr>
 					<th class="w-10">#</th>
 					<th><button class="font-semibold" onclick={() => (sort = 'name')}>Build{sort === 'name' ? ' ↓' : ''}</button></th>
-					{#each cols as [k, label] (k)}
-						<th class="num whitespace-nowrap">
+					{#each cols as [k, label], i (k)}
+						<th class="num whitespace-nowrap {i > 0 ? 'hidden phone:table-cell' : ''}">
 							<button class="font-semibold transition-colors hover:text-text {sort === k ? 'text-text' : ''}" onclick={() => (sort = k)} aria-pressed={sort === k}>
 								{label}{sort === k ? ' ↓' : ''}
 							</button>
@@ -106,27 +106,27 @@
 					<tr class="cursor-pointer" onclick={() => navigate(`/builds/${b.id}`)}>
 						<td class="text-text-3">{b.rank ?? '–'}</td>
 						<td>
-							<a href="/builds/{b.id}" class="flex min-w-[220px] items-center gap-3" onclick={(e) => e.stopPropagation()}>
+							<a href="/builds/{b.id}" class="flex min-w-0 items-center gap-3 phone:min-w-[220px]" onclick={(e) => e.stopPropagation()}>
 								<Cover id={b.id} name={b.name} icons={buildIcons(b)} class="!h-8 !w-8 !rounded-[6px] !text-[13px]" />
 								<span class="flex min-w-0 flex-col">
 									<span class="truncate font-semibold">{b.name}</span>
 									<span class="truncate text-[12px] text-text-3">
-										{vendorLabel(b.vendors)} · {osLabel(b.os)} · {b.removedAt ? 'Retired' : `${b.status} · ${b.verified ? 'Verified' : 'Estimated'}`}
+										<span class="phone:hidden">{vendorLabel(b.vendors)}</span><span class="hidden phone:inline">{vendorLabel(b.vendors)} · {osLabel(b.os)} · {b.removedAt ? 'Retired' : `${b.status} · ${b.verified ? 'Verified' : 'Estimated'}`}</span>
 									</span>
 								</span>
 							</a>
 						</td>
 						<td class="num">
 							<span class="flex flex-col items-end">
-								<b class="tabular-nums">{b.score?.value ?? '–'}</b>
-								<Confidence score={b.score} />
+								<b class="tabular-nums">{b.score?.value ?? '–'}{#if b.score?.value != null}<span class="font-normal text-text-3">%</span>{/if}</b>
+								<span class="hidden phone:block"><Confidence score={b.score} /></span>
 							</span>
 						</td>
-						<td class="num text-text-2">{b.reportedScore ?? '–'}</td>
-						<td class="num">{num(b.benchmark?.avgFps ?? b.metrics?.fps, 1)}{#if b.benchmark && !b.benchmark.referenceRig}<span class="text-text-3" title="Measured on {b.benchmark.gpu}, not the reference rig">*</span>{/if}</td>
-						<td class="num">{b.metrics?.stability ?? '–'}</td>
-						<td class="num">{b.metrics?.graphics ?? '–'}</td>
-						<td class="num whitespace-nowrap text-text-2">
+						<td class="hidden phone:table-cell num text-text-2">{b.reportedScore ?? '–'}</td>
+						<td class="hidden phone:table-cell num">{num(b.benchmark?.avgFps ?? b.metrics?.fps, 1)}{#if b.benchmark && !b.benchmark.referenceRig}<span class="text-text-3" title="Measured on {b.benchmark.gpu}, not the reference rig">*</span>{/if}</td>
+						<td class="hidden phone:table-cell num">{b.metrics?.stability ?? '–'}</td>
+						<td class="hidden phone:table-cell num">{b.metrics?.graphics ?? '–'}</td>
+						<td class="hidden phone:table-cell num whitespace-nowrap text-text-2">
 							{b.repo?.lastEventAt ? ago(b.repo.lastEventAt) : b.repo?.kind === 'untracked' || !b.repo ? 'Not trackable' : 'None seen'}
 						</td>
 					</tr>
