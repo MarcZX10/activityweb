@@ -52,3 +52,19 @@
 	background-clip: text;
 	color: transparent;
 }
+
+/* Big feature sections: the empty-state mesh wash at section scale, with grain. */
+.mesh-section {
+	border-radius: 20px;
+	border: 1px solid var(--line);
+	padding: 48px 20px;
+	background:
+		radial-gradient(55% 70% at 50% 0%, color-mix(in srgb, var(--mesh-2) 22%, transparent), transparent 70%),
+		radial-gradient(35% 55% at 100% 100%, color-mix(in srgb, var(--mesh-1) 16%, transparent), transparent 70%),
+		radial-gradient(35% 55% at 0% 100%, color-mix(in srgb, var(--mesh-3) 14%, transparent), transparent 70%),
+		var(--deep);
+	@media (width >= 760px) {
+		padding: 64px 40px;
+	}
+}
+.mesh-section.grain::after { opacity: 0.35; }

@@ -103,13 +103,14 @@
 
 		<!-- Leading the race: one product block -->
 		{#if top}
-			<section class="flex flex-col items-center gap-3 pt-24 text-center" data-reveal>
+			<div class="mesh-section grain mt-24" data-reveal>
+			<section class="flex flex-col items-center gap-3 text-center">
 				<p class="type-eyebrow">Leading the race</p>
 				<h2 class="type-title m-0">{top.name}</h2>
 				<p class="m-0 max-w-[60ch] text-[15px] text-text-2">{top.summary}</p>
 				<p class="m-0 text-[13px] text-text-3">{top.author} · {vendorLabel(top.vendors)} · {osLabel(top.os)} · {top.verified ? 'Verified by a tester' : 'Estimated'}</p>
 			</section>
-			<div class="mx-auto mt-8 grid w-full max-w-[900px] grid-cols-1 gap-[18px] md:grid-cols-3" data-reveal>
+			<div class="mx-auto mt-8 grid w-full max-w-[900px] grid-cols-1 gap-[18px] md:grid-cols-3">
 				<Card.Root href="/builds/{top.id}" class="md:col-span-1">
 					<p class="type-eyebrow">actiVIty score</p>
 					<p class="type-number m-0 mt-1" use:countUp={top.score?.value ?? null}>{top.score?.value ?? '–'}</p>
@@ -126,17 +127,19 @@
 					</Card.Root>
 				{/each}
 			</div>
-			<div class="flex justify-center pt-5" data-reveal>
+			<div class="flex justify-center pt-5">
 				<Button href="/builds/{top.id}" variant="secondary">Open {top.name}</Button>
+			</div>
 			</div>
 		{/if}
 
 		<!-- Feature columns -->
-		<section class="flex flex-col items-center gap-3 pt-24 text-center" data-reveal>
+		<div class="mesh-section grain mt-24" data-reveal>
+		<section class="flex flex-col items-center gap-3 text-center">
 			<p class="type-eyebrow">Why trust these numbers</p>
 			<h2 class="type-title m-0 max-w-[20ch]">Every number shows where it came from</h2>
 		</section>
-		<div class="mt-8 grid grid-cols-1 gap-[18px] md:grid-cols-3" data-reveal>
+		<div class="mt-8 grid grid-cols-1 gap-[18px] md:grid-cols-3">
 			{#each [
 				{ icon: ScaleIcon, title: 'Worked out, not typed', body: 'Five weighted parts make each score. Anything nobody measured is left out, not guessed.', fact: `${o.counts.highConfidence} of ${o.counts.builds} builds at high confidence` },
 				{ icon: HistoryIcon, title: 'Every change kept', body: 'Each score change is stored with when, who and why, back to the first BuildWatch commit.', fact: `${o.counts.retired} retired builds still on record` },
@@ -149,6 +152,7 @@
 					<p class="m-0 mt-auto pt-2 text-[12px] text-text-3">{f.fact}</p>
 				</Card.Root>
 			{/each}
+		</div>
 		</div>
 
 		<!-- Recent activity -->
@@ -174,7 +178,7 @@
 		</Card.Root>
 
 		<!-- Closing call to action -->
-		<section class="mt-24 flex flex-col items-center gap-4 rounded-lg border border-line bg-panel px-6 py-14 text-center" data-reveal>
+		<section class="mesh-section grain mt-24 flex flex-col items-center gap-4 text-center" data-reveal>
 			<h2 class="type-title m-0 max-w-[22ch]">See how every score is worked out.</h2>
 			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">The weights, the confidence rules and the builds where we disagree with BuildWatch.</p>
 			<Button href="/method" size="lg">Read the method</Button>
