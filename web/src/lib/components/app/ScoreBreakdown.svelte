@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Metrics from './Metrics.svelte';
 	import type { Score } from '#lib/api.js';
 	import { basisLabel } from '#lib/format.js';
 
@@ -16,7 +17,7 @@
 			<div class="col-span-2 mesh-bar" role="progressbar" aria-label={p.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.value ?? undefined}>
 				<span style:width="{p.value ?? 0}%"></span>
 			</div>
-			<span class="col-span-2 text-[12px] text-text-3">{p.basis ? `${basisLabel(p.basis)} · ${p.note}` : p.note}</span>
+			<span class="col-span-2 text-[12px] text-text-3">{#if p.basis}{basisLabel(p.basis)} · {/if}<Metrics text={p.note} /></span>
 		</div>
 	{/each}
 </div>

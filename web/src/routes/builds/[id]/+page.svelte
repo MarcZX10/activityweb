@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Metrics from '#lib/components/app/Metrics.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -78,7 +79,7 @@
 			{#if b.removedAt}
 				<p class="m-0">Retired on {date(b.removedAt)}. {b.removedNote}</p>
 			{:else}
-				<p class="m-0">{b.summary}</p>
+				<p class="m-0"><Metrics text={b.summary} /></p>
 			{/if}
 			{#snippet actions()}
 				{#if sourceUrl}
@@ -133,7 +134,7 @@
 				<div class="flex min-w-0 flex-col gap-[18px]">
 					<Card.Root data-reveal>
 						<Card.Title>About this build</Card.Title>
-						<p class="m-0 whitespace-pre-line text-text-2">{b.details || b.summary}</p>
+						<p class="m-0 whitespace-pre-line text-text-2"><Metrics text={b.details || b.summary} /></p>
 						<p class="m-0 text-[12px] text-text-3">Text imported from BuildWatch on {date(b.updatedAt)}. Ranks it mentions are BuildWatch's, not ours.</p>
 					</Card.Root>
 					{#if b.pros.length || b.cons.length}
@@ -141,14 +142,14 @@
 							<Card.Root data-reveal>
 								<Card.Title>What works</Card.Title>
 								<ul class="m-0 flex list-disc flex-col gap-1.5 pl-5 text-text-2">
-									{#each b.pros as p, i (i)}<li>{p}</li>{/each}
+									{#each b.pros as p, i (i)}<li><Metrics text={p} /></li>{/each}
 								</ul>
 								{#if !b.pros.length}<p class="m-0 text-text-3">Nothing listed.</p>{/if}
 							</Card.Root>
 							<Card.Root data-reveal>
 								<Card.Title>What's blocking</Card.Title>
 								<ul class="m-0 flex list-disc flex-col gap-1.5 pl-5 text-text-2">
-									{#each b.cons as c, i (i)}<li>{c}</li>{/each}
+									{#each b.cons as c, i (i)}<li><Metrics text={c} /></li>{/each}
 								</ul>
 								{#if !b.cons.length}<p class="m-0 text-text-3">Nothing listed.</p>{/if}
 							</Card.Root>

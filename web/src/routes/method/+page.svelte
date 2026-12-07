@@ -135,7 +135,7 @@
 		</section>
 
 		<!-- Closing call to action -->
-		<section class="mx-auto mt-12 flex w-full max-w-[880px] flex-col items-center gap-4 mesh-section grain text-center" data-reveal>
+		<section class="mx-auto mt-12 flex w-full max-w-[880px] flex-col items-center gap-4 rounded-lg border border-line bg-panel px-6 py-12 text-center" data-reveal>
 			<h2 class="type-title m-0 text-[30px]">See every score, worked out.</h2>
 			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">Open any build to see its parts, its benchmark and every change since it was first recorded.</p>
 			<Button href="/builds" size="lg">See every build</Button>

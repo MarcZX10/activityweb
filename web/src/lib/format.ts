@@ -101,3 +101,36 @@ export function buildLinks(b: {
 	}
 	return links;
 }
+
+// Key figures in prose (ranks, percentages, FPS, frame times, hardware, resolutions) get emphasis.
+const METRIC = new RegExp(
+	[
+		String.raw`#\d+(?:\s+overall)?`,
+		String.raw`\d+(?:\.\d+)?\s*(?:Avg|Median|Min|Max|average|median|min)\s*FPS`,
+		String.raw`\d+(?:\.\d+)?\s*FPS`,
+		String.raw`\d+(?:\.\d+)?\s+(?:Avg|Median|Min|Max)\b`,
+		String.raw`\d+(?:\.\d+)?\s*ms(?:\s+(?:median|p95|p99|avg))?`,
+		String.raw`\d+(?:\.\d+)?\s*%(?:\s+(?:overall|stability|graphics|performance|story))?`,
+		String.raw`\d{1,3}(?:,\d{3})+\s+(?:gameplay\s+)?frames`,
+		String.raw`\d+\s*×\s*\d+`,
+		String.raw`(?:NVIDIA\s+)?(?:GeForce\s+)?RTX\s*\d{4}(?:\s*Ti)?(?:\s+\d+\s*GB)?`,
+		String.raw`(?:AMD\s+)?(?:Radeon\s+)?RX\s*\d{4}(?:\s*XT)?(?:\s+\d+\s*GB)?`,
+		String.raw`(?:AMD\s+)?Ryzen\s+\d\s+\w+`,
+		String.raw`\d+\s*GB(?:\s+(?:of\s+)?(?:V?RAM))?`,
+		String.raw`\bv\d+(?:\.\d+){1,3}\b`
+	].join('|'),
+	'g'
+);
+
+export function metricParts(text: string | null | undefined): { text: string; metric: boolean }[] {
+	if (!text) return [];
+	const out: { text: string; metric: boolean }[] = [];
+	let last = 0;
+	for (const m of text.matchAll(METRIC)) {
+		if (m.index! > last) out.push({ text: text.slice(last, m.index), metric: false });
+		out.push({ text: m[0], metric: true });
+		last = m.index! + m[0].length;
+	}
+	if (last < text.length) out.push({ text: text.slice(last), metric: false });
+	return out;
+}

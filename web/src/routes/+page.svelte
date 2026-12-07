@@ -8,6 +8,7 @@
 	import ScoreBar from '#lib/components/app/ScoreBar.svelte';
 	import Confidence from '#lib/components/app/Confidence.svelte';
 	import Cover from '#lib/components/app/Cover.svelte';
+	import Metrics from '#lib/components/app/Metrics.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
 	import { ago, osLabel, vendorLabel } from '#lib/format.js';
 	import PlugIcon from '@lucide/svelte/icons/plug-zap';
@@ -107,8 +108,12 @@
 			<section class="flex flex-col items-center gap-3 text-center">
 				<p class="type-eyebrow">Leading the race</p>
 				<h2 class="type-title m-0">{top.name}</h2>
-				<p class="m-0 max-w-[60ch] text-[15px] text-text-2">{top.summary}</p>
-				<p class="m-0 text-[13px] text-text-3">{top.author} · {vendorLabel(top.vendors)} · {osLabel(top.os)} · {top.verified ? 'Verified by a tester' : 'Estimated'}</p>
+				<p class="m-0 max-w-[60ch] text-[15px] text-text-2"><Metrics text={top.summary} /></p>
+				<p class="m-0 flex flex-wrap justify-center gap-x-1.5 text-[13px] text-text-3">
+					{#each [top.author, vendorLabel(top.vendors), osLabel(top.os), top.verified ? 'Verified by a tester' : 'Estimated'] as fact, i (i)}
+						{#if i}<span aria-hidden="true">·</span>{/if}<span class="font-semibold text-text-2">{fact}</span>
+					{/each}
+				</p>
 			</section>
 			<div class="mx-auto mt-8 grid w-full max-w-[900px] grid-cols-1 gap-[18px] md:grid-cols-3">
 				<Card.Root href="/builds/{top.id}" class="md:col-span-1">
@@ -134,7 +139,7 @@
 		{/if}
 
 		<!-- Feature columns -->
-		<div class="mesh-section grain mt-24" data-reveal>
+		<div class="mt-24" data-reveal>
 		<section class="flex flex-col items-center gap-3 text-center">
 			<p class="type-eyebrow">Why trust these numbers</p>
 			<h2 class="type-title m-0 max-w-[20ch]">Every number shows where it came from</h2>
@@ -178,7 +183,7 @@
 		</Card.Root>
 
 		<!-- Closing call to action -->
-		<section class="mesh-section grain mt-24 flex flex-col items-center gap-4 text-center" data-reveal>
+		<section class="mt-24 flex flex-col items-center gap-4 rounded-lg border border-line bg-panel px-6 py-14 text-center" data-reveal>
 			<h2 class="type-title m-0 max-w-[22ch]">See how every score is worked out.</h2>
 			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">The weights, the confidence rules and the builds where we disagree with BuildWatch.</p>
 			<Button href="/method" size="lg">Read the method</Button>
