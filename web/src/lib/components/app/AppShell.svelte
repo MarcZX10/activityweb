@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LogoMark from './LogoMark.svelte';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import SearchIcon from '@lucide/svelte/icons/search';
@@ -47,7 +48,7 @@
 	<header class="sticky top-0 z-40 border-b border-line bg-titlebar">
 		<div class="site-container flex h-16 items-center gap-4">
 			<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="actiVIty home">
-				<span class="mesh-mark grain" aria-hidden="true"></span>
+				<LogoMark />
 				<span class="wordmark">acti<span class="wordmark-vi">VI</span>ty</span>
 			</a>
 			<nav aria-label="Main" class="mx-auto hidden items-center gap-1 phone:flex">
@@ -89,7 +90,7 @@
 		<div class="site-container grid grid-cols-2 gap-8 py-12 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
 			<div class="col-span-2 flex flex-col gap-3 md:col-span-1">
 				<a href="/" class="flex items-center gap-2.5">
-					<span class="mesh-mark grain" aria-hidden="true"></span>
+					<LogoMark />
 					<span class="wordmark">acti<span class="wordmark-vi">VI</span>ty</span>
 				</a>
 				<p class="m-0 max-w-[36ch] text-[13px] text-text-2">
