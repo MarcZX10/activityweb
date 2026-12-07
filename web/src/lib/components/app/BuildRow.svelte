@@ -28,7 +28,7 @@
 
 {#if actions}
 	<!-- Expanded: identity and score on top, the build's links in their own row underneath. -->
-	<div data-reveal class="group relative flex flex-col gap-3 rounded-md px-3 py-4 transition-colors duration-150 hover:bg-hover phone:px-4">
+	<div data-reveal class="group relative flex flex-col gap-2.5 rounded-md px-3 py-3.5 transition-colors duration-150 hover:bg-hover phone:px-4">
 		<a href="/builds/{build.id}" class="absolute inset-0 rounded-md" aria-label="{build.name} details"></a>
 		<div class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 phone:grid-cols-[auto_auto_minmax(0,1fr)_220px] phone:gap-4">
 			{#if showRank}
@@ -54,7 +54,7 @@
 				<ScoreBar value={s} label="actiVIty score for {build.name}" class="hidden phone:block" />
 			</span>
 		</div>
-		<div class="flex flex-wrap items-center gap-2 {showRank ? 'phone:pl-[104px]' : 'phone:pl-20'}">
+		<div class="flex flex-wrap items-center gap-2 {showRank ? 'pl-9 phone:pl-10' : 'pl-3 phone:pl-4'}">
 			{#each links as l, i (l.href + l.label)}
 				{@const Icon = icon[l.kind]}
 				<a href={l.href} target="_blank" rel="noopener noreferrer" class="{i === 0 ? primary : quiet} inline-flex">
