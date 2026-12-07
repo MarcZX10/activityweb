@@ -9,7 +9,10 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import IconTip from './IconTip.svelte';
 	import CommandPalette from './CommandPalette.svelte';
-	import { nav, settingsNav, isActive } from './nav';
+	import { nav, isActive } from './nav';
+	import SunIcon from '@lucide/svelte/icons/sun';
+	import MoonIcon from '@lucide/svelte/icons/moon';
+	import { mode, setMode } from 'mode-watcher';
 	import type { Overview } from '#lib/api.js';
 	import { ago } from '#lib/format.js';
 
@@ -40,7 +43,7 @@
 	const footer = [
 		{ title: 'Builds', links: [{ href: '/', label: 'Overview' }, { href: '/builds', label: 'Every build' }, { href: '/activity', label: 'Activity' }] },
 		{ title: 'Tools', links: [{ href: '/compare', label: 'Compare builds' }, { href: '/estimate', label: 'Will it run on my PC?' }] },
-		{ title: 'About', links: [{ href: '/method', label: 'How scoring works' }, { href: '/settings', label: 'Settings' }, { href: 'https://github.com/exiledddev/activityweb', label: 'Source on GitHub' }] }
+		{ title: 'About', links: [{ href: '/method', label: 'How scoring works' }, { href: 'https://github.com/exiledddev/activityweb', label: 'Source on GitHub' }] }
 	];
 </script>
 
@@ -71,6 +74,19 @@
 					{#snippet children(props)}
 						<Button {...props} variant="ghost" size="icon" aria-label="Search" onclick={() => (paletteOpen = true)}>
 							<SearchIcon strokeWidth={1.8} />
+						</Button>
+					{/snippet}
+				</IconTip>
+				<IconTip text={mode.current === 'dark' ? 'Light mode' : 'Dark mode'}>
+					{#snippet children(props)}
+						<Button
+							{...props}
+							variant="ghost"
+							size="icon"
+							aria-label={mode.current === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+							onclick={() => setMode(mode.current === 'dark' ? 'light' : 'dark')}
+						>
+							{#if mode.current === 'dark'}<SunIcon strokeWidth={1.8} />{:else}<MoonIcon strokeWidth={1.8} />{/if}
 						</Button>
 					{/snippet}
 				</IconTip>
@@ -132,7 +148,7 @@
 	<Dialog.Content size="sm" class="left-4 top-4 translate-x-0 translate-y-0" aria-label="Menu">
 		<Dialog.Header><Dialog.Title>Menu</Dialog.Title></Dialog.Header>
 		<nav aria-label="Main" class="flex flex-col gap-0.5 p-3">
-			{#each [{ href: '/', label: 'Overview' }, ...nav, settingsNav] as n (n.href)}
+			{#each [{ href: '/', label: 'Overview' }, ...nav] as n (n.href)}
 				{@const active = isActive(page.url.pathname, n.href)}
 				<a
 					href={n.href}
