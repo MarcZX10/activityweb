@@ -18,6 +18,9 @@
 	import RadarIcon from '@lucide/svelte/icons/radar';
 	import LayoutListIcon from '@lucide/svelte/icons/layout-list';
 	import Rows3Icon from '@lucide/svelte/icons/rows-3';
+	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
+	import GaugeIcon from '@lucide/svelte/icons/gauge';
+	import VendorIcon from '#lib/components/app/brand/VendorIcon.svelte';
 	import { prefs } from '#lib/prefs.svelte.js';
 	import type { BuildSummary } from '#lib/api.js';
 	import type { PageProps } from './$types';
@@ -79,15 +82,15 @@
 					<button type="button" aria-pressed={prefs.raceLayout === 'compact'} title="Compact: just the ranking" class="inline-flex h-7 w-8 items-center justify-center rounded-[6px] text-text-3 transition-colors hover:text-text aria-pressed:bg-panel aria-pressed:text-text aria-pressed:shadow-sm [&_svg]:size-4" onclick={() => (prefs.raceLayout = 'compact')}><Rows3Icon aria-hidden="true" /><span class="sr-only">Compact</span></button>
 				</div>
 				<Tabs.List>
-						<Tabs.Trigger value="all" class="h-7 px-[11px]">All <span class="text-text-3">{lists.all.length}</span></Tabs.Trigger>
-						<Tabs.Trigger value="nvidia" class="h-7 px-[11px]">NVIDIA <span class="text-text-3">{lists.nvidia.length}</span></Tabs.Trigger>
-						<Tabs.Trigger value="amd" class="h-7 px-[11px]">AMD <span class="text-text-3">{lists.amd.length}</span></Tabs.Trigger>
-						<Tabs.Trigger value="lowend" class="h-7 px-[11px]">Low-end <span class="text-text-3">{lists.lowend.length}</span></Tabs.Trigger>
+						<Tabs.Trigger value="all" class="h-7 gap-1.5 px-[11px]"><LayoutGridIcon class="size-3.5" aria-hidden="true" />All <span class="text-text-3">{lists.all.length}</span></Tabs.Trigger>
+						<Tabs.Trigger value="nvidia" class="h-7 gap-1.5 px-[11px] data-[state=active]:[&_svg]:text-[#76B900]"><VendorIcon vendor="nvidia" />NVIDIA <span class="text-text-3">{lists.nvidia.length}</span></Tabs.Trigger>
+						<Tabs.Trigger value="amd" class="h-7 gap-1.5 px-[11px] data-[state=active]:[&_svg]:text-[#ED1C24]" aria-label="AMD"><VendorIcon vendor="amd" /><span class="text-text-3">{lists.amd.length}</span></Tabs.Trigger>
+						<Tabs.Trigger value="lowend" class="h-7 gap-1.5 px-[11px]"><GaugeIcon class="size-3.5" aria-hidden="true" />Low-end <span class="text-text-3">{lists.lowend.length}</span></Tabs.Trigger>
 					</Tabs.List>
 				</div>
 			</div>
 				{#each Object.entries(lists) as [k, list] (k)}
-					<Tabs.Content value={k} class="flex flex-col {expanded ? 'gap-0 divide-y divide-line' : 'gap-1.5'}">
+					<Tabs.Content value={k} class="flex flex-col {expanded ? 'gap-2.5' : 'gap-2'}">
 						{#if k === 'lowend'}
 							<p class="m-0 px-2.5 text-[12px] text-text-3">
 								Hand-ranked by BuildWatch on an RTX 5050 with 8 GB of VRAM and 16 GB of RAM. Order is BuildWatch's; scores are ours.

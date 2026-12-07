@@ -28,8 +28,8 @@
 
 {#if actions}
 	<!-- Expanded: identity and score on top, the build's links in their own row underneath. -->
-	<div data-reveal class="group relative flex flex-col gap-2.5 rounded-md px-3 py-3.5 transition-colors duration-150 hover:bg-hover phone:px-4">
-		<a href="/builds/{build.id}" class="absolute inset-0 rounded-md" aria-label="{build.name} details"></a>
+	<div data-reveal class="race-item group relative flex flex-col gap-2.5 px-3 py-3.5 phone:px-4">
+		<a href="/builds/{build.id}" class="absolute inset-0 rounded-[12px]" aria-label="{build.name} details"></a>
 		<div class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 phone:grid-cols-[auto_auto_minmax(0,1fr)_220px] phone:gap-4">
 			{#if showRank}
 				<span class="num-badge" aria-label={build.rank ? `Rank ${build.rank}` : 'Not ranked'}>{build.rank ?? '–'}</span>
@@ -71,7 +71,7 @@
 	<a
 		href="/builds/{build.id}"
 		data-reveal
-		class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md p-2.5 transition-colors duration-150 hover:bg-hover phone:grid-cols-[auto_auto_minmax(0,1fr)_200px]"
+		class="race-item grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 p-2.5 phone:grid-cols-[auto_auto_minmax(0,1fr)_200px]"
 	>
 		{#if showRank}
 			<span class="num-badge" aria-label={build.rank ? `Rank ${build.rank}` : 'Not ranked'}>{build.rank ?? '–'}</span>

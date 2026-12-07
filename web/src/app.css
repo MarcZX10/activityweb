@@ -68,3 +68,21 @@
 	}
 }
 .mesh-section.grain::after { opacity: 0.35; }
+
+/* Race list items: each row is its own soft card with a faint mesh wash. */
+.race-item {
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background:
+		radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--mesh-3) 7%, transparent), transparent 60%),
+		radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--mesh-2) 7%, transparent), transparent 60%),
+		var(--panel-2);
+	transition: border-color 150ms, background-color 150ms;
+}
+.race-item:hover {
+	border-color: var(--line-strong);
+	background:
+		radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--mesh-3) 11%, transparent), transparent 60%),
+		radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--mesh-4) 10%, transparent), transparent 60%),
+		var(--panel-2);
+}
