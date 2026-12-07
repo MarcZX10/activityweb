@@ -1,0 +1,881 @@
+{
+  "_about": "Hardware \"Performance Explorer\"/AI estimator model from estimator.js (also duplicated inline in script.js). Purely client-side heuristic; no server.",
+  "gpus": [
+    {
+      "id": "rtx2060s",
+      "name": "NVIDIA RTX 2060 Super",
+      "vendor": "nvidia",
+      "perf": 0.49,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx2070s",
+      "name": "NVIDIA RTX 2070 Super",
+      "vendor": "nvidia",
+      "perf": 0.58,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx2080ti",
+      "name": "NVIDIA RTX 2080 Ti",
+      "vendor": "nvidia",
+      "perf": 0.76,
+      "defaultVram": 11
+    },
+    {
+      "id": "rtx3050",
+      "name": "NVIDIA RTX 3050",
+      "vendor": "nvidia",
+      "perf": 0.42,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx3060",
+      "name": "NVIDIA RTX 3060",
+      "vendor": "nvidia",
+      "perf": 0.56,
+      "defaultVram": 12
+    },
+    {
+      "id": "rtx3060ti",
+      "name": "NVIDIA RTX 3060 Ti",
+      "vendor": "nvidia",
+      "perf": 0.72,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx3070",
+      "name": "NVIDIA RTX 3070",
+      "vendor": "nvidia",
+      "perf": 0.8,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx3070ti",
+      "name": "NVIDIA RTX 3070 Ti",
+      "vendor": "nvidia",
+      "perf": 0.86,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx3080",
+      "name": "NVIDIA RTX 3080",
+      "vendor": "nvidia",
+      "perf": 1.06,
+      "defaultVram": 10
+    },
+    {
+      "id": "rtx3080ti",
+      "name": "NVIDIA RTX 3080 Ti",
+      "vendor": "nvidia",
+      "perf": 1.18,
+      "defaultVram": 12
+    },
+    {
+      "id": "rtx3090",
+      "name": "NVIDIA RTX 3090",
+      "vendor": "nvidia",
+      "perf": 1.22,
+      "defaultVram": 24
+    },
+    {
+      "id": "rtx4060",
+      "name": "NVIDIA RTX 4060",
+      "vendor": "nvidia",
+      "perf": 0.66,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx4060ti",
+      "name": "NVIDIA RTX 4060 Ti",
+      "vendor": "nvidia",
+      "perf": 0.84,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx4070",
+      "name": "NVIDIA RTX 4070",
+      "vendor": "nvidia",
+      "perf": 1.04,
+      "defaultVram": 12
+    },
+    {
+      "id": "rtx4070s",
+      "name": "NVIDIA RTX 4070 Super",
+      "vendor": "nvidia",
+      "perf": 1.2,
+      "defaultVram": 12
+    },
+    {
+      "id": "rtx4070tis",
+      "name": "NVIDIA RTX 4070 Ti",
+      "vendor": "nvidia",
+      "perf": 1.4,
+      "defaultVram": 16
+    },
+    {
+      "id": "rtx4080",
+      "name": "NVIDIA RTX 4080",
+      "vendor": "nvidia",
+      "perf": 1.64,
+      "defaultVram": 16
+    },
+    {
+      "id": "rtx4080s",
+      "name": "NVIDIA RTX 4080 Super",
+      "vendor": "nvidia",
+      "perf": 1.68,
+      "defaultVram": 16
+    },
+    {
+      "id": "rtx4090",
+      "name": "NVIDIA RTX 4090",
+      "vendor": "nvidia",
+      "perf": 2.1,
+      "defaultVram": 24
+    },
+    {
+      "id": "rtx5050",
+      "name": "NVIDIA RTX 5050",
+      "vendor": "nvidia",
+      "perf": 0.62,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx5060",
+      "name": "NVIDIA RTX 5060",
+      "vendor": "nvidia",
+      "perf": 0.78,
+      "defaultVram": 8
+    },
+    {
+      "id": "rtx5060ti",
+      "name": "NVIDIA RTX 5060 Ti",
+      "vendor": "nvidia",
+      "perf": 1.0,
+      "defaultVram": 16
+    },
+    {
+      "id": "rtx5070",
+      "name": "NVIDIA RTX 5070",
+      "vendor": "nvidia",
+      "perf": 1.24,
+      "defaultVram": 12
+    },
+    {
+      "id": "rtx5070ti",
+      "name": "NVIDIA RTX 5070 Ti",
+      "vendor": "nvidia",
+      "perf": 1.5,
+      "defaultVram": 16
+    },
+    {
+      "id": "rtx5080",
+      "name": "NVIDIA RTX 5080",
+      "vendor": "nvidia",
+      "perf": 1.75,
+      "defaultVram": 16
+    },
+    {
+      "id": "rtx5090",
+      "name": "NVIDIA RTX 5090",
+      "vendor": "nvidia",
+      "perf": 2.75,
+      "defaultVram": 32
+    },
+    {
+      "id": "rx6600",
+      "name": "AMD RX 6600",
+      "vendor": "amd",
+      "perf": 0.52,
+      "defaultVram": 8
+    },
+    {
+      "id": "rx6600xt",
+      "name": "AMD RX 6600 XT",
+      "vendor": "amd",
+      "perf": 0.6,
+      "defaultVram": 8
+    },
+    {
+      "id": "rx6700xt",
+      "name": "AMD RX 6700 XT",
+      "vendor": "amd",
+      "perf": 0.76,
+      "defaultVram": 12
+    },
+    {
+      "id": "rx6800",
+      "name": "AMD RX 6800",
+      "vendor": "amd",
+      "perf": 0.9,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx6800xt",
+      "name": "AMD RX 6800 XT",
+      "vendor": "amd",
+      "perf": 1.02,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx6950xt",
+      "name": "AMD RX 6950 XT",
+      "vendor": "amd",
+      "perf": 1.18,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx7600",
+      "name": "AMD RX 7600",
+      "vendor": "amd",
+      "perf": 0.62,
+      "defaultVram": 8
+    },
+    {
+      "id": "rx7600xt",
+      "name": "AMD RX 7600 XT",
+      "vendor": "amd",
+      "perf": 0.65,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx7700xt",
+      "name": "AMD RX 7700 XT",
+      "vendor": "amd",
+      "perf": 0.92,
+      "defaultVram": 12
+    },
+    {
+      "id": "rx7800xt",
+      "name": "AMD RX 7800 XT",
+      "vendor": "amd",
+      "perf": 1.08,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx7900gre",
+      "name": "AMD RX 7900 GRE",
+      "vendor": "amd",
+      "perf": 1.22,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx7900xt",
+      "name": "AMD RX 7900 XT",
+      "vendor": "amd",
+      "perf": 1.46,
+      "defaultVram": 20
+    },
+    {
+      "id": "rx7900xtx",
+      "name": "AMD RX 7900 XTX",
+      "vendor": "amd",
+      "perf": 1.72,
+      "defaultVram": 24
+    },
+    {
+      "id": "rx9060xt",
+      "name": "AMD RX 9060 XT",
+      "vendor": "amd",
+      "perf": 0.96,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx9070",
+      "name": "AMD RX 9070",
+      "vendor": "amd",
+      "perf": 1.32,
+      "defaultVram": 16
+    },
+    {
+      "id": "rx9070xt",
+      "name": "AMD RX 9070 XT",
+      "vendor": "amd",
+      "perf": 1.58,
+      "defaultVram": 16
+    }
+  ],
+  "cpus": [
+    {
+      "id": "2600",
+      "name": "AMD Ryzen 5 2600",
+      "group": "AMD Ryzen",
+      "perf": 0.52
+    },
+    {
+      "id": "3600",
+      "name": "AMD Ryzen 5 3600",
+      "group": "AMD Ryzen",
+      "perf": 0.64
+    },
+    {
+      "id": "3700x",
+      "name": "AMD Ryzen 7 3700X",
+      "group": "AMD Ryzen",
+      "perf": 0.68
+    },
+    {
+      "id": "3800x",
+      "name": "AMD Ryzen 7 3800X",
+      "group": "AMD Ryzen",
+      "perf": 0.69
+    },
+    {
+      "id": "3900x",
+      "name": "AMD Ryzen 9 3900X",
+      "group": "AMD Ryzen",
+      "perf": 0.72
+    },
+    {
+      "id": "5500",
+      "name": "AMD Ryzen 5 5500",
+      "group": "AMD Ryzen",
+      "perf": 0.7
+    },
+    {
+      "id": "5600x",
+      "name": "AMD Ryzen 5 5600 / 5600X",
+      "group": "AMD Ryzen",
+      "perf": 0.78
+    },
+    {
+      "id": "5600x3d",
+      "name": "AMD Ryzen 5 5600X3D",
+      "group": "AMD Ryzen",
+      "perf": 0.88
+    },
+    {
+      "id": "5700x",
+      "name": "AMD Ryzen 7 5700X",
+      "group": "AMD Ryzen",
+      "perf": 0.82
+    },
+    {
+      "id": "5700x3d",
+      "name": "AMD Ryzen 7 5700X3D",
+      "group": "AMD Ryzen",
+      "perf": 0.91
+    },
+    {
+      "id": "5800x",
+      "name": "AMD Ryzen 7 5800X",
+      "group": "AMD Ryzen",
+      "perf": 0.84
+    },
+    {
+      "id": "5800x3d",
+      "name": "AMD Ryzen 7 5800X3D",
+      "group": "AMD Ryzen",
+      "perf": 0.95
+    },
+    {
+      "id": "5900x",
+      "name": "AMD Ryzen 9 5900X",
+      "group": "AMD Ryzen",
+      "perf": 0.86
+    },
+    {
+      "id": "5950x",
+      "name": "AMD Ryzen 9 5950X",
+      "group": "AMD Ryzen",
+      "perf": 0.88
+    },
+    {
+      "id": "7600x",
+      "name": "AMD Ryzen 5 7500F / 7600X",
+      "group": "AMD Ryzen",
+      "perf": 0.96
+    },
+    {
+      "id": "7600x3d",
+      "name": "AMD Ryzen 5 7600X3D",
+      "group": "AMD Ryzen",
+      "perf": 1.07
+    },
+    {
+      "id": "7700x",
+      "name": "AMD Ryzen 7 7700X",
+      "group": "AMD Ryzen",
+      "perf": 1.0
+    },
+    {
+      "id": "7800x3d",
+      "name": "AMD Ryzen 7 7800X3D",
+      "group": "AMD Ryzen",
+      "perf": 1.16
+    },
+    {
+      "id": "7900x",
+      "name": "AMD Ryzen 9 7900X",
+      "group": "AMD Ryzen",
+      "perf": 1.03
+    },
+    {
+      "id": "7900x3d",
+      "name": "AMD Ryzen 9 7900X3D",
+      "group": "AMD Ryzen",
+      "perf": 1.12
+    },
+    {
+      "id": "7950x",
+      "name": "AMD Ryzen 9 7950X",
+      "group": "AMD Ryzen",
+      "perf": 1.06
+    },
+    {
+      "id": "7950x3d",
+      "name": "AMD Ryzen 9 7950X3D",
+      "group": "AMD Ryzen",
+      "perf": 1.17
+    },
+    {
+      "id": "9600x",
+      "name": "AMD Ryzen 5 9600X",
+      "group": "AMD Ryzen",
+      "perf": 1.03
+    },
+    {
+      "id": "9700x",
+      "name": "AMD Ryzen 7 9700X",
+      "group": "AMD Ryzen",
+      "perf": 1.08
+    },
+    {
+      "id": "9800x3d",
+      "name": "AMD Ryzen 7 9800X3D",
+      "group": "AMD Ryzen",
+      "perf": 1.24
+    },
+    {
+      "id": "9900x",
+      "name": "AMD Ryzen 9 9900X",
+      "group": "AMD Ryzen",
+      "perf": 1.11
+    },
+    {
+      "id": "9950x",
+      "name": "AMD Ryzen 9 9950X",
+      "group": "AMD Ryzen",
+      "perf": 1.14
+    },
+    {
+      "id": "9950x3d",
+      "name": "AMD Ryzen 9 9950X3D",
+      "group": "AMD Ryzen",
+      "perf": 1.25
+    },
+    {
+      "id": "10400f",
+      "name": "Intel Core i5-10400F",
+      "group": "Intel Core",
+      "perf": 0.58
+    },
+    {
+      "id": "10600k",
+      "name": "Intel Core i5-10600K",
+      "group": "Intel Core",
+      "perf": 0.63
+    },
+    {
+      "id": "10700k",
+      "name": "Intel Core i7-10700K",
+      "group": "Intel Core",
+      "perf": 0.68
+    },
+    {
+      "id": "10900k",
+      "name": "Intel Core i9-10900K",
+      "group": "Intel Core",
+      "perf": 0.72
+    },
+    {
+      "id": "11400f",
+      "name": "Intel Core i5-11400F",
+      "group": "Intel Core",
+      "perf": 0.65
+    },
+    {
+      "id": "11600k",
+      "name": "Intel Core i5-11600K",
+      "group": "Intel Core",
+      "perf": 0.69
+    },
+    {
+      "id": "11700k",
+      "name": "Intel Core i7-11700K",
+      "group": "Intel Core",
+      "perf": 0.72
+    },
+    {
+      "id": "11900k",
+      "name": "Intel Core i9-11900K",
+      "group": "Intel Core",
+      "perf": 0.75
+    },
+    {
+      "id": "12100f",
+      "name": "Intel Core i3-12100F",
+      "group": "Intel Core",
+      "perf": 0.66
+    },
+    {
+      "id": "12400f",
+      "name": "Intel Core i5-12400F",
+      "group": "Intel Core",
+      "perf": 0.76
+    },
+    {
+      "id": "12600k",
+      "name": "Intel Core i5-12600K",
+      "group": "Intel Core",
+      "perf": 0.82
+    },
+    {
+      "id": "12700f",
+      "name": "Intel Core i7-12700F",
+      "group": "Intel Core",
+      "perf": 0.84
+    },
+    {
+      "id": "12700k",
+      "name": "Intel Core i7-12700K",
+      "group": "Intel Core",
+      "perf": 0.87
+    },
+    {
+      "id": "12900k",
+      "name": "Intel Core i9-12900K",
+      "group": "Intel Core",
+      "perf": 0.91
+    },
+    {
+      "id": "13100f",
+      "name": "Intel Core i3-13100F",
+      "group": "Intel Core",
+      "perf": 0.71
+    },
+    {
+      "id": "13400f",
+      "name": "Intel Core i5-13400F",
+      "group": "Intel Core",
+      "perf": 0.8
+    },
+    {
+      "id": "13600k",
+      "name": "Intel Core i5-13600K",
+      "group": "Intel Core",
+      "perf": 0.91
+    },
+    {
+      "id": "13700k",
+      "name": "Intel Core i7-13700K",
+      "group": "Intel Core",
+      "perf": 0.96
+    },
+    {
+      "id": "13700kf",
+      "name": "Intel Core i7-13700KF",
+      "group": "Intel Core",
+      "perf": 0.96
+    },
+    {
+      "id": "13900kf",
+      "name": "Intel Core i9-13900KF",
+      "group": "Intel Core",
+      "perf": 1.0
+    },
+    {
+      "id": "14400f",
+      "name": "Intel Core i5-14400F",
+      "group": "Intel Core",
+      "perf": 0.83
+    },
+    {
+      "id": "14600k",
+      "name": "Intel Core i5-14600K",
+      "group": "Intel Core",
+      "perf": 0.94
+    },
+    {
+      "id": "14700k",
+      "name": "Intel Core i7-14700K",
+      "group": "Intel Core",
+      "perf": 1.02
+    },
+    {
+      "id": "14700kf",
+      "name": "Intel Core i7-14700KF",
+      "group": "Intel Core",
+      "perf": 1.02
+    },
+    {
+      "id": "14900k",
+      "name": "Intel Core i9-14900K",
+      "group": "Intel Core",
+      "perf": 1.06
+    },
+    {
+      "id": "14900ks",
+      "name": "Intel Core i9-14900KS",
+      "group": "Intel Core",
+      "perf": 1.08
+    },
+    {
+      "id": "245k",
+      "name": "Intel Core Ultra 5 245K",
+      "group": "Intel Core",
+      "perf": 0.97
+    },
+    {
+      "id": "265k",
+      "name": "Intel Core Ultra 7 265K",
+      "group": "Intel Core",
+      "perf": 1.05
+    },
+    {
+      "id": "285k",
+      "name": "Intel Core Ultra 9 285K",
+      "group": "Intel Core",
+      "perf": 1.12
+    }
+  ],
+  "measuredRtOffMedianFpsByGpu": {
+    "darner": {
+      "rtx5090": 30.0,
+      "rtx4090": 26.5,
+      "rtx5080": 25.9,
+      "rx9070xt": 25.1,
+      "rtx4080s": 24.0,
+      "rtx5070ti": 23.5,
+      "rtx4070tis": 22.5,
+      "rtx5070": 20.6,
+      "rtx4070": 18.0,
+      "rtx3060ti": 17.0,
+      "rtx5060": 16.5,
+      "rtx3060": 15.0,
+      "rtx3070": 15.0,
+      "rtx4060": 14.0
+    },
+    "revictory": {
+      "rx7900xtx": 27.0,
+      "rx9070xt": 20.0,
+      "rx9070": 20.0,
+      "rx7900xt": 18.0,
+      "rx7700xt": 17.0,
+      "rx7800xt": 15.8,
+      "rx9060xt": 15.6,
+      "rx6800": 15.0,
+      "rx6800xt": 8.6,
+      "rx6600": 8.0,
+      "rtx3060ti": 3.0,
+      "rtx5080": 1.2
+    },
+    "mandy": {
+      "rtx5080": 22.3,
+      "rtx5090": 21.7,
+      "rtx4070tis": 18.5,
+      "rtx3080": 17.0,
+      "rtx5070ti": 16.8,
+      "rtx5070": 16.8,
+      "rtx5060ti": 15.0,
+      "rtx4070": 12.5,
+      "rtx3060ti": 10.5,
+      "rtx5060": 10.2,
+      "rtx4060": 10.0,
+      "rtx3060": 9.9
+    },
+    "vesper": {
+      "rx7900xtx": 20.0,
+      "rx9070": 19.0,
+      "rx6600": 18.0,
+      "rx6950xt": 17.0,
+      "rx9070xt": 15.0,
+      "rx7600xt": 15.0,
+      "rx9060xt": 11.0,
+      "rx6700xt": 10.0,
+      "rtx3060": 6.0,
+      "rtx4060ti": 4.8,
+      "rtx4060": 4.2,
+      "rtx5070ti": 3.9,
+      "rtx5090": 4.9,
+      "rtx5080": 1.3
+    },
+    "victory-xmem": {
+      "rx7900xt": 28.5,
+      "rx9070xt": 25.0,
+      "rx7900xtx": 22.0,
+      "rx7800xt": 21.8,
+      "rx6950xt": 20.8,
+      "rx7700xt": 20.5,
+      "rx6650xt": 20.3,
+      "rx9070": 20.2,
+      "rx9060xt": 20.0,
+      "rx6800xt": 19.4,
+      "rx6750xt": 18.0,
+      "rx6800": 16.4
+    },
+    "leila": {
+      "rtx4080s": 18.6,
+      "rtx5080": 18.0,
+      "rtx4070s": 17.8,
+      "rtx4070ti": 16.0,
+      "rtx3080": 14.4,
+      "rtx5070": 14.0,
+      "rtx4060ti": 13.9,
+      "rtx5070ti": 13.0,
+      "rtx3060ti": 12.0,
+      "rtx5060": 11.0,
+      "rtx4060": 10.5,
+      "rtx3060": 9.5
+    }
+  },
+  "buildBaselines": {
+    "cnf": {
+      "avg": 16.3,
+      "low": 9.1,
+      "peak": 34.6,
+      "gpuPerf": 1.0,
+      "cpuPerf": 0.96,
+      "cpuW": 0.45,
+      "gpuW": 0.55,
+      "vramNeed": 13.7,
+      "ramNeed": 24.0,
+      "amdPenalty": 0.92,
+      "nvPenalty": 1.0,
+      "baseStab": 90.0
+    },
+    "darner": {
+      "avg": 18.0,
+      "low": 9.0,
+      "peak": 26.2,
+      "gpuPerf": 1.0,
+      "cpuPerf": 1.0,
+      "cpuW": 0.45,
+      "gpuW": 0.55,
+      "vramNeed": 11.1,
+      "ramNeed": 24.0,
+      "amdPenalty": 1.0,
+      "nvPenalty": 1.0,
+      "baseStab": 74.0
+    },
+    "foxhound": {
+      "avg": 15.6,
+      "low": 4.7,
+      "peak": 24.0,
+      "gpuPerf": 2.1,
+      "cpuPerf": 1.0,
+      "cpuW": 0.58,
+      "gpuW": 0.42,
+      "vramNeed": 21.5,
+      "ramNeed": 38.0,
+      "amdPenalty": 1.0,
+      "nvPenalty": 1.0,
+      "baseStab": 74.0
+    },
+    "jaxe": {
+      "avg": 13.2,
+      "low": 4.3,
+      "peak": 25.0,
+      "gpuPerf": 1.5,
+      "cpuPerf": 0.72,
+      "cpuW": 0.68,
+      "gpuW": 0.32,
+      "vramNeed": 12.9,
+      "ramNeed": 29.0,
+      "amdPenalty": 1.0,
+      "nvPenalty": 1.0,
+      "baseStab": 70.0
+    },
+    "revictory": {
+      "avg": 15.8,
+      "low": 6.4,
+      "peak": 24.0,
+      "gpuPerf": 1.08,
+      "cpuPerf": 0.96,
+      "cpuW": 0.45,
+      "gpuW": 0.55,
+      "vramNeed": 12.0,
+      "ramNeed": 24.0,
+      "amdPenalty": 1.0,
+      "nvPenalty": 0.25,
+      "baseStab": 72.0
+    },
+    "mandy": {
+      "avg": 15.0,
+      "low": 5.6,
+      "peak": 23.0,
+      "gpuPerf": 1.0,
+      "cpuPerf": 0.96,
+      "cpuW": 0.45,
+      "gpuW": 0.55,
+      "vramNeed": 11.0,
+      "ramNeed": 24.0,
+      "amdPenalty": 0.95,
+      "nvPenalty": 1.0,
+      "baseStab": 68.0
+    },
+    "vesper": {
+      "avg": 11.0,
+      "low": 4.2,
+      "peak": 19.0,
+      "gpuPerf": 0.96,
+      "cpuPerf": 0.96,
+      "cpuW": 0.45,
+      "gpuW": 0.55,
+      "vramNeed": 12.1,
+      "ramNeed": 23.0,
+      "amdPenalty": 1.0,
+      "nvPenalty": 0.3,
+      "baseStab": 64.0
+    },
+    "victory-xmem": {
+      "avg": 21.8,
+      "low": 10.4,
+      "peak": 31.0,
+      "gpuPerf": 1.08,
+      "cpuPerf": 0.96,
+      "cpuW": 0.45,
+      "gpuW": 0.55,
+      "vramNeed": 12.5,
+      "ramNeed": 15.0,
+      "amdPenalty": 1.0,
+      "nvPenalty": 0.72,
+      "baseStab": 87.0
+    },
+    "leila": {
+      "avg": 14.0,
+      "low": 5.4,
+      "peak": 22.0,
+      "gpuPerf": 1.24,
+      "cpuPerf": 0.96,
+      "cpuW": 0.48,
+      "gpuW": 0.52,
+      "vramNeed": 9.0,
+      "ramNeed": 23.0,
+      "amdPenalty": 0.9,
+      "nvPenalty": 1.0,
+      "baseStab": 68.0
+    }
+  },
+  "fallbackBaseline": "For builds without an exact baseline: avg = metrics.fps*0.78 (or score*0.2, min 5); low = avg*(0.35+stab/100*0.25); peak = avg*1.45; gpuPerf 0.62 if name contains lowmem/3050 else 1.0; cpuPerf 0.95; cpuW 0.58/gpuW 0.42; vramNeed 8.2 or 13.5; ramNeed 16 or 24; vendor penalty 0.88 for single-vendor builds on the other vendor; baseStab = metrics.stability or 65.",
+  "formula": {
+    "measuredPath": "estAvg = measuredFps(gpu, exact or linearly interpolated by perf within vendor; extrapolated with ^0.75 below / ^0.45 above) * sub4060Penalty * cpuAdj * ramPenalty * vramPenalty * rtMult",
+    "modelPath": "estAvg = base.avg * (gpu.perf/base.gpuPerf)^base.gpuW * sub4060Penalty * cpuAdj * ramPenalty * vramPenalty * vendorPenalty * rtMult",
+    "sub4060Penalty": "gpu.perf<0.66 ? max(0.54,(perf/0.66)^0.78) : 1",
+    "cpuAdj": "cpu.perf<0.85 ? max(0.56,(perf/0.85)^0.72) : min(1.08,(cpu.perf/base.cpuPerf)^0.22)",
+    "ramPenalty": "<=8GB 0.58; <16GB 0.75; <ramNeed max(0.84,1-(need-ram)*0.01); else 1",
+    "vramPenalty": "measured exact: 0.90 if sub-4060 else 1; else overflow>0 ? max(0.52,1-overflow*0.052) : 1",
+    "rtMult": "RT on: 0.74 NVIDIA / 0.66 AMD",
+    "softCap": "above 26 FPS: 26 + 9*(1-exp(-(x-26)/9)); clamp 1..35",
+    "low": "max(0.4, min(avg*0.72, avg*(base.low/base.avg)*cpuFactor^0.45*ramPenalty*(sub4060?0.88:1)))",
+    "peak": "max(avg*1.15, min(44, avg*base.peak/base.avg))",
+    "low01": "low*0.64",
+    "medianFrameMs": "1000/(avg*1.04)",
+    "stability": "clamp(18..95, round(baseStab*min(1.10,cpuRatio^0.45)*sub4060*vram*ram*(RT?0.9:1)))",
+    "verdict": "Playable if avg>=28 && low>=15; Almost Playable if avg>=20; Experimental – Playable with drops if avg>=13; else Unplayable",
+    "bottleneck": "Sub-4060 GPU | VRAM Pressure (overflow>1.5) | System RAM Pressure | CPU Translation Bound (jaxe or cpuRatio<0.88) | GPU Rasterization Bound (gpuRatio<0.85) | Balanced",
+    "stutterRisk": "High if vramOverflow>2 or RAM<=16; Moderate if overflow>0 or cpuRatio<0.85; else Low–Moderate",
+    "uiTheatre": "runSpecEstimator shows fake staged progress messages (\"Analyzing GPU compute headroom...\", \"Synthesizing AI benchmark projection...\") before showing the deterministic result."
+  }
+}
