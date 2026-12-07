@@ -1,6 +1,7 @@
 //! actiVIty server: JSON API, repo tracker and the static SvelteKit build, in one binary.
 
 mod api;
+mod discord;
 mod news;
 mod score;
 mod seed;
@@ -68,7 +69,12 @@ async fn main() -> Result<()> {
         news.clone().spawn(Duration::from_secs(news_secs));
     }
 
-    let state = api::AppState { pool, tracker, news, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled };
+    let discord = discord::Discord::new(var("DISCORD_INVITE").unwrap_or_else(|| "Edvew8yfgw".into()));
+    if tracker_enabled {
+        discord.clone().spawn(Duration::from_secs(1800));
+    }
+
+    let state = api::AppState { pool, tracker, news, discord, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled };
     let web_dir = var("WEB_DIR").unwrap_or_else(|| "../web/build".into());
     let spa = ServeDir::new(&web_dir).fallback(ServeFile::new(format!("{web_dir}/index.html")));
 

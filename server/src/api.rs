@@ -22,6 +22,7 @@ pub struct AppState {
     pub pool: SqlitePool,
     pub tracker: Tracker,
     pub news: crate::news::News,
+    pub discord: crate::discord::Discord,
     pub editor_token: Option<String>,
     pub poll_secs: u64,
     pub tracker_enabled: bool,
@@ -54,9 +55,14 @@ pub fn router(state: AppState) -> Router {
         .route("/api/method", get(method))
         .route("/api/estimator", get(estimator))
         .route("/api/news", get(news))
+        .route("/api/discord", get(discord))
         .route("/api/editor/builds/{id}/snapshots", post(add_snapshot))
         .route("/api/editor/sync", post(sync_now))
         .with_state(state)
+}
+
+async fn discord(State(st): State<AppState>) -> Json<Value> {
+    Json(st.discord.snapshot().await)
 }
 
 async fn news(State(st): State<AppState>) -> Json<Value> {

@@ -59,6 +59,7 @@ All settings are environment variables; see `server/.env.example`.
 | `X_BEARER_TOKEN` | none | X API app token for the "From the creators" posts. Without it the site shows X's own embedded timelines instead. The X API bills per post read (about $0.005 each); the server only asks for posts newer than the last one it saw, so this stays at cents a month. |
 | `X_HANDLES` | `nathanRdev,tlafinas` | Accounts whose latest posts are shown. |
 | `X_POLL_SECONDS` | 1800 | How often to check X for new posts. |
+| `DISCORD_INVITE` | `Edvew8yfgw` | Invite code for the "Join our Discord" banner. The server icon and member count come from Discord's public invite endpoint. |
 | `TRACKER` | `on` | `off` turns the tracker off. |
 | `EDITOR_TOKEN` | none | Turns on the editor API. |
 

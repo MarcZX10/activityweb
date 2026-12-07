@@ -11,6 +11,9 @@
 	import Metrics from '#lib/components/app/Metrics.svelte';
 	import CreatorChip from '#lib/components/app/CreatorChip.svelte';
 	import CreatorNews from '#lib/components/app/CreatorNews.svelte';
+	import OverallProgress from '#lib/components/app/OverallProgress.svelte';
+	import PlayablePrediction from '#lib/components/app/PlayablePrediction.svelte';
+	import DiscordBanner from '#lib/components/app/DiscordBanner.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
 	import { ago, osLabel, vendorLabel } from '#lib/format.js';
 	import PlugIcon from '@lucide/svelte/icons/plug-zap';
@@ -80,7 +83,17 @@
 		</section>
 
 		<!-- The race: the page's "product picture", lifted over the hero's lower edge -->
-		<Card.Root class="relative z-10 mx-auto -mt-8 w-full {expanded ? 'max-w-[1000px]' : 'max-w-[900px]'} border-line-strong phone:-mt-24" data-reveal>
+		<!-- Overall progress and the playable prediction, lifted over the hero's lower edge -->
+		<Card.Root class="relative z-10 mx-auto -mt-8 w-full max-w-[1000px] gap-6 border-line-strong phone:-mt-24" data-reveal>
+			<div class="flex flex-col items-center gap-1 text-center">
+				<h2 class="type-section m-0">Overall progress</h2>
+				<p class="m-0 text-[13px] text-text-2">How close the best verified build is to fully playable, per GPU vendor.</p>
+			</div>
+			<OverallProgress builds={o.builds} />
+			<PlayablePrediction />
+		</Card.Root>
+
+		<Card.Root class="relative mx-auto mt-6 w-full {expanded ? 'max-w-[1000px]' : 'max-w-[900px]'} border-line-strong" data-reveal>
 			<Tabs.Root bind:value={tab} class="gap-2.5">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
@@ -115,6 +128,9 @@
 			</Tabs.Root>
 			<a href="/builds" class="self-center pt-1 font-semibold text-signal-hi">See all {lists[tab as keyof typeof lists].length} builds →</a>
 		</Card.Root>
+
+		<!-- Discord -->
+		<div class="mt-10"><DiscordBanner /></div>
 
 		<!-- Leading the race: one product block -->
 		{#if top}
