@@ -3,6 +3,7 @@
 mod api;
 mod discord;
 mod news;
+mod og;
 mod score;
 mod seed;
 mod tracker;
@@ -13,7 +14,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 use std::{env, net::SocketAddr, str::FromStr, time::Duration};
 use tower_http::{
     compression::CompressionLayer,
-    services::{ServeDir, ServeFile},
+    services::ServeDir,
     trace::TraceLayer,
 };
 
@@ -74,9 +75,13 @@ async fn main() -> Result<()> {
         discord.clone().spawn(Duration::from_secs(1800));
     }
 
-    let state = api::AppState { pool, tracker, news, discord, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled };
     let web_dir = var("WEB_DIR").unwrap_or_else(|| "../web/build".into());
-    let spa = ServeDir::new(&web_dir).fallback(ServeFile::new(format!("{web_dir}/index.html")));
+    let og = og::Og { pool: pool.clone(), web_dir: web_dir.clone(), site_url: var("SITE_URL").map(|u| u.trim_end_matches('/').to_string()) };
+    let state = api::AppState { pool, tracker, news, discord, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled };
+    // Built files as they are; every page route gets index.html with its link-preview tags (og.rs).
+    let spa = ServeDir::new(&web_dir)
+        .append_index_html_on_directories(false)
+        .fallback(axum::routing::get(og::shell).with_state(og));
 
     let app = Router::new()
         .merge(api::router(state))

@@ -54,6 +54,7 @@ All settings are environment variables; see `server/.env.example`.
 | `BIND` | `127.0.0.1:8080` | Address the server listens on (put nginx in front). |
 | `DATABASE_URL` | `sqlite://activity.db` | SQLite file. Created and migrated on start. |
 | `WEB_DIR` | `../web/build` | Built front end to serve. |
+| `SITE_URL` | request host | Public address, e.g. `https://activity.example`. Used for the absolute image and page URLs in link previews (Discord/X embeds). Set it, or have nginx pass `Host` / `X-Forwarded-Proto`. |
 | `GITHUB_TOKEN` | none | Read-only token. Without it the tracker checks hourly to stay under GitHub's anonymous limit. |
 | `POLL_SECONDS` | 300 with a token, 3600 without | How often the tracker runs. |
 | `X_BEARER_TOKEN` | none | X API app token for the "From the creators" posts. Without it the site shows X's own embedded timelines instead. The X API bills per post read (about $0.005 each); the server only asks for posts newer than the last one it saw, so this stays at cents a month. |
