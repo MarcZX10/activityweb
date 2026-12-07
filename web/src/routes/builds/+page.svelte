@@ -67,12 +67,12 @@
 
 <svelte:head><title>Builds · actiVIty</title></svelte:head>
 
-<div use:reveal class="flex max-w-[1180px] flex-col gap-[18px] p-4 phone:p-7">
+<div use:reveal class="site-container site-page">
 	<PageHeader eyebrow="actiVIty / {data.overview?.counts.builds ?? 0} builds" title="Every build">
 		Ranked by the actiVIty score. The BuildWatch column is the old hand-typed number, kept so you can see where the two disagree.
 	</PageHeader>
 
-	<div class="flex flex-wrap items-center gap-2" data-reveal>
+	<div class="flex flex-wrap items-center justify-center gap-2" data-reveal>
 		<Tabs.Root bind:value={vendor}>
 			<Tabs.List>
 				<Tabs.Trigger value="all" class="h-7 px-[11px]">All</Tabs.Trigger>
@@ -81,7 +81,7 @@
 			</Tabs.List>
 		</Tabs.Root>
 		<Input bind:value={q} placeholder="Filter by name or author" class="h-[34px] w-[240px]" aria-label="Filter builds" />
-		<Button variant="secondary" size="sm" class="ml-auto" onclick={toggleRetired}>
+		<Button variant="secondary" size="sm" onclick={toggleRetired}>
 			{showRetired ? 'Hide retired builds' : `Show retired builds (${data.overview?.counts.retired ?? 0})`}
 		</Button>
 	</div>
@@ -135,7 +135,7 @@
 		</Table>
 		{#if !rows.length}<p class="m-0 p-4 text-[13px] text-text-3">Nothing matches.</p>{/if}
 	</Card.Root>
-	<p class="m-0 text-[12px] text-text-3" data-reveal>
+	<p class="m-0 text-center text-[12px] text-text-3" data-reveal>
 		* FPS measured on a different graphics card than the reference RTX 5060 Ti rig, so it is not directly comparable.
 	</p>
 </div>

@@ -9,7 +9,7 @@
 	import type { BuildSummary } from '#lib/api.js';
 	import { coverClass } from '#lib/ncf-mesh/mesh.js';
 	import { initials } from '#lib/format.js';
-	import { nav, settingsNav } from './nav';
+	import { allPages } from './nav';
 
 	let { open = $bindable(false), builds }: { open: boolean; builds: BuildSummary[] } = $props();
 
@@ -45,7 +45,7 @@
 					{/each}
 				</Command.Group>
 				<Command.Group heading="Pages">
-					{#each [...nav, settingsNav] as n (n.href)}
+					{#each allPages as n (n.href)}
 						<Command.Item value="Open {n.label}" onSelect={() => go(n.href)}>
 							<n.icon strokeWidth={1.8} />
 							{n.label}

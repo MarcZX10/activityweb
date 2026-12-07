@@ -11,6 +11,7 @@
 	import type { Overview } from '#lib/api.js';
 	import { ago } from '#lib/format.js';
 
+	// Website shell: a top bar with centred navigation, the page, and a footer.
 	let { overview, children }: { overview: Overview | null; children: Snippet } = $props();
 
 	let paletteOpen = $state(false);
@@ -22,14 +23,10 @@
 	});
 
 	const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
-	const crumb = $derived(
-		[...nav, settingsNav].find((n) => isActive(page.url.pathname, n.href))?.label ?? ''
-	);
-	const settingsActive = $derived(isActive(page.url.pathname, settingsNav.href));
 	const sync = $derived(overview?.sync);
 	const syncText = $derived.by(() => {
 		if (!sync) return 'Loading…';
-		if (__PREVIEW__) return 'Preview with a data snapshot · live tracking runs on the server';
+		if (__PREVIEW__) return 'Preview with a data snapshot. Live tracking runs on the server.';
 		if (!sync.enabled) return 'Repo tracking is off';
 		const r = sync.lastRun;
 		if (!r) return 'Waiting for the first sync…';
@@ -37,106 +34,112 @@
 		const base = `Synced ${ago(r.finishedAt, now)}`;
 		return failed ? `${base} · ${failed} of ${r.reposChecked} repos could not be read` : base;
 	});
+
+	const footer = [
+		{ title: 'Builds', links: [{ href: '/', label: 'Overview' }, { href: '/builds', label: 'Every build' }, { href: '/activity', label: 'Activity' }] },
+		{ title: 'Tools', links: [{ href: '/compare', label: 'Compare builds' }, { href: '/estimate', label: 'Will it run on my PC?' }] },
+		{ title: 'About', links: [{ href: '/method', label: 'How scoring works' }, { href: '/settings', label: 'Settings' }, { href: 'https://github.com/exiledddev/activityweb', label: 'Source on GitHub' }] }
+	];
 </script>
 
-<div class="grid min-h-dvh grid-rows-[52px_minmax(0,1fr)] bg-void">
-	<!-- Title bar -->
-	<header class="sticky top-0 z-40 flex items-center gap-3 border-b border-line bg-titlebar px-3.5">
-		<Button variant="ghost" size="icon" class="phone:hidden" aria-label="Open the menu" onclick={() => (menuOpen = true)}>
-			<MenuIcon strokeWidth={1.8} />
-		</Button>
-		<a href="/" class="flex min-w-0 items-center gap-2.5" aria-label="actiVIty overview">
-			<span class="mesh-mark grain" aria-hidden="true"></span>
-			<span class="text-[14px] font-bold [font-stretch:112%]">actiVIty</span>
-		</a>
-		{#if crumb}
-			<span class="hidden min-w-0 items-center gap-2.5 text-[13px] text-text-3 phone:flex">
-				<span class="text-line-strong">/</span><span class="truncate">{crumb}</span>
-			</span>
-		{/if}
-		<div class="ml-auto flex flex-1 justify-end phone:justify-center">
-			<button
-				type="button"
-				onclick={() => (paletteOpen = true)}
-				class="hidden h-[34px] w-full max-w-[380px] items-center gap-2.5 rounded-sm border border-line bg-sunken pl-3 pr-2.5 text-[13px] font-medium text-text-3 transition-colors duration-150 hover:border-line-strong hover:text-text-2 phone:flex"
-			>
-				<SearchIcon class="size-4" strokeWidth={1.8} />
-				<span class="flex-1 text-left">Search or jump to…</span>
-				<kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-			</button>
-			<IconTip text="Search · {isMac ? '⌘K' : 'Ctrl+K'}">
-				{#snippet children(props)}
-					<Button {...props} variant="ghost" size="icon" class="phone:hidden" aria-label="Search" onclick={() => (paletteOpen = true)}>
-						<SearchIcon strokeWidth={1.8} />
-					</Button>
-				{/snippet}
-			</IconTip>
+<div class="flex min-h-dvh flex-col bg-stage">
+	<!-- Top bar -->
+	<header class="sticky top-0 z-40 border-b border-line bg-titlebar">
+		<div class="site-container flex h-16 items-center gap-4">
+			<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="actiVIty home">
+				<span class="mesh-mark grain" aria-hidden="true"></span>
+				<span class="text-[16px] font-bold [font-stretch:112%]">actiVIty</span>
+			</a>
+			<nav aria-label="Main" class="mx-auto hidden items-center gap-1 phone:flex">
+				{#each nav as n (n.href)}
+					{@const active = isActive(page.url.pathname, n.href)}
+					<a
+						href={n.href}
+						aria-current={active ? 'page' : undefined}
+						class="flex h-9 items-center rounded-xs px-3 text-[14px] font-medium transition-colors duration-150 {active
+							? 'bg-nav-on text-nav-on-text shadow-[inset_0_0_0_1px_var(--line)]'
+							: 'text-text-2 hover:bg-hover hover:text-text'}"
+					>
+						{n.label}
+					</a>
+				{/each}
+			</nav>
+			<div class="ml-auto flex items-center gap-1 phone:ml-0">
+				<IconTip text="Search · {isMac ? '⌘K' : 'Ctrl+K'}">
+					{#snippet children(props)}
+						<Button {...props} variant="ghost" size="icon" aria-label="Search" onclick={() => (paletteOpen = true)}>
+							<SearchIcon strokeWidth={1.8} />
+						</Button>
+					{/snippet}
+				</IconTip>
+				<Button href="/compare" variant="secondary" size="sm" class="hidden phone:inline-flex">Compare builds</Button>
+				<Button variant="ghost" size="icon" class="phone:hidden" aria-label="Open the menu" onclick={() => (menuOpen = true)}>
+					<MenuIcon strokeWidth={1.8} />
+				</Button>
+			</div>
 		</div>
-		<div class="hidden w-[120px] phone:block"></div>
 	</header>
 
-	<div class="grid min-h-0 grid-cols-1 phone:grid-cols-[232px_minmax(0,1fr)]">
-		<!-- Sidebar -->
-		<nav aria-label="Main" class="sticky top-[52px] hidden h-[calc(100dvh-52px)] flex-col gap-0.5 border-r border-line bg-side-bg px-3 py-3.5 phone:flex">
-			{@render navLinks()}
-		</nav>
+	<main class="flex-1">
+		{@render children()}
+	</main>
 
-		<div class="flex min-h-[calc(100dvh-52px)] min-w-0 flex-col bg-stage">
-			<main class="flex-1">
-				{@render children()}
-			</main>
-			<!-- Status bar: state in words, never a dot (R-070) -->
-			<footer class="flex min-h-[38px] flex-wrap items-center gap-x-[18px] gap-y-1 border-t border-line bg-toolbar-bg px-4 py-2 text-[12.5px] text-text-2">
+	<!-- Footer -->
+	<footer class="border-t border-line bg-toolbar-bg">
+		<div class="site-container grid grid-cols-2 gap-8 py-12 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+			<div class="col-span-2 flex flex-col gap-3 md:col-span-1">
+				<a href="/" class="flex items-center gap-2.5">
+					<span class="mesh-mark grain" aria-hidden="true"></span>
+					<span class="text-[16px] font-bold [font-stretch:112%]">actiVIty</span>
+				</a>
+				<p class="m-0 max-w-[36ch] text-[13px] text-text-2">
+					Community GTA VI PC builds, scored from published weights, with every change kept.
+				</p>
 				{#if overview}
-					<span><b class="text-text">{overview.counts.builds}</b> builds</span>
-					<span><b class="text-text">{overview.sync.trackedRepos}</b> repos tracked</span>
-					<span><b class="text-text">{overview.counts.eventsLast7d}</b> changes this week</span>
+					<p class="m-0 text-[12.5px] text-text-3">
+						<b class="text-text">{overview.counts.builds}</b> builds · <b class="text-text">{overview.sync.trackedRepos}</b> repos tracked ·
+						<b class="text-text">{overview.counts.eventsLast7d}</b> changes this week
+					</p>
 				{/if}
-				<span class="ml-auto">{syncText}</span>
-			</footer>
+			</div>
+			{#each footer as col (col.title)}
+				<div class="flex flex-col gap-2.5">
+					<p class="type-group m-0">{col.title}</p>
+					{#each col.links as l (l.href)}
+						<a
+							href={l.href}
+							target={l.href.startsWith('http') ? '_blank' : undefined}
+							rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+							class="w-fit text-[14px] text-text-2 transition-colors duration-150 hover:text-text">{l.label}</a
+						>
+					{/each}
+				</div>
+			{/each}
 		</div>
-	</div>
+		<div class="border-t border-line">
+			<div class="site-container flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-[12px] text-text-3">
+				<span>© 2026 actiVIty · Fan-made. Not affiliated with Rockstar Games.</span>
+				<span>{syncText}</span>
+			</div>
+		</div>
+	</footer>
 </div>
 
-{#snippet navLinks()}
-	{#each nav as n (n.href)}
-		{@const active = isActive(page.url.pathname, n.href)}
-		<a
-			href={n.href}
-			aria-current={active ? 'page' : undefined}
-			onclick={() => (menuOpen = false)}
-			class="flex h-[38px] items-center gap-2.5 rounded-xs px-2.5 text-[14px] font-medium transition-colors duration-150 {active
-				? 'bg-nav-on text-nav-on-text shadow-[inset_0_0_0_1px_var(--line)]'
-				: 'text-text-2 hover:bg-hover hover:text-text'}"
-		>
-			<n.icon class="size-[18px]" strokeWidth={1.8} />
-			<span class="flex-1 truncate">{n.label}</span>
-			{#if n.href === '/builds' && overview}<span class="text-[11px] font-semibold text-text-3">{overview.counts.builds}</span>{/if}
-		</a>
-	{/each}
-	<div class="mt-auto flex flex-col gap-0.5 border-t border-line pt-2.5">
-		<a
-			href={settingsNav.href}
-			aria-current={settingsActive ? 'page' : undefined}
-			onclick={() => (menuOpen = false)}
-			class="flex h-[38px] items-center gap-2.5 rounded-xs px-2.5 text-[14px] font-medium transition-colors duration-150 {settingsActive
-				? 'bg-nav-on text-nav-on-text shadow-[inset_0_0_0_1px_var(--line)]'
-				: 'text-text-2 hover:bg-hover hover:text-text'}"
-		>
-			<settingsNav.icon class="size-[18px]" strokeWidth={1.8} />
-			{settingsNav.label}
-		</a>
-		<p class="m-0 px-2.5 pt-2 text-[11px] leading-snug text-text-3">
-			Fan-made tracker. Started from BuildWatch VI data; every score is recomputed here.
-		</p>
-	</div>
-{/snippet}
-
 <Dialog.Root bind:open={menuOpen}>
-	<Dialog.Content size="sm" class="left-4 top-4 h-[calc(100dvh-32px)] translate-x-0 translate-y-0" aria-label="Menu">
+	<Dialog.Content size="sm" class="left-4 top-4 translate-x-0 translate-y-0" aria-label="Menu">
 		<Dialog.Header><Dialog.Title>Menu</Dialog.Title></Dialog.Header>
-		<nav aria-label="Main" class="flex flex-1 flex-col gap-0.5 p-3">
-			{@render navLinks()}
+		<nav aria-label="Main" class="flex flex-col gap-0.5 p-3">
+			{#each [{ href: '/', label: 'Overview' }, ...nav, settingsNav] as n (n.href)}
+				{@const active = isActive(page.url.pathname, n.href)}
+				<a
+					href={n.href}
+					aria-current={active ? 'page' : undefined}
+					onclick={() => (menuOpen = false)}
+					class="flex h-11 items-center rounded-xs px-3 text-[15px] font-medium transition-colors duration-150 {active
+						? 'bg-nav-on text-nav-on-text shadow-[inset_0_0_0_1px_var(--line)]'
+						: 'text-text-2 hover:bg-hover hover:text-text'}">{n.label}</a
+				>
+			{/each}
 		</nav>
 	</Dialog.Content>
 </Dialog.Root>

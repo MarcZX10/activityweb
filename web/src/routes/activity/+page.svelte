@@ -58,12 +58,12 @@
 
 <svelte:head><title>Activity · actiVIty</title></svelte:head>
 
-<div use:reveal class="flex max-w-[1180px] flex-col gap-[18px] p-4 phone:p-7">
+<div use:reveal class="site-container site-page">
 	<PageHeader eyebrow="actiVIty / {data.overview?.counts.eventsLast7d ?? 0} changes this week" title="Activity">
 		Commits, releases, tags and forks from every build's source repository, newest first. Activity is shown as it happened and never moves a score.
 	</PageHeader>
 
-	<div class="flex flex-wrap items-center gap-2" data-reveal>
+	<div class="flex flex-wrap items-center justify-center gap-2" data-reveal>
 		<Tabs.Root value={kind} onValueChange={(v) => setFilter('kind', v)}>
 			<Tabs.List>
 				<Tabs.Trigger value="all" class="h-7 px-[11px]">All</Tabs.Trigger>
@@ -86,8 +86,7 @@
 		</Select.Root>
 	</div>
 
-	<div class="grid grid-cols-1 gap-[18px] inspector:grid-cols-[minmax(0,1fr)_340px]">
-		<Card.Root class="self-start" data-reveal>
+	<Card.Root class="mx-auto w-full max-w-[820px]" data-reveal>
 			{#if data.error}
 				<p class="m-0 text-danger-hi">{data.error}</p>
 			{:else if events.length}
@@ -109,25 +108,30 @@
 			{/if}
 		</Card.Root>
 
-		<Card.Root class="self-start" data-reveal>
-			<Card.Title>What we follow</Card.Title>
-			<p class="m-0 text-[13px] text-text-2">
+	<section class="mt-10 flex flex-col gap-[18px]" aria-labelledby="follow-heading">
+		<div class="mx-auto flex max-w-[640px] flex-col items-center gap-2 text-center" data-reveal>
+			<h2 id="follow-heading" class="type-title m-0 text-[28px]">What we follow</h2>
+			<p class="m-0 text-[15px] text-text-2">
 				Every build's source, checked every {Math.round((data.page?.sync.intervalSeconds ?? 300) / 60)} minutes.
 				{#if data.page?.sync.lastRun}Last sync {ago(data.page.sync.lastRun.finishedAt)}.{/if}
 			</p>
-			<div class="flex flex-col">
-				{#each repos as r (r.key)}
-					<div class="flex flex-col gap-0.5 border-b border-line py-2 last:border-0">
-						<span class="flex justify-between gap-3 text-[13px]">
-							<a href="/builds/{r.buildId}" class="truncate font-semibold hover:underline">{r.buildName ?? nameFor(r.buildId)}{r.retired ? ' (retired)' : ''}</a>
-							<span class="shrink-0 text-text-3">{r.kind === 'github' ? 'GitHub' : r.kind === 'gitea' ? 'Gitea' : 'Not trackable'}</span>
-						</span>
-						<span class="truncate text-[12px] text-text-3" title={r.lastError ?? r.untrackedReason ?? ''}>
-							{#if r.kind === 'untracked'}{r.untrackedReason}{:else if r.lastError}Could not read it on the last check{:else if r.lastOkAt}Read {ago(r.lastOkAt)}{:else}Not checked yet{/if}
-						</span>
-					</div>
-				{/each}
-			</div>
-		</Card.Root>
-	</div>
+		</div>
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			{#each repos as r (r.key)}
+				<a
+					href="/builds/{r.buildId}"
+					data-reveal
+					class="flex min-w-0 flex-col gap-1 rounded-md border border-line bg-panel p-3.5 transition-colors duration-150 hover:border-line-strong"
+				>
+					<span class="flex justify-between gap-3 text-[14px]">
+						<span class="truncate font-semibold">{r.buildName ?? nameFor(r.buildId)}{r.retired ? ' (retired)' : ''}</span>
+						<span class="shrink-0 text-[12px] text-text-3">{r.kind === 'github' ? 'GitHub' : r.kind === 'gitea' ? 'Gitea' : 'Not trackable'}</span>
+					</span>
+					<span class="line-clamp-2 text-[12px] text-text-3" title={r.lastError ?? r.untrackedReason ?? ''}>
+						{#if r.kind === 'untracked'}{r.untrackedReason}{:else if r.lastError}Could not read it on the last check{:else if r.lastOkAt}Read {ago(r.lastOkAt)}{:else}Not checked yet{/if}
+					</span>
+				</a>
+			{/each}
+		</div>
+	</section>
 </div>

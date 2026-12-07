@@ -14,7 +14,8 @@
 
 <svelte:head><title>Settings · actiVIty</title></svelte:head>
 
-<div use:reveal class="flex max-w-[760px] flex-col gap-[18px] p-4 phone:p-7">
+<div use:reveal class="site-container site-page">
+	<div class="mx-auto flex w-full max-w-[680px] flex-col gap-[18px]">
 	<PageHeader eyebrow="actiVIty / settings" title="Settings" />
 
 	<p class="type-eyebrow" data-reveal>Appearance</p>
@@ -60,4 +61,5 @@
 			<p class="m-0 text-text-3">Can't reach the server.</p>
 		{/if}
 	</Card.Root>
+</div>
 </div>

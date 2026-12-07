@@ -9,9 +9,12 @@
 	import Confidence from '#lib/components/app/Confidence.svelte';
 	import Cover from '#lib/components/app/Cover.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
-	import { ago, date, vendorLabel } from '#lib/format.js';
+	import { ago, osLabel, vendorLabel } from '#lib/format.js';
 	import PlugIcon from '@lucide/svelte/icons/plug-zap';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
+	import ScaleIcon from '@lucide/svelte/icons/scale';
+	import HistoryIcon from '@lucide/svelte/icons/history';
+	import RadarIcon from '@lucide/svelte/icons/radar';
 	import type { BuildSummary } from '#lib/api.js';
 	import type { PageProps } from './$types';
 
@@ -28,88 +31,51 @@
 			lowend: b.filter((x) => x.lowEnd).sort((a, z) => (a.lowEnd!.rank ?? 99) - (z.lowEnd!.rank ?? 99))
 		};
 	});
-	const focus = $derived.by(() => {
-		const b: BuildSummary[] = o?.builds ?? [];
-		// The focus tile is the most recently active build with a tracked repo, else the top build.
-		return [...b].filter((x) => x.repo?.lastEventAt).sort((a, z) => (z.repo!.lastEventAt! > a.repo!.lastEventAt! ? 1 : -1))[0] ?? b[0];
-	});
+	const top = $derived(o?.builds[0]);
 	const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+	const tracked = $derived(o ? o.sync.trackedRepos : 0);
 </script>
 
 <svelte:head><title>actiVIty · GTA VI PC build tracker</title></svelte:head>
 
 {#if !o}
-	<div class="mx-auto max-w-[640px] p-4 phone:p-7">
+	<div class="site-container site-page max-w-[680px]">
 		<EmptyState title="Could not reach the server" body={data.overviewError ?? 'Reload the page to try again.'}>
 			{#snippet icon()}<PlugIcon class="size-[22px]" strokeWidth={1.8} />{/snippet}
 			{#snippet action()}<Button onclick={() => location.reload()}>Reload</Button>{/snippet}
 		</EmptyState>
 	</div>
 {:else}
-	<div use:reveal class="grid max-w-[1180px] grid-cols-1 gap-[18px] p-4 phone:p-7 inspector:grid-cols-4 [grid-template-areas:'hero''cont''stat''stat2''list''side'] inspector:[grid-template-areas:'hero_hero_hero_hero''cont_cont_stat_stat2''list_list_list_side']">
-		<!-- Hero: the only mesh on the page (R-002) -->
-		<section class="mesh-hero [grid-area:hero]" data-reveal>
-			<p class="type-eyebrow hero-eyebrow">{today} · actiVIty / {o.counts.builds} builds</p>
-			<h1 class="type-hero m-0 max-w-[18ch]">Which GTA VI PC builds actually run</h1>
-			<p class="hero-body max-w-[60ch]">
-				{o.counts.builds} community builds, scored from published weights. {o.counts.highConfidence} have a full benchmark log behind
-				their score, {o.counts.estimated} {o.counts.estimated === 1 ? 'is' : 'are'} estimated, and {o.counts.reposActiveLast7d}
-				{o.counts.reposActiveLast7d === 1 ? 'repo' : 'repos'} changed this week.
+	<div use:reveal class="site-container flex flex-col pb-20 pt-6 phone:pt-10">
+		<!-- Hero: centred, the only mesh on the page (R-002) -->
+		<section class="mesh-hero items-center px-6 pb-20 pt-14 text-center phone:pb-36 phone:pt-20" data-reveal>
+			<p class="type-eyebrow hero-eyebrow">{today} · {o.counts.builds} builds tracked</p>
+			<h1 class="type-hero m-0 max-w-[16ch] phone:text-[56px]">Which GTA VI PC builds actually run</h1>
+			<p class="hero-body max-w-[58ch] text-[15px] phone:text-[16px]">
+				{o.counts.builds} community builds, scored from published weights instead of by hand. {o.counts.highConfidence} have a full benchmark log
+				behind their score, and every change is kept.
 			</p>
-			<div class="mt-2 flex flex-wrap gap-2.5">
-				<a href="/builds" class="inline-flex h-[38px] items-center rounded-sm px-4 text-[14px] font-semibold hero-primary transition-opacity duration-150 hover:opacity-90 active:translate-y-px">See every build</a>
-				<a href="/method" class="inline-flex h-[38px] items-center rounded-sm px-4 text-[14px] font-semibold hero-secondary transition-colors duration-150 hover:bg-white/20 active:translate-y-px">How scoring works</a>
+			<div class="mt-3 flex flex-wrap justify-center gap-2.5">
+				<a href="/builds" class="inline-flex h-[46px] items-center rounded-sm px-[22px] text-[15px] font-semibold hero-primary transition-opacity duration-150 hover:opacity-90 active:translate-y-px">See every build</a>
+				<a href="/method" class="inline-flex h-[46px] items-center rounded-sm px-[22px] text-[15px] font-semibold hero-secondary transition-colors duration-150 hover:bg-white/20 active:translate-y-px">How scoring works</a>
 			</div>
 		</section>
 
-		<!-- Focus tile -->
-		{#if focus}
-			<Card.Root href="/builds/{focus.id}" class="[grid-area:cont]" data-reveal>
-				<p class="type-eyebrow">{focus.repo?.lastEventAt ? 'Most recently active' : 'Top build'}</p>
-				<div class="flex items-center gap-3">
-					<Cover id={focus.id} name={focus.name} />
-					<div class="min-w-0">
-						<p class="type-tile-title m-0 truncate">{focus.name}</p>
-						<p class="m-0 truncate text-[13px] text-text-2">
-							{focus.author} · {vendorLabel(focus.vendors)} ·
-							{focus.repo?.lastEventAt ? `last change ${ago(focus.repo.lastEventAt)}` : `updated ${date(focus.updatedAt)}`}
-						</p>
-					</div>
+		<!-- The race: the page's "product picture", lifted over the hero's lower edge -->
+		<Card.Root class="relative z-10 mx-auto -mt-8 w-full max-w-[900px] border-line-strong phone:-mt-24" data-reveal>
+			<Tabs.Root bind:value={tab} class="gap-2.5">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div>
+					<h2 class="type-section m-0">The race</h2>
+					<p class="m-0 text-[13px] text-text-2">Ranked by actiVIty score. Updated {ago(o.builds[0]?.updatedAt)}.</p>
 				</div>
-				<p class="m-0 line-clamp-2 text-text-2">{focus.summary}</p>
-				<div class="flex items-center gap-3">
-					<ScoreBar value={focus.score?.value ?? null} label="actiVIty score" class="flex-1" />
-					<span class="text-[14px] font-semibold tabular-nums">{focus.score?.value ?? '–'}</span>
-				</div>
-				<span class="mt-auto font-semibold text-signal-hi">Open build →</span>
-			</Card.Root>
-		{/if}
-
-		<!-- Stat tiles: the best verified score per vendor, replacing BuildWatch's readiness bars -->
-		{#each [['nvidia', 'stat'], ['amd', 'stat2']] as [v, area] (v)}
-			{@const best = o.bestVerified[v as 'nvidia' | 'amd']}
-			<Card.Root href={best ? `/builds/${best.id}` : undefined} class="[grid-area:{area}]" data-reveal>
-				<p class="type-eyebrow">Best verified · {v === 'nvidia' ? 'NVIDIA' : 'AMD'}</p>
-				<p class="type-number m-0 mt-1" use:countUp={best?.score ?? null}>{best?.score ?? '–'}</p>
-				<p class="m-0 text-text-2">{best ? `${best.name}, out of 100` : 'No verified build yet'}</p>
-				<ScoreBar value={best?.score ?? null} label="Best verified {v === 'nvidia' ? 'NVIDIA' : 'AMD'} score" class="mt-auto" />
-				<p class="m-0 text-[12px] text-text-3">The highest actiVIty score among tester-verified builds for this vendor. Estimated builds never move it.</p>
-			</Card.Root>
-		{/each}
-
-		<!-- The list -->
-		<Card.Root class="[grid-area:list]" data-reveal>
-			<Card.Header>
-				<Card.Title>The race</Card.Title>
-				<Button href="/builds" variant="ghost" size="sm">View all</Button>
-			</Card.Header>
-			<Tabs.Root bind:value={tab} class="gap-3">
 				<Tabs.List>
-					<Tabs.Trigger value="all">All <span class="text-text-3">{lists.all.length}</span></Tabs.Trigger>
-					<Tabs.Trigger value="nvidia">NVIDIA <span class="text-text-3">{lists.nvidia.length}</span></Tabs.Trigger>
-					<Tabs.Trigger value="amd">AMD <span class="text-text-3">{lists.amd.length}</span></Tabs.Trigger>
-					<Tabs.Trigger value="lowend">Low-end <span class="text-text-3">{lists.lowend.length}</span></Tabs.Trigger>
-				</Tabs.List>
+						<Tabs.Trigger value="all" class="h-7 px-[11px]">All <span class="text-text-3">{lists.all.length}</span></Tabs.Trigger>
+						<Tabs.Trigger value="nvidia" class="h-7 px-[11px]">NVIDIA <span class="text-text-3">{lists.nvidia.length}</span></Tabs.Trigger>
+						<Tabs.Trigger value="amd" class="h-7 px-[11px]">AMD <span class="text-text-3">{lists.amd.length}</span></Tabs.Trigger>
+						<Tabs.Trigger value="lowend" class="h-7 px-[11px]">Low-end <span class="text-text-3">{lists.lowend.length}</span></Tabs.Trigger>
+					</Tabs.List>
+			</div>
 				{#each Object.entries(lists) as [k, list] (k)}
 					<Tabs.Content value={k} class="flex flex-col gap-1.5">
 						{#if k === 'lowend'}
@@ -117,29 +83,77 @@
 								Hand-ranked by BuildWatch on an RTX 5050 with 8 GB of VRAM and 16 GB of RAM. Order is BuildWatch's; scores are ours.
 							</p>
 						{/if}
-						{#each list.slice(0, 10) as b (b.id)}
+						{#each list.slice(0, 8) as b (b.id)}
 							<BuildRow build={b} />
 						{/each}
-						{#if list.length > 10}
-							<a href="/builds" class="px-2.5 pt-1 font-semibold text-signal-hi">See all {list.length} →</a>
-						{/if}
 					</Tabs.Content>
 				{/each}
 			</Tabs.Root>
+			<a href="/builds" class="self-center pt-1 font-semibold text-signal-hi">See all {lists[tab as keyof typeof lists].length} builds →</a>
 		</Card.Root>
 
-		<!-- Side tile: activity -->
-		<Card.Root class="[grid-area:side] self-start" data-reveal>
-			<Card.Header>
-				<Card.Title>Recent activity</Card.Title>
-				<Button href="/activity" variant="ghost" size="sm">View all</Button>
-			</Card.Header>
+		<!-- Leading the race: one product block -->
+		{#if top}
+			<section class="flex flex-col items-center gap-3 pt-24 text-center" data-reveal>
+				<p class="type-eyebrow">Leading the race</p>
+				<h2 class="type-title m-0">{top.name}</h2>
+				<p class="m-0 max-w-[60ch] text-[15px] text-text-2">{top.summary}</p>
+				<p class="m-0 text-[13px] text-text-3">{top.author} · {vendorLabel(top.vendors)} · {osLabel(top.os)} · {top.verified ? 'Verified by a tester' : 'Estimated'}</p>
+			</section>
+			<div class="mx-auto mt-8 grid w-full max-w-[900px] grid-cols-1 gap-[18px] md:grid-cols-3" data-reveal>
+				<Card.Root href="/builds/{top.id}" class="md:col-span-1">
+					<p class="type-eyebrow">actiVIty score</p>
+					<p class="type-number m-0 mt-1" use:countUp={top.score?.value ?? null}>{top.score?.value ?? '–'}</p>
+					<Confidence score={top.score} />
+					<ScoreBar value={top.score?.value ?? null} label="actiVIty score" class="mt-auto" />
+				</Card.Root>
+				{#each [['nvidia', 'NVIDIA'], ['amd', 'AMD']] as [v, label] (v)}
+					{@const best = o.bestVerified[v as 'nvidia' | 'amd']}
+					<Card.Root href={best ? `/builds/${best.id}` : undefined}>
+						<p class="type-eyebrow">Best verified · {label}</p>
+						<p class="type-number m-0 mt-1" use:countUp={best?.score ?? null}>{best?.score ?? '–'}</p>
+						<p class="m-0 text-[13px] text-text-2">{best ? best.name : 'No verified build yet'}</p>
+						<ScoreBar value={best?.score ?? null} label="Best verified {label} score" class="mt-auto" />
+					</Card.Root>
+				{/each}
+			</div>
+			<div class="flex justify-center pt-5" data-reveal>
+				<Button href="/builds/{top.id}" variant="secondary">Open {top.name}</Button>
+			</div>
+		{/if}
+
+		<!-- Feature columns -->
+		<section class="flex flex-col items-center gap-3 pt-24 text-center" data-reveal>
+			<p class="type-eyebrow">Why trust these numbers</p>
+			<h2 class="type-title m-0 max-w-[20ch]">Every number shows where it came from</h2>
+		</section>
+		<div class="mt-8 grid grid-cols-1 gap-[18px] md:grid-cols-3" data-reveal>
+			{#each [
+				{ icon: ScaleIcon, title: 'Worked out, not typed', body: 'Five weighted parts make each score. Anything nobody measured is left out, not guessed.', fact: `${o.counts.highConfidence} of ${o.counts.builds} builds at high confidence` },
+				{ icon: HistoryIcon, title: 'Every change kept', body: 'Each score change is stored with when, who and why, back to the first BuildWatch commit.', fact: `${o.counts.retired} retired builds still on record` },
+				{ icon: RadarIcon, title: 'Tracked at the source', body: 'Commits, releases and forks come straight from GitHub and Gitea. Activity never moves a score.', fact: `${tracked} repos followed` }
+			] as f (f.title)}
+				<Card.Root class="items-center text-center">
+					<span class="mesh-empty-icon"><f.icon class="size-[22px]" strokeWidth={1.8} /></span>
+					<h3 class="type-heading m-0 mt-1">{f.title}</h3>
+					<p class="m-0 text-text-2">{f.body}</p>
+					<p class="m-0 mt-auto pt-2 text-[12px] text-text-3">{f.fact}</p>
+				</Card.Root>
+			{/each}
+		</div>
+
+		<!-- Recent activity -->
+		<section class="flex flex-col items-center gap-3 pt-24 text-center" data-reveal>
+			<p class="type-eyebrow">Recent activity</p>
+			<h2 class="type-title m-0">What changed lately</h2>
+			<p class="m-0 max-w-[56ch] text-[15px] text-text-2">{o.counts.eventsLast7d} commits, releases and forks this week across {o.counts.reposActiveLast7d} repos.</p>
+		</section>
+		<Card.Root class="mx-auto mt-8 w-full max-w-[760px]" data-reveal>
 			{#if o.recentActivity.length}
 				<div class="-mx-2.5 flex flex-col gap-1">
-					{#each o.recentActivity as e (e.id)}
-						<EventRow event={e} />
-					{/each}
+					{#each o.recentActivity as e (e.id)}<EventRow event={e} />{/each}
 				</div>
+				<a href="/activity" class="self-center pt-1 font-semibold text-signal-hi">See all activity →</a>
 			{:else}
 				<EmptyState
 					title="No activity yet"
@@ -148,7 +162,13 @@
 					{#snippet icon()}<ActivityIcon class="size-[22px]" strokeWidth={1.8} />{/snippet}
 				</EmptyState>
 			{/if}
-			<p class="m-0 text-[12px] text-text-3">From the GitHub and Gitea APIs. Activity never changes a score.</p>
 		</Card.Root>
+
+		<!-- Closing call to action -->
+		<section class="mt-24 flex flex-col items-center gap-4 rounded-lg border border-line bg-panel px-6 py-14 text-center" data-reveal>
+			<h2 class="type-title m-0 max-w-[22ch]">See how every score is worked out.</h2>
+			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">The weights, the confidence rules and the builds where we disagree with BuildWatch.</p>
+			<Button href="/method" size="lg">Read the method</Button>
+		</section>
 	</div>
 {/if}

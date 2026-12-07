@@ -33,15 +33,15 @@
 
 <svelte:head><title>Estimate · actiVIty</title></svelte:head>
 
-<div use:reveal class="flex max-w-[1180px] flex-col gap-[18px] p-4 phone:p-7">
+<div use:reveal class="site-container site-page">
 	<PageHeader eyebrow="actiVIty / estimate" title="Will it run on my PC?">
 		A rough projection from each build's benchmark, scaled by your hardware. It is a formula, not a test, so it gives a range. Where testers have run the build on your exact card, that number is shown instead.
 	</PageHeader>
 
 	{#if data.error || !m}
-		<p class="m-0 text-danger-hi">{data.error ?? 'Could not load the estimator.'}</p>
+		<p class="m-0 text-center text-danger-hi">{data.error ?? 'Could not load the estimator.'}</p>
 	{:else}
-		<div class="grid grid-cols-1 gap-[18px] inspector:grid-cols-[360px_minmax(0,1fr)]">
+		<div class="mx-auto grid w-full max-w-[1000px] grid-cols-1 gap-[18px] lg:grid-cols-[340px_minmax(0,1fr)]">
 			<Card.Root class="self-start" data-reveal>
 				<Card.Title>Your setup</Card.Title>
 				<label class="flex flex-col gap-1.5">

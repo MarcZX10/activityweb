@@ -91,12 +91,12 @@
 
 <svelte:head><title>Compare · actiVIty</title></svelte:head>
 
-<div use:reveal class="flex max-w-[1180px] flex-col gap-[18px] p-4 phone:p-7">
+<div use:reveal class="site-container site-page">
 	<PageHeader eyebrow="actiVIty / compare" title="Compare two builds">
 		Side by side, from the same database as every other page. Bold marks the better figure in each row.
 	</PageHeader>
 
-	<div class="grid grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-reveal>
+	<div class="mx-auto grid w-full max-w-[820px] grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-reveal>
 		{#each [['a', data.a], ['b', data.b]] as [side, id], i (side)}
 			{#if i === 1}
 				<Button variant="ghost" size="icon" aria-label="Swap the two builds" onclick={swap} class="justify-self-center"><ArrowLeftRightIcon strokeWidth={1.8} /></Button>
@@ -113,7 +113,7 @@
 	</div>
 
 	{#if sameRig === false}
-		<p class="m-0 rounded-md border border-line bg-panel-2 px-3.5 py-3 text-[13px] text-text-2" data-reveal>
+		<p class="m-0 mx-auto max-w-[820px] rounded-md border border-line bg-panel-2 px-3.5 py-3 text-center text-[13px] text-text-2" data-reveal>
 			These benchmarks ran on different graphics cards ({rigs[0]} and {rigs[1]}), so frame rates are not a like-for-like comparison.
 		</p>
 	{/if}

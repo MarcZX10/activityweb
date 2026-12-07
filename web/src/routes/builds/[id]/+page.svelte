@@ -73,8 +73,7 @@
 
 <svelte:head><title>{b.name} · actiVIty</title></svelte:head>
 
-<div use:reveal class="grid max-w-[1400px] grid-cols-1 inspector:grid-cols-[minmax(0,1fr)_300px]">
-	<div class="flex min-w-0 flex-col gap-[18px] p-4 phone:p-7">
+<div use:reveal class="site-container site-page">
 		<PageHeader eyebrow="Builds / {b.author}" title={b.name}>
 			{#if b.removedAt}
 				<p class="m-0">Retired on {date(b.removedAt)}. {b.removedNote}</p>
@@ -91,7 +90,7 @@
 			{/snippet}
 		</PageHeader>
 
-		<div class="flex flex-wrap gap-1.5" data-reveal>
+		<div class="flex flex-wrap justify-center gap-1.5" data-reveal>
 			<Badge variant="tag">{vendorLabel(b.vendors)}</Badge>
 			<Badge variant="tag">{osLabel(b.os)}</Badge>
 			<Badge variant="tag">{b.status ?? 'Unknown'}</Badge>
@@ -101,8 +100,8 @@
 		</div>
 
 		<Tabs.Root bind:value={view} class="gap-[18px]">
-			<div data-reveal>
-				<Tabs.List>
+			<div class="flex justify-center" data-reveal>
+				<Tabs.List class="mx-auto">
 					<Tabs.Trigger value="overview">Overview</Tabs.Trigger>
 					<Tabs.Trigger value="benchmark">Benchmark</Tabs.Trigger>
 					<Tabs.Trigger value="history">History <span class="text-text-3">{b.history.length}</span></Tabs.Trigger>
@@ -156,6 +155,46 @@
 						</div>
 					{/if}
 				</div>
+
+				<section class="flex flex-col gap-[18px] pt-6 xl:col-span-2" aria-labelledby="glance-title">
+					<div class="mx-auto flex max-w-[62ch] flex-col items-center gap-1.5 text-center" data-reveal>
+						<h2 id="glance-title" class="type-section m-0">At a glance</h2>
+						<p class="m-0 text-[14px] text-text-2">The numbers behind this build and where its source lives.</p>
+					</div>
+					<div class="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-2">
+						<Card.Root data-reveal>
+							<Card.Title>Facts</Card.Title>
+							<Facts
+			items={[
+				['actiVIty score', b.score?.value ?? null],
+				['Measured weight', b.score ? pct(b.score.coverage * 100) : null],
+				['BuildWatch score', b.reportedScore],
+				['Status', b.status],
+				['Tested', b.verified ? 'Verified' : 'Estimated'],
+				['Vendor', vendorLabel(b.vendors)],
+				['System', osLabel(b.os)],
+				['Average FPS', b.benchmark?.avgFps ?? b.metrics?.fps ?? null],
+				['Stability', b.metrics?.stability !== null && b.metrics?.stability !== undefined ? `${b.metrics.stability}%` : null],
+				['Graphics', b.metrics?.graphics !== null && b.metrics?.graphics !== undefined ? `${b.metrics.graphics}%` : null],
+				['Story', b.metrics?.story !== null && b.metrics?.story !== undefined ? `${b.metrics.story}%` : null],
+				['First recorded', date(b.createdAt)],
+				['Last changed', date(b.updatedAt)]
+			]}
+		/>
+						</Card.Root>
+						<Card.Root data-reveal>
+							<Card.Title>Source</Card.Title>
+							<Facts
+			items={[
+				['Host', b.repoHost ?? 'Private'],
+				['Tracking', !b.repo ? 'Not possible' : b.repo.kind === 'untracked' ? 'Not possible' : b.repo.kind === 'github' ? 'GitHub API' : 'Gitea API'],
+				['Last activity', b.repo?.lastEventAt ? ago(b.repo.lastEventAt) : '–'],
+				['Last checked', b.repo?.lastCheckedAt ? ago(b.repo.lastCheckedAt) : '–']
+			]}
+		/>
+						</Card.Root>
+					</div>
+				</section>
 			</Tabs.Content>
 
 			<!-- Benchmark -->
@@ -399,38 +438,6 @@
 				{/if}
 			</Tabs.Content>
 		</Tabs.Root>
-	</div>
-
-	<!-- Inspector -->
-	<aside class="hidden flex-col gap-3.5 border-l border-line bg-side-bg p-3.5 inspector:flex" aria-label="Build facts">
-		<p class="type-group mx-1 mt-1">Facts</p>
-		<Facts
-			items={[
-				['actiVIty score', b.score?.value ?? null],
-				['Measured weight', b.score ? pct(b.score.coverage * 100) : null],
-				['BuildWatch score', b.reportedScore],
-				['Status', b.status],
-				['Tested', b.verified ? 'Verified' : 'Estimated'],
-				['Vendor', vendorLabel(b.vendors)],
-				['System', osLabel(b.os)],
-				['Average FPS', b.benchmark?.avgFps ?? b.metrics?.fps ?? null],
-				['Stability', b.metrics?.stability !== null && b.metrics?.stability !== undefined ? `${b.metrics.stability}%` : null],
-				['Graphics', b.metrics?.graphics !== null && b.metrics?.graphics !== undefined ? `${b.metrics.graphics}%` : null],
-				['Story', b.metrics?.story !== null && b.metrics?.story !== undefined ? `${b.metrics.story}%` : null],
-				['First recorded', date(b.createdAt)],
-				['Last changed', date(b.updatedAt)]
-			]}
-		/>
-		<p class="type-group mx-1 mt-3">Source</p>
-		<Facts
-			items={[
-				['Host', b.repoHost ?? 'Private'],
-				['Tracking', !b.repo ? 'Not possible' : b.repo.kind === 'untracked' ? 'Not possible' : b.repo.kind === 'github' ? 'GitHub API' : 'Gitea API'],
-				['Last activity', b.repo?.lastEventAt ? ago(b.repo.lastEventAt) : '–'],
-				['Last checked', b.repo?.lastCheckedAt ? ago(b.repo.lastCheckedAt) : '–']
-			]}
-		/>
-	</aside>
 </div>
 
 <Dialog.Root bind:open={imageOpen}>
