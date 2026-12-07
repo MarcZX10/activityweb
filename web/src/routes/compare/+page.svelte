@@ -42,7 +42,7 @@
 					get: (b: BuildDetail) => b.score?.parts.find((p) => p.key === k)?.value ?? null,
 					digits: 0
 				})),
-				{ label: 'BuildWatch score', get: (b) => b.reportedScore }
+				{ label: 'v1 score', get: (b) => b.reportedScore }
 			]
 		},
 		{

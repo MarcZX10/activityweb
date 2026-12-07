@@ -1,4 +1,4 @@
-// The BuildWatch hardware estimator (research/buildwatch/estimator-model.json), kept but made honest:
+// The actiVIty hardware estimator (research/buildwatch/estimator-model.json), kept but made honest:
 // no fake "AI analysis" steps, a range instead of a single number, only for builds with a measured
 // baseline, and community-measured numbers shown as such when they exist.
 

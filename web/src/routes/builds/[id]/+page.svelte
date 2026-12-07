@@ -41,7 +41,7 @@
 			points: b.history.map((h) => ({ x: new Date(h.recordedAt).getTime(), y: h.derivedScore, label: date(h.recordedAt, true) }))
 		},
 		{
-			name: 'BuildWatch score (hand-typed)',
+			name: 'actiVIty v1 score (hand-typed)',
 			color: 'var(--chart-2)',
 			dashed: true,
 			points: b.history.map((h) => ({ x: new Date(h.recordedAt).getTime(), y: h.reportedScore, label: date(h.recordedAt, true) }))
@@ -63,7 +63,7 @@
 	});
 
 	const sourceNames: Record<string, string> = {
-		'buildwatch-import': 'BuildWatch import',
+		'buildwatch-import': 'actiVIty v1 import',
 		editor: 'Editor',
 		benchmark: 'Benchmark'
 	};
@@ -122,7 +122,7 @@
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-text-2">
 						<Confidence score={b.score} />
 						<span>·</span>
-						<span>BuildWatch had {b.reportedScore ?? 'no score'}</span>
+						<span>actiVIty had {b.reportedScore ?? 'no score'}</span>
 						{#if b.rank}<span>· Rank {b.rank}</span>{/if}
 					</div>
 					{#if b.score}
@@ -135,7 +135,7 @@
 					<Card.Root data-reveal>
 						<Card.Title>About this build</Card.Title>
 						<p class="m-0 whitespace-pre-line text-text-2"><Metrics text={b.details || b.summary} /></p>
-						<p class="m-0 text-[12px] text-text-3">Text imported from BuildWatch on {date(b.updatedAt)}. Ranks it mentions are BuildWatch's, not ours.</p>
+						<p class="m-0 text-[12px] text-text-3">Text imported from actiVIty v1 on {date(b.updatedAt)}. Ranks it mentions are from v1, not current.</p>
 					</Card.Root>
 					{#if b.pros.length || b.cons.length}
 						<div class="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
@@ -169,7 +169,7 @@
 			items={[
 				['actiVIty score', b.score?.value ?? null],
 				['Measured weight', b.score ? pct(b.score.coverage * 100) : null],
-				['BuildWatch score', b.reportedScore],
+				['v1 score', b.reportedScore],
 				['Status', b.status],
 				['Tested', b.verified ? 'Verified' : 'Estimated'],
 				['Vendor', vendorLabel(b.vendors)],
@@ -215,7 +215,7 @@
 								: bench.sample === 'small'
 									? `Small sample: ${num(bench.totalFrames)} frames, too few to judge frame pacing.`
 									: 'No frame-time log.'}
-							Imported from BuildWatch, recorded {date(bench.recordedAt)}.
+							Imported from actiVIty v1, recorded {date(bench.recordedAt)}.
 						</p>
 					</Card.Root>
 					<div class="grid grid-cols-1 gap-[18px] xl:grid-cols-2">
@@ -328,7 +328,7 @@
 							series={historySeries}
 							stepped
 							xFormat={(t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
-							ariaLabel="actiVIty score and BuildWatch score for {b.name} over time"
+							ariaLabel="actiVIty score and v1 score for {b.name} over time"
 						/>
 					{:else}
 						<p class="m-0 text-text-3">Only one record so far. The chart appears after the first change.</p>
@@ -341,7 +341,7 @@
 							<tr>
 								<th>When</th>
 								<th class="num">Score</th>
-								<th class="num">BuildWatch</th>
+								<th class="num">v1</th>
 								<th>Status</th>
 								<th class="num">FPS</th>
 								<th class="num">Stability</th>
@@ -433,7 +433,7 @@
 						{/each}
 					</div>
 				{:else}
-					<EmptyState title="No screenshots" body="BuildWatch had no screenshots for this build.">
+					<EmptyState title="No screenshots" body="actiVIty had no screenshots for this build.">
 						{#snippet icon()}<ImageIcon class="size-[22px]" strokeWidth={1.8} />{/snippet}
 					</EmptyState>
 				{/if}

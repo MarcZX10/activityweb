@@ -3,7 +3,7 @@
 	import TimerIcon from '@lucide/svelte/icons/timer';
 	import FlagIcon from '@lucide/svelte/icons/flag';
 
-	// Carried over from BuildWatch as-is. The ETA is their prediction, not something computed from scores.
+	// Carried over from actiVIty as-is. The ETA is their prediction, not something computed from scores.
 	const EXE_RELEASED = Date.parse('2026-11-23T14:36:00Z');
 	const ETA = new Date(2026, 11, 9, 0, 0, 0).getTime(); // 9 Dec 2026, visitor's local midnight
 	const ETA_LABEL = 'Dec 9–10, 2026';
@@ -55,6 +55,6 @@
 				{/each}
 			</div>
 		{/if}
-		<p class="m-0 text-[10.5px] text-text-3 phone:text-[12px]"><b class="font-semibold text-text-2">{ETA_LABEL}</b>&nbsp;<span class="hidden phone:inline">· BuildWatch's prediction, not worked out from scores</span><span class="phone:hidden">· BuildWatch's guess</span></p>
+		<p class="m-0 text-[10.5px] text-text-3 phone:text-[12px]"><b class="font-semibold text-text-2">{ETA_LABEL}</b>&nbsp;<span class="hidden phone:inline">· actiVIty's prediction, not worked out from scores</span><span class="phone:hidden">· actiVIty's guess</span></p>
 	</div>
 </div>

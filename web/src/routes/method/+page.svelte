@@ -24,7 +24,7 @@
 <div use:reveal class="site-container site-page">
 	<div class="mx-auto flex w-full max-w-[880px] flex-col gap-[18px]">
 		<PageHeader eyebrow="actiVIty / method" title="How scoring works">
-			BuildWatch typed one score by hand for each build. actiVIty works it out from parts, says where each part came from, and leaves out what nobody measured instead of guessing.
+			actiVIty v1 typed one score by hand for each build. actiVIty now works it out from parts, says where each part came from, and leaves out what nobody measured instead of guessing.
 		</PageHeader>
 	</div>
 
@@ -90,12 +90,12 @@
 		</section>
 
 		<section class="mx-auto mt-10 flex w-full max-w-[880px] flex-col gap-[18px]" aria-labelledby="disagree-heading">
-			{@render sectionHead('disagree-heading', 'Where we disagree with BuildWatch most', 'The same inputs, scored by the published weights instead of by hand.')}
+			{@render sectionHead('disagree-heading', 'Where we disagree with actiVIty v1 most', 'The same inputs, scored by the published weights instead of by hand.')}
 			<Card.Root data-reveal>
 				<Facts
 					items={disagreements.map(({ b, diff }) => [
 						b.name,
-						`${b.score?.value} here · ${b.reportedScore} on BuildWatch · ${diff > 0 ? '+' : '−'}${Math.abs(diff)}`
+						`${b.score?.value} here · ${b.reportedScore} on v1 · ${diff > 0 ? '+' : '−'}${Math.abs(diff)}`
 					])}
 				/>
 			</Card.Root>
@@ -107,7 +107,7 @@
 				<Card.Root data-reveal>
 					<Card.Title>Builds and history</Card.Title>
 					<p class="m-0 text-text-2">
-						Builds, ratings, benchmarks and the full score history were imported from BuildWatch VI
+						Builds, ratings, benchmarks and the full score history were imported from actiVIty v1
 						(<a class="font-semibold text-signal-hi hover:underline" href={m.importedFrom.repo} target="_blank" rel="noopener noreferrer">Traizeryt/websiteport</a>
 						at commit {m.importedFrom.commit.slice(0, 7)}), rebuilt from every commit that changed a score. New changes are recorded here with who made them and why.
 					</p>
@@ -121,7 +121,7 @@
 				<Card.Root data-reveal>
 					<Card.Title>Test rigs</Card.Title>
 					<Facts items={[['Main rig', m.testRigs.primary], ['Low-end rig', m.testRigs.lowEnd]]} />
-					<p class="m-0 text-[12px] text-text-3">As stated by BuildWatch. Several benchmarks were run on other cards; each says which.</p>
+					<p class="m-0 text-[12px] text-text-3">As stated by actiVIty. Several benchmarks were run on other cards; each says which.</p>
 				</Card.Root>
 				<Card.Root data-reveal>
 					<Card.Title>What we dropped</Card.Title>

@@ -115,7 +115,7 @@
 					<Tabs.Content value={k} class="flex flex-col {expanded ? 'gap-2.5' : 'gap-2'}">
 						{#if k === 'lowend'}
 							<p class="m-0 px-2.5 text-[12px] text-text-3">
-								Hand-ranked by BuildWatch on an RTX 5050 with 8 GB of VRAM and 16 GB of RAM. Order is BuildWatch's; scores are ours.
+								Hand-ranked by actiVIty on an RTX 5050 with 8 GB of VRAM and 16 GB of RAM. Order is hand-picked; scores are worked out.
 							</p>
 						{/if}
 						{#each list.slice(0, 8) as b (b.id)}
@@ -178,7 +178,7 @@
 		<div class="mt-8 grid grid-cols-1 gap-[18px] md:grid-cols-3">
 			{#each [
 				{ icon: ScaleIcon, title: 'Worked out, not typed', body: 'Five weighted parts make each score. Anything nobody measured is left out, not guessed.', fact: `${o.counts.highConfidence} of ${o.counts.builds} builds at high confidence` },
-				{ icon: HistoryIcon, title: 'Every change kept', body: 'Each score change is stored with when, who and why, back to the first BuildWatch commit.', fact: `${o.counts.retired} retired builds still on record` },
+				{ icon: HistoryIcon, title: 'Every change kept', body: 'Each score change is stored with when, who and why, back to the first actiVIty commit.', fact: `${o.counts.retired} retired builds still on record` },
 				{ icon: RadarIcon, title: 'Tracked at the source', body: 'Commits, releases and forks come straight from GitHub and Gitea. Activity never moves a score.', fact: `${tracked} repos followed` }
 			] as f (f.title)}
 				<Card.Root class="items-center text-center">
@@ -216,7 +216,7 @@
 		<!-- Closing call to action -->
 		<section class="mt-24 flex flex-col items-center gap-4 rounded-lg border border-line bg-panel px-6 py-14 text-center" data-reveal>
 			<h2 class="type-title m-0 max-w-[22ch]">See how every score is worked out.</h2>
-			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">The weights, the confidence rules and the builds where we disagree with BuildWatch.</p>
+			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">The weights, the confidence rules and the builds where we disagree with actiVIty v1.</p>
 			<Button href="/method" size="lg">Read the method</Button>
 		</section>
 	</div>

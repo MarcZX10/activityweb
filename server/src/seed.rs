@@ -208,8 +208,8 @@ pub async fn seed(pool: &SqlitePool, json: &str) -> Result<()> {
         let needs_current = history.last().map(|l| !same(l, &current)).unwrap_or(true);
         for s in history.iter().chain(needs_current.then_some(&current)) {
             let reason = match &s.source_ref {
-                Some(c) => format!("Imported from BuildWatch commit {c}."),
-                None => format!("Imported from BuildWatch at commit {source_commit}."),
+                Some(c) => format!("Imported from actiVIty v1 commit {c}."),
+                None => format!("Imported from actiVIty v1 at commit {source_commit}."),
             };
             insert_snapshot(&mut tx, &id, s, &reason).await?;
         }
@@ -259,12 +259,12 @@ pub async fn seed(pool: &SqlitePool, json: &str) -> Result<()> {
             .bind(rec.get("pros").cloned().unwrap_or(Value::Array(vec![])).to_string())
             .bind(rec.get("cons").cloned().unwrap_or(Value::Array(vec![])).to_string())
             .bind(&first_at).bind(&last).bind(&last)
-            .bind(format!("Removed from BuildWatch after commit {}.", r["lastSeenCommit"].as_str().unwrap_or("?")))
+            .bind(format!("Removed from actiVIty v1 after commit {}.", r["lastSeenCommit"].as_str().unwrap_or("?")))
             .execute(&mut *tx).await?;
             let current = snap_from_record(rec, &last);
             let needs_current = history.last().map(|l| !same(l, &current)).unwrap_or(true);
             for s in history.iter().chain(needs_current.then_some(&current)) {
-                let reason = s.source_ref.as_ref().map(|c| format!("Imported from BuildWatch commit {c}.")).unwrap_or_else(|| "Last BuildWatch record before removal.".into());
+                let reason = s.source_ref.as_ref().map(|c| format!("Imported from actiVIty v1 commit {c}.")).unwrap_or_else(|| "Last actiVIty v1 record before removal.".into());
                 insert_snapshot(&mut tx, &id, s, &reason).await?;
             }
             if let Some(b) = rec.get("benchmark").filter(|b| b.is_object()) {
