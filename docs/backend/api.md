@@ -54,7 +54,7 @@ Reads, per request:
 |---|---|---|
 | `builds` | all rows | `builds: Vec<BuildRow>` |
 | `snapshots` | all rows ordered by `recorded_at, id` | grouped per build; last = current state |
-| `benchmarks` | latest per build (`recorded_at DESC, id DESC`) | `bench` |
+| `benchmarks` | latest per build (`recorded_at DESC, id DESC`), skipping ids in `benchmark_retirements` | `bench` |
 | `repos` | all rows with a `build_id` | keyed by `build_id` (one repo per build) |
 | `repo_stats` | latest row per repo (`MAX(observed_at)`) | `stats` |
 | `events` | `MAX(created_at)` per repo where `baseline=0` | `last_event` |

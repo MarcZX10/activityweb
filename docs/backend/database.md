@@ -1,6 +1,6 @@
 # Database
 
-The SQLite schema in `server/migrations/` (`0001_init.sql`, `0002_news_pins.sql`), table by table, with which code writes and reads each table.
+The SQLite schema in `server/migrations/` (`0001_init.sql`, `0002_news_pins.sql`, `0003_benchmark_retirements.sql`), table by table, with which code writes and reads each table.
 
 > Read this when: you query or change the schema, add a migration, debug data on a live server, or set up backups.
 
@@ -10,8 +10,9 @@ The SQLite schema in `server/migrations/` (`0001_init.sql`, `0002_news_pins.sql`
 |---|---|
 | `server/migrations/0001_init.sql` | First migration: 10 tables and 4 indexes. |
 | `server/migrations/0002_news_pins.sql` | Adds `news_pins` (editor-pinned X posts). |
+| `server/migrations/0003_benchmark_retirements.sql` | Adds `benchmark_retirements` (benchmarks that stopped counting). |
 | `server/src/main.rs` | Opens the DB (WAL, foreign keys, busy timeout) and runs `sqlx::migrate!`. |
-| `server/src/seed.rs` | Fills `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `meta` on first start. |
+| `server/src/seed.rs` | Fills `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `meta` on first start; `sync` adds rows (and `benchmark_retirements`) when `builds.json` changes. |
 | `server/src/tracker.rs` | Writes `repos` status, `repo_stats`, `events`, `http_cache`, `tracker_runs`. |
 | `server/src/api.rs` | Reads everything; the editor API inserts `snapshots` and bumps `builds.updated_at`. |
 
@@ -99,7 +100,7 @@ One normalised schema for all benchmark runs; raw extra structure in `detail`. T
 | `detail` | TEXT NOT NULL DEFAULT `'{}'` | JSON: `performance`, `vramGrowth`, `memory`, `memoryTables`, `frameTimeSubtitle`, `specs`. |
 
 Index: `benchmarks_build (build_id, recorded_at)`.
-Writes: `seed::insert_benchmark` only (no API writes benchmarks). Reads: `api::load_world` (latest per build), `api::build_detail` (all).
+Writes: `seed::insert_benchmark` only (no API writes benchmarks). Reads: `api::load_world` (latest per build), `api::build_detail` (all). Both skip benchmarks listed in `benchmark_retirements`.
 
 ### `images`
 
@@ -186,7 +187,19 @@ Writes: `tracker::run_once`. Reads: `api::sync_state` (newest finished row).
 
 ### `meta`
 
-Key/value. Keys in use: `seeded_from` (`Traizeryt/websiteport@<7-char sha>`), `seeded_at`. Written by `seed::seed`; `seeded_from` read by `sync_state`.
+Key/value. Keys in use: `seeded_from` (`Traizeryt/websiteport@<7-char sha>`), `seeded_at`, `seed_hash` (FNV-1a of the `builds.json` the DB last took in), `synced_at`. Written by `seed::seed` and `seed::sync`; `seeded_from` read by `sync_state`, `seed_hash` by `seed::sync_if_changed`. A DB seeded before `seed_hash` existed has no such key, so its first start with the new binary runs a sync.
+
+### `benchmark_retirements`
+
+Added by `0003_benchmark_retirements.sql`. A benchmark that no longer describes its build. The `benchmarks` row stays; this row says it stopped counting.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `benchmark_id` | INTEGER PK FK `benchmarks(id)` | |
+| `retired_at` | TEXT NOT NULL | |
+| `reason` | TEXT NOT NULL | Shown nowhere yet; for people reading the DB. |
+
+Writes: `seed::sync` (when a build's `benchmark` is gone from `builds.json`, its `source='buildwatch'` benchmarks are retired). Reads: `api::load_world`, `api::build_detail` (both leave retired benchmarks out). Insert-only.
 
 ### `news_pins`
 
@@ -202,7 +215,7 @@ Writes: `api::pin_post` (`INSERT OR IGNORE`), `api::unpin_post` (`DELETE`). Read
 
 ## Append-only conventions
 
-- History tables are `snapshots`, `benchmarks`, `repo_stats`, `events`, `tracker_runs`. Code only INSERTs into them (plus `tracker_runs` finishing its own row). A change to a build is a new `snapshots` row with `source`, `editor`, `reason`, never an UPDATE.
+- History tables are `snapshots`, `benchmarks`, `benchmark_retirements`, `repo_stats`, `events`, `tracker_runs`. Code only INSERTs into them (plus `tracker_runs` finishing its own row). A change to a build is a new `snapshots` row with `source`, `editor`, `reason`, never an UPDATE.
 - Builds are retired (`removed_at`, `removed_note`), never deleted. No code currently retires a build after the seed; do it with a manual SQL UPDATE or add an editor endpoint.
 - Scores are derived on read (`score::compute`), never stored, so changing the formula re-scores all history.
 - `INSERT OR IGNORE` + stable ids make tracker runs idempotent.
@@ -215,13 +228,13 @@ Writes: `api::pin_post` (`INSERT OR IGNORE`), `api::unpin_post` (`DELETE`). Read
   - `sqlite3 /var/lib/activity/activity.db "VACUUM INTO '/backups/activity.db'"`
   - or stop the service, then copy `activity.db` (plus `-wal`/`-shm` if present).
 - Restoring: stop the server, replace the file, remove stale `-wal`/`-shm`, start. Migrations run on start.
-- Reset to a fresh seed: stop the server, delete the DB file(s), start. `seed_if_empty` reimports `builds.json`. Tracker history (events, stats) is lost.
+- Reset to a fresh seed: stop the server, delete the DB file(s), start. `seed_if_empty` reimports `builds.json`. Tracker history (events, stats) is lost. Usually not needed: a changed `builds.json` is applied by `seed::sync_if_changed` on the next start.
 - Inspect: `sqlite3 activity.db` then e.g. `SELECT * FROM tracker_runs ORDER BY id DESC LIMIT 5;`.
 
 ## How to change the schema
 
 1. Add the next numbered file, e.g. `server/migrations/0003_<name>.sql`. Do not edit an existing migration such as `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
-2. Backfill existing rows inside the migration if needed; the seed only runs on an empty `builds` table.
+2. Backfill existing rows inside the migration if needed; the seed only runs on an empty `builds` table and `sync` does not backfill new columns.
 3. Update the writers (`seed.rs`, `tracker.rs`, `api.rs`) and the row structs in `api.rs` if the API should expose the column.
 4. `cargo build && cargo run` against a copy of a real DB to check the migration applies; `cargo test`.
 5. Update this file and [api.md](api.md).

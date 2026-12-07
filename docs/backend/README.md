@@ -13,7 +13,7 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 | `server/src/main.rs` | Entry point: logging, config from env, DB open + migrate + seed, background tasks, router, static files, `sync` subcommand. |
 | `server/src/api.rs` | Every HTTP route, response shaping, ranking, editor auth, `AppState`, `ApiError`. |
 | `server/src/score.rs` | The weighted score (`compute`, `WEIGHTS`, constants). Unit tests. |
-| `server/src/seed.rs` | First-run import of `research/buildwatch/builds.json` (`seed_if_empty`, `seed`). Unit tests. |
+| `server/src/seed.rs` | Import of `research/buildwatch/builds.json`: first run (`seed_if_empty`, `seed`) and later changes (`sync_if_changed`, `sync`). Unit tests. |
 | `server/src/tracker.rs` | GitHub / Gitea / Forgejo repo tracker (`Tracker::run_once`, `Tracker::spawn`). |
 | `server/src/news.rs` | X (Twitter) creator posts, in memory only (`News`). |
 | `server/src/discord.rs` | Discord invite info for the banner, in memory only (`Discord`). |
@@ -41,7 +41,7 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 | `main.rs` | Wiring only. Helper `var(k)` reads an env var and treats empty/whitespace as unset. | `main` |
 | `api.rs` | Routes and JSON shaping. Loads all tables into a `World` per request and computes scores on the fly (scores are never stored). | `AppState`, `ApiError`, `router`, `load_world`, `summary`, `ranked`, `sync_state`, `bench_json`, `check_editor`, handlers `overview`, `list_builds`, `build_detail`, `activity`, `method`, `estimator`, `news`, `discord`, `add_snapshot`, `sync_now`, `pin_post`, `unpin_post`; helper `parse_post_url`; row structs `BuildRow`, `SnapRow`, `BenchRow`, `RepoRow`, `StatRow`, `EventRow`; constant `EVENT_SELECT`, `STATUSES` |
 | `score.rs` | Pure scoring function, no I/O. | `compute(&Inputs) -> Score`, `Inputs`, `BenchInput`, `Score`, `Part`, `WEIGHTS`, `TARGET_FPS`, `MIN_FRAMES_FOR_PACING`, `REFERENCE_GPU`, `fmt_int`. Details: [../tracking/scoring.md](../tracking/scoring.md) |
-| `seed.rs` | One-shot import when `builds` is empty; also helpers reused elsewhere. | `seed_if_empty`, `seed`, `BUILDWATCH_JSON`, `to_utc` (used by tracker), `metric`, `slug`, `repo_ref`/`RepoRef`, `avatar`, `insert_benchmark`, `insert_snapshot`, `insert_repo`. Details: [../tracking/seed-data.md](../tracking/seed-data.md) |
+| `seed.rs` | Import when `builds` is empty, and append-only sync when `builds.json` changed; also helpers reused elsewhere. | `seed_if_empty`, `seed`, `sync_if_changed`, `sync`, `SyncReport`, `data_hash`, `BUILDWATCH_JSON`, `to_utc` (used by tracker), `metric`, `slug`, `repo_ref`/`RepoRef`, `avatar`, `insert_benchmark`, `insert_snapshot`, `insert_repo`. Details: [../tracking/seed-data.md](../tracking/seed-data.md) |
 | `tracker.rs` | Polls repos, writes `events`, `repo_stats`, `repos` status, `http_cache`, `tracker_runs`. | `Tracker::new`, `spawn`, `run_once`, private `get` (ETag + retry), `github`, `gitea`, `record_stats`, `insert_events`, `mark_gone`. Details: [../tracking/tracker.md](../tracking/tracker.md) |
 | `news.rs` | Polls X API v2 for a few handles, keeps the newest 12 posts in memory. Off without `X_BEARER_TOKEN`. | `News::new`, `spawn`, `snapshot`, `Post`. Details: [../tracking/x-feed.md](../tracking/x-feed.md) |
 | `discord.rs` | Polls Discord's public invite endpoint every 30 min, in memory. | `Discord::new`, `spawn`, `snapshot`. Details: [../tracking/discord-banner.md](../tracking/discord-banner.md) |
@@ -52,7 +52,7 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 1. Init `tracing_subscriber` with `EnvFilter` from `RUST_LOG`, fallback `info,sqlx=warn`.
 2. Read `DATABASE_URL` (default `sqlite://activity.db`, relative to the working directory), build `SqliteConnectOptions` (create if missing, WAL, foreign keys on, 5 s busy timeout), open a pool of 8.
 3. `sqlx::migrate!("./migrations").run(&pool)`: migrations are embedded at compile time from `server/migrations/`.
-4. `seed::seed_if_empty(&pool)`: if `builds` has zero rows, import `builds.json` in one transaction and log "seeded the database from the BuildWatch import".
+4. `seed::seed_if_empty(&pool)`: if `builds` has zero rows, import `builds.json` in one transaction and log "seeded the database from the BuildWatch import". Otherwise `seed::sync_if_changed(&pool)`: if `meta.seed_hash` differs from the embedded file's hash, run `seed::sync` and log "synced the database with builds.json" with the added/updated build ids.
 5. Read `GITHUB_TOKEN`, `POLL_SECONDS` (default 300 with token, 3600 without), `TRACKER` (anything except `off` = on). Build `tracker::Tracker`.
 6. If `argv[1] == "sync"`: run `tracker.run_once()` and exit. (Steps 1-4 still ran, so `sync` also migrates and seeds.)
 7. If tracker enabled: warn if no token, then `tracker.clone().spawn(poll_secs)`. The first run starts immediately.
@@ -112,7 +112,7 @@ Same as above with `post(...)`, take `h: HeaderMap`, and call `check_editor(&st,
 1. Create `server/migrations/0002_<what>.sql` (sqlx orders by the numeric prefix). Never edit `0001_init.sql`: sqlx stores a checksum per applied migration and refuses to start if an applied file changed.
 2. Migrations are embedded at compile time by `sqlx::migrate!`, so rebuild (`cargo build`). They run automatically at startup, including for `sync`.
 3. Update the row structs in `api.rs` if you add columns that endpoints read. Note `load_world` uses `SELECT *` into `BuildRow`/`SnapRow`/`BenchRow`/`RepoRow`; `sqlx::FromRow` ignores extra columns, so adding columns is safe, removing or renaming one breaks those queries at runtime.
-4. If the seed should fill the new column, update `server/src/seed.rs`. The seed only runs on an empty DB, so existing databases need a backfill in the migration itself.
+4. If the seed should fill the new column, update `server/src/seed.rs`. The seed only fills an empty DB and `sync` only adds rows and refreshes descriptive `builds` fields, so existing databases need a backfill in the migration itself.
 5. Update [database.md](database.md).
 
 ### Change the seed data or estimator model

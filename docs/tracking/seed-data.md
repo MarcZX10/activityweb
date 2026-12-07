@@ -1,6 +1,6 @@
 # Seed data
 
-The BuildWatch VI data set in `research/buildwatch/` and how `server/src/seed.rs` imports it into an empty database.
+The BuildWatch VI data set in `research/buildwatch/`, how `server/src/seed.rs` imports it into an empty database, and how a changed file reaches a database that already exists.
 
 > Read this when: you need the shape of `builds.json` or `estimator-model.json`, want to re-seed, add a build, or change the importer.
 
@@ -11,8 +11,8 @@ The BuildWatch VI data set in `research/buildwatch/` and how `server/src/seed.rs
 | `research/buildwatch/README.md` | Research notes on BuildWatch VI (source site, tracking, scoring critique, table of all builds). |
 | `research/buildwatch/builds.json` | Every build, removed/renamed builds, score history, low-end ranking, site constants. Embedded as `seed::BUILDWATCH_JSON`. |
 | `research/buildwatch/estimator-model.json` | Hardware estimator model. Embedded in `api.rs` `estimator()`. |
-| `server/src/seed.rs` | `seed_if_empty`, `seed`, `insert_repo`, `insert_snapshot`, `insert_benchmark`, helpers `to_utc`, `metric`, `slug`, `repo_ref`, `avatar`, `vendors`. |
-| `server/src/main.rs` | Calls `seed::seed_if_empty(&pool)` after migrations on every start. |
+| `server/src/seed.rs` | `seed_if_empty`, `seed`, `sync_if_changed`, `sync`, `SyncReport`, `data_hash`, `insert_project`, `insert_repo`, `insert_snapshot`, `insert_benchmark`, helpers `to_utc`, `metric`, `slug`, `repo_ref`, `avatar`, `vendors`. |
+| `server/src/main.rs` | Calls `seed::seed_if_empty(&pool)` after migrations on every start, and `seed::sync_if_changed(&pool)` when it did not seed. |
 | `server/src/api.rs` `method()` | Also reads `BUILDWATCH_JSON` at request time for `siteConstants.testRigPrimary/testRigLowEnd` and `source`. |
 
 ## `builds.json` schema
@@ -107,16 +107,38 @@ Not imported into SQLite. Served as is by `/api/estimator`. See [estimator.md](e
 3. Build the low-end map by URL.
 4. For each project: insert `builds` (`origin='buildwatch-import'`, `created_at` = first history time or `updated`); insert history snapshots (inherited + own, sorted), plus the current record if it differs; insert benchmark; insert images; insert repo (`INSERT OR IGNORE`).
 5. For each removed build without `renamedTo`: insert a retired build (`id = slug(name)`, `removed_at`, `removed_note`), its snapshots, benchmark and repo.
-6. `INSERT OR REPLACE INTO meta`: `seeded_from = "Traizeryt/websiteport@{sha7}"`, `seeded_at = now`.
+6. `INSERT OR REPLACE INTO meta`: `seeded_from = "Traizeryt/websiteport@{sha7}"`, `seeded_at = now`, `seed_hash = data_hash(builds.json)`.
 7. Commit.
 
 Result with the current file: 28 builds (21 current, 7 retired), 313 imported history entries (plus current-record rows where they differ), 13 benchmarks (retired builds without a rename have none), 774 images (images of retired builds are not imported), 27 repos (19 `github`, 4 `gitea`, 4 `untracked`).
 
-### Idempotency
+### Idempotency of `seed`
 
-- The guard is only "is `builds` empty". If any build exists, nothing is imported, even if `builds.json` changed.
+- The guard is only "is `builds` empty". If any build exists, `seed` does not run; a changed `builds.json` goes through `sync` instead (next section).
 - `seed()` itself is not idempotent: `builds`, `snapshots`, `benchmarks`, `images` use plain `INSERT` (a second run fails on the `builds` primary key and the transaction rolls back). Only `repos` uses `INSERT OR IGNORE` and `meta` `INSERT OR REPLACE`.
 - Because everything is in one transaction, a failed seed leaves the DB empty and it is retried on the next start.
+
+## Syncing a changed `builds.json`
+
+`sync_if_changed(pool)` runs on every start that did not seed. It compares `data_hash(BUILDWATCH_JSON)` (FNV-1a, 64-bit) with `meta.seed_hash` and, if they differ, runs `sync(pool, BUILDWATCH_JSON)` in one transaction. With the auto-deploy, that means a push that edits `builds.json` reaches the live DB on the deploy's restart. Log line: `synced the database with builds.json added=[...] updated=[...] retired_benchmarks=N`.
+
+For each `projects[]` entry:
+
+| Case | What `sync` does |
+|---|---|
+| No build with that `id` | `insert_project`, exactly as `seed` would (history, current record, benchmark, images, repo). |
+| Descriptive fields differ (name, author, avatar, vendors, os, links, desc, details, pros, cons, low-end score/rank) | `UPDATE builds` (these are mutable, not history). |
+| Record (score, status, verified, fps, stability, graphics, story) differs from the build's newest `source='buildwatch-import'` snapshot | Appends a snapshot at the project's `updated` (never earlier than that snapshot), reason "Updated from the actiVIty data file (builds.json) at ...". Editor snapshots are not compared, so an unchanged record never overrides an editor's change. |
+| `benchmark` present and different from the newest non-retired benchmark (title, note, total frames, `detail`) | Appends a benchmark. |
+| `benchmark` missing or null | Retires the build's non-retired `source='buildwatch'` benchmarks (`benchmark_retirements`). The rows stay; scores and build pages stop using them, as if the build had been seeded without one. |
+| Build has no images | Inserts the project's images. Existing image lists are not changed. |
+| Repo | `INSERT OR IGNORE`, as in `seed`. |
+
+`updated_at` becomes `MAX(updated_at, project.updated)` for builds that changed. Then `meta.seed_hash` and `meta.synced_at` are written.
+
+Not synced: `removedBuilds` (retire builds by hand, see below), `scoreHistory` of existing builds, `lowEndRanking` entries whose URL matches no project, and builds that disappear from `projects` (left as they are).
+
+Tests: `sync_appends_and_retires_without_touching_editor_rows` and `sync_after_a_fresh_seed_is_a_no_op`. Checked by hand on 7 Dec 2026: a DB seeded by the pre-sync binary (`d2d0f7e`), then started with the new one, gave the same overview (counts, scores, vendors, benchmarks, order) as a fresh seed of the same file.
 
 ## Common tasks
 
@@ -127,9 +149,9 @@ Result with the current file: 28 builds (21 current, 7 retired), 313 imported hi
 3. Rebuild if `builds.json` changed (`cargo build --release`), since it is compiled in.
 4. Start the server. All tracker data (`events`, `repo_stats`, `tracker_runs`, `http_cache`) and editor snapshots are lost; the tracker repopulates events on its next runs.
 
-### Add a build to a running site (keeps history)
+### Add a build to a running site by hand (keeps history)
 
-There is no API to create builds. Use SQL, then the editor API for its state:
+Only for builds that should not go into `builds.json`. There is no API to create builds. Use SQL, then the editor API for its state:
 
 ```sql
 INSERT INTO builds (id, name, author, vendors, os, repo_url, repo_host, summary, created_at, updated_at, origin)
@@ -140,9 +162,9 @@ VALUES ('github.com/o/r', 'newbuild', 'github.com', 'github', 'o', 'r', 'https:/
 
 Then `POST /api/editor/builds/newbuild/snapshots` with status, verified and metrics. Until a snapshot exists the build has no status and no score. Benchmarks and images also need SQL (`benchmarks`, `images`).
 
-### Add a build to the seed file (fresh databases only)
+### Add or change a build through the seed file (preferred)
 
-Add an entry to `projects` in `builds.json` with at least `id`, `name`, `author`, `vendor`, `os`, `status`, `verified`, `metrics`, `updated`, `url`; rebuild; re-seed. Existing databases ignore it.
+Add an entry to `projects` in `builds.json` with at least `id`, `name`, `author`, `vendor`, `os`, `status`, `verified`, `metrics`, `updated`, `url`; rebuild and restart (or push and let the deploy run). New databases get it from the seed, existing ones from `sync`.
 
 ### Change the importer
 
@@ -157,7 +179,7 @@ Edit `server/src/seed.rs`, add a test next to `parses_metrics` / `classifies_hos
 
 ## Gotchas / known inconsistencies
 
-- **JAXE loses AMD.** In `builds.json`, JAXE's `vendor` is the array `["nvidia", "amd"]`. `seed()` reads `p["vendor"].as_str()`, which is `None` for an array, so it falls back to `"nvidia"`. JAXE is seeded as NVIDIA-only and drops out of AMD filters and the AMD progress bar. `vendors()` only handles the strings `"both"` and `"nvidia+amd"`.
+- Nothing in `sync` handles `removedBuilds`: a build moved there after the first seed stays active until retired by hand.
 - `benchmarks.source` is written as `'buildwatch'`, but the schema comment lists `lab | developer | community`.
 - `benchmarks.recorded_at` is the project's `updated` time, not when the benchmark was run.
 - Whiplash's URL is `#`, so it gets `repo_url` NULL and no `repos` row (not even `untracked`).

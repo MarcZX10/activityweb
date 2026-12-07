@@ -33,7 +33,7 @@ Every push to `main` builds the site and server, runs the checks, and deploys to
 
 Pushes that only touch `docs/**`, `brand/**` or `*.md` files don't deploy. Run it by hand from the Actions tab ("deploy" > "Run workflow"). Runs queue rather than overlap (`concurrency: deploy-production`).
 
-The database (`/var/lib/activity/activity.db` and its `-wal`/`-shm` files) is never copied, replaced or deleted by a deploy. Migrations in a new binary run on its first start, as before.
+The database (`/var/lib/activity/activity.db` and its `-wal`/`-shm` files) is never copied, replaced or deleted by a deploy. Migrations in a new binary run on its first start, as before. If the release carries a changed `research/buildwatch/builds.json`, that first start also applies it to the live DB, append-only (`seed::sync_if_changed`, see [../tracking/seed-data.md](../tracking/seed-data.md#syncing-a-changed-buildsjson)). The `deploy/remote-deploy.sh` backup taken just before is the way back.
 
 ## Server layout
 

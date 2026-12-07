@@ -38,6 +38,8 @@ async fn main() -> Result<()> {
     sqlx::migrate!("./migrations").run(&pool).await?;
     if seed::seed_if_empty(&pool).await? {
         tracing::info!("seeded the database from the BuildWatch import");
+    } else if let Some(r) = seed::sync_if_changed(&pool).await? {
+        tracing::info!(added = ?r.added, updated = ?r.updated, retired_benchmarks = r.retired_benchmarks, "synced the database with builds.json");
     }
 
     let github_token = var("GITHUB_TOKEN");

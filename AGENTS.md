@@ -54,11 +54,11 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 - **Colours only from tokens/utilities** (`bg-panel`, `text-text-2`, `border-line`, mesh classes). No hex, no Tailwind palette colours, no home-made gradients. Cards are flat with a 1px line border. Sentence case. Motion 100-300 ms, ease-out, respects reduced motion. Details: [`docs/design/README.md`](docs/design/README.md).
 - **Svelte 5 runes only** (`$props`, `$state`, `$derived`, `$effect`, snippets, `onclick=`). Imports use the `#lib/...` alias with `.js` extensions on `.ts` files, not `$lib`.
 - **Navigate with `navigate()` from `#lib/nav.js`, never `goto()`**, or the hash-routed preview build breaks. All fetches go through `api()` in `web/src/lib/api.ts`.
-- **Scores are never stored.** `api.rs` calls `score::compute` on every request from the newest snapshot + newest benchmark. Changing `score.rs` changes every current and historical score. Keep `/method` page text in step with `score.rs`.
+- **Scores are never stored.** `api.rs` calls `score::compute` on every request from the newest snapshot + newest non-retired benchmark. Changing `score.rs` changes every current and historical score. Keep `/method` page text in step with `score.rs`.
 - **History is append-only.** Insert new `snapshots`/`events`/`repo_stats` rows; never update or delete. Retire builds via `removed_at`.
-- **Never edit an existing migration** (`server/migrations/0001_init.sql`, `0002_news_pins.sql`). Add the next number; sqlx checksums applied migrations.
+- **Never edit an existing migration** (`server/migrations/0001_init.sql` ... `0003_benchmark_retirements.sql`). Add the next number; sqlx checksums applied migrations.
 - **Keep `web/src/app.html`'s `<!-- og:start` / `<!-- og:end -->` markers and literal `<title>actiVIty</title>`**: `server/src/og.rs` rewrites them per route for link previews.
-- **`builds.json` and `estimator-model.json` are compiled in** (`include_str!`). Edits need a rebuild, and the seed only runs on an empty `builds` table.
+- **`builds.json` and `estimator-model.json` are compiled in** (`include_str!`). Edits need a rebuild. An empty DB is seeded from `builds.json`; an existing one is synced on the next start after the file changes (`seed::sync_if_changed`: new builds added, changed records appended, dropped benchmarks retired, nothing deleted).
 - **No `.env` loading.** Set env vars in the shell / systemd unit. `TRACKER=off` also stops the X and Discord pollers.
 
 ## Commands

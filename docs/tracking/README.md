@@ -11,12 +11,12 @@ How build stats get into actiVIty, how scores are worked out, how repo activity 
 | `research/buildwatch/builds.json` | The BuildWatch VI data set (21 builds, 10 removed/renamed, score history). Compiled into the server binary. |
 | `research/buildwatch/estimator-model.json` | Hardware estimator model (GPUs, CPUs, baselines, measured FPS). Compiled into the server binary. |
 | `server/src/main.rs` | Startup: migrate, seed, spawn tracker / news / Discord loops, `sync` subcommand, env vars. |
-| `server/src/seed.rs` | First-run import of `builds.json` into SQLite (`seed_if_empty`, `seed`). |
+| `server/src/seed.rs` | Import of `builds.json` into SQLite: first run (`seed_if_empty`, `seed`), later changes (`sync_if_changed`, `sync`). |
 | `server/migrations/0001_init.sql` | Schema: `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `repo_stats`, `events`, `http_cache`, `tracker_runs`, `meta`. |
 | `server/migrations/0002_news_pins.sql` | `news_pins`: X posts pinned by an editor. |
 | `server/src/tracker.rs` | `Tracker`: polls GitHub and Gitea/Forgejo, writes `events`, `repo_stats`, `tracker_runs`. |
 | `server/src/score.rs` | `compute()`: the five-part weighted score, coverage and confidence. Pure function, no DB. |
-| `server/src/api.rs` | `/api/*` handlers. Computes scores on every request from the newest snapshot + newest benchmark. |
+| `server/src/api.rs` | `/api/*` handlers. Computes scores on every request from the newest snapshot + newest non-retired benchmark. |
 | `server/src/news.rs` | Creator posts from the X API (in memory only; editor pins live in `news_pins`, read in `api.rs`). |
 | `server/src/discord.rs` | Discord invite name/icon/member counts (in memory only). |
 | `web/src/lib/api.ts` | TypeScript types for the API (`Score`, `ScorePart`, `Method`, `ActivityPage` ...). |
@@ -27,7 +27,7 @@ How build stats get into actiVIty, how scores are worked out, how repo activity 
 ```
 research/buildwatch/builds.json ──(include_str!, compile time)──┐
                                                                 v
-                       server start: sqlx::migrate! -> seed::seed_if_empty (only if `builds` is empty)
+                       server start: sqlx::migrate! -> seed::seed_if_empty (only if `builds` is empty), else seed::sync_if_changed
                                                                 |
                                                                 v
    ┌────────────────────────── SQLite (activity.db, WAL) ─────────────────────────────┐
@@ -56,10 +56,10 @@ research/buildwatch/builds.json ──(include_str!, compile time)──┐
 
 Steps in order:
 
-1. **Seed data.** `builds.json` is embedded with `include_str!` as `seed::BUILDWATCH_JSON`. On start, `seed_if_empty` imports it once. See [seed-data.md](seed-data.md).
+1. **Seed data.** `builds.json` is embedded with `include_str!` as `seed::BUILDWATCH_JSON`. On start, `seed_if_empty` imports it into an empty DB; on later starts `sync_if_changed` applies a changed file, append-only. See [seed-data.md](seed-data.md#syncing-a-changed-buildsjson).
 2. **DB.** Everything that changes is append-only: a build's state is its newest `snapshots` row; benchmarks are rows in `benchmarks`; repo numbers are rows in `repo_stats`; activity is rows in `events`.
 3. **Tracker syncs.** `Tracker::run_once` walks `repos` (all except `kind='untracked'`), fetches repo metadata, commits, releases, tags (GitHub only) and forks, and writes `repo_stats`, `events` and one `tracker_runs` row. See [tracker.md](tracker.md).
-4. **Score computation.** Not stored. `api.rs` calls `score::compute` on every request from the newest snapshot and the newest benchmark for that build. See [scoring.md](scoring.md).
+4. **Score computation.** Not stored. `api.rs` calls `score::compute` on every request from the newest snapshot and the newest non-retired benchmark for that build. See [scoring.md](scoring.md).
 5. **History and events.** Each snapshot in history gets a recomputed `derivedScore`; events feed the activity pages. See [history-and-events.md](history-and-events.md).
 6. **API.** Endpoints in `api::router`. The editor endpoints need `Authorization: Bearer $EDITOR_TOKEN`.
 7. **Pages.** The SvelteKit app fetches the API (root layout loads `/api/overview` for every page). `/estimate` runs the estimator in the browser. See [estimator.md](estimator.md).

@@ -292,7 +292,9 @@ async fn load_world(pool: &SqlitePool) -> Result<World, sqlx::Error> {
         snaps.entry(s.build_id.clone()).or_default().push(s);
     }
     let bench = sqlx::query_as::<_, BenchRow>(
-        "SELECT * FROM benchmarks b WHERE id = (SELECT id FROM benchmarks WHERE build_id=b.build_id ORDER BY recorded_at DESC, id DESC LIMIT 1)",
+        // Newest benchmark per build that has not been retired (benchmark_retirements).
+        "SELECT * FROM benchmarks b WHERE id = (SELECT id FROM benchmarks WHERE build_id=b.build_id
+           AND id NOT IN (SELECT benchmark_id FROM benchmark_retirements) ORDER BY recorded_at DESC, id DESC LIMIT 1)",
     ).fetch_all(pool).await?.into_iter().map(|b| (b.build_id.clone(), b)).collect();
     let repos = sqlx::query_as::<_, RepoRow>("SELECT * FROM repos").fetch_all(pool).await?
         .into_iter().filter_map(|r| Some((r.build_id.clone()?, r))).collect();
@@ -442,7 +444,7 @@ async fn build_detail(State(st): State<AppState>, Path(id): Path<String>) -> Api
         v["derivedScore"] = json!(score::compute(&inputs(sn, bench)).value);
         v
     }).collect();
-    let benchmarks: Vec<BenchRow> = sqlx::query_as("SELECT * FROM benchmarks WHERE build_id=? ORDER BY recorded_at DESC, id DESC").bind(&id).fetch_all(&st.pool).await?;
+    let benchmarks: Vec<BenchRow> = sqlx::query_as("SELECT * FROM benchmarks WHERE build_id=? AND id NOT IN (SELECT benchmark_id FROM benchmark_retirements) ORDER BY recorded_at DESC, id DESC").bind(&id).fetch_all(&st.pool).await?;
     let images: Vec<(String, Option<String>)> = sqlx::query_as("SELECT url, caption FROM images WHERE build_id=? ORDER BY position").bind(&id).fetch_all(&st.pool).await?;
     let repo_key = w.repos.get(&id).map(|r| r.key.clone());
     let (repo, stats, events) = if let Some(k) = &repo_key {

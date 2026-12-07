@@ -42,7 +42,7 @@ How the front end, server, database and background pollers fit together, and how
 ## Lifecycle
 
 1. **Build time.** `sqlx::migrate!` embeds `server/migrations/`; `include_str!` embeds `research/buildwatch/builds.json` and `estimator-model.json`. `pnpm build` writes `web/build`.
-2. **Start.** Open DB in WAL mode, run migrations, `seed::seed_if_empty` imports `builds.json` if `builds` is empty, spawn loops, serve.
+2. **Start.** Open DB in WAL mode, run migrations, `seed::seed_if_empty` imports `builds.json` if `builds` is empty, otherwise `seed::sync_if_changed` applies a changed `builds.json`, spawn loops, serve.
 3. **Background.** The tracker appends `events`, `repo_stats` and `tracker_runs` rows and caches ETags in `http_cache`. Repo activity never changes scores.
 4. **Page request.** `og::shell` reads `WEB_DIR/index.html`, rewrites `<title>` and the og block for the route (build pages look up `builds.name/summary`), and returns it. The browser app then calls the API.
 5. **API request.** A handler loads rows, picks each build's newest `snapshots` row and newest `benchmarks` row, runs `score::compute`, and returns JSON. Scores are never stored.

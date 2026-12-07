@@ -14,7 +14,7 @@ Toolchain, first run, the 5173 -> 8080 dev loop, and the checks to run before pu
 | `web/vite.config.ts` | Dev server proxy `server.proxy: { '/api': 'http://127.0.0.1:8080' }`; `__PREVIEW__` define; `#lib/page-options.js` alias for preview. |
 | `server/Cargo.toml` | `edition = "2024"`; deps: axum 0.8, sqlx 0.9 (sqlite), tokio, reqwest (rustls), tower-http. |
 | `server/src/main.rs` | Env vars, DB open + migrate + seed, background loops, router, bind. |
-| `server/src/seed.rs` | `seed_if_empty`: imports `research/buildwatch/builds.json` on first start. |
+| `server/src/seed.rs` | `seed_if_empty`: imports `research/buildwatch/builds.json` on first start; `sync_if_changed`: applies a changed `builds.json` to an existing DB. |
 
 ## Prerequisites
 
