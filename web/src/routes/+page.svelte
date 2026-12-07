@@ -70,7 +70,7 @@
 		</div>
 
 		<!-- Hero: centred, the only mesh on the page (R-002) -->
-		<section class="mesh-hero items-center gap-3 px-5 pb-20 pt-10 text-center phone:gap-4 phone:px-6 phone:pb-36 phone:pt-20" data-reveal>
+		<section class="mesh-hero items-center gap-3 !px-5 !pb-14 !pt-10 text-center phone:gap-4 phone:!px-6 phone:!pb-40 phone:!pt-20" data-reveal>
 			<p class="type-eyebrow hero-eyebrow">{today} · {o.counts.builds} builds tracked</p>
 			<h1 class="type-hero m-0 max-w-[18ch] !text-[32px] phone:!text-[56px]">Track Progress of Translation Layers</h1>
 			<p class="hero-body max-w-[58ch] text-[14px] phone:text-[16px]">
@@ -84,7 +84,7 @@
 
 		<!-- The race: the page's "product picture", lifted over the hero's lower edge -->
 		<!-- Overall progress and the playable prediction, lifted over the hero's lower edge -->
-		<Card.Root class="relative z-10 mx-auto -mt-8 w-full max-w-[1000px] gap-4 border-line-strong !p-4 phone:-mt-24 phone:gap-6 phone:!p-[22px]" data-reveal>
+		<Card.Root class="relative z-10 mx-auto mt-6 w-full max-w-[1000px] gap-4 border-line-strong !p-4 phone:-mt-24 phone:gap-6 phone:!p-[22px]" data-reveal>
 			<div class="flex flex-col items-center gap-1 text-center">
 				<h2 class="type-section m-0">Overall progress</h2>
 				<p class="m-0 text-[12px] text-text-2 phone:text-[13px]">How close the best verified build is to fully playable, per GPU vendor.</p>

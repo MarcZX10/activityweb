@@ -30,7 +30,7 @@
 
 <div class="grid grid-cols-2 gap-2 phone:gap-[14px]">
 	<div class="race-item flex flex-col items-center gap-1.5 p-2.5 text-center phone:gap-2 phone:p-4">
-		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><TimerIcon class="size-3.5" aria-hidden="true" /><span>Since EXE<span class="hidden phone:inline"> was released</span></span></p>
+		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><TimerIcon class="size-3.5" aria-hidden="true" /><span>Since EXE<span class="hidden phone:inline">&nbsp;was released</span></span></p>
 		<div class="flex gap-1.5 phone:gap-3">
 			{#each since as p (p.u)}
 				<span class="flex min-w-[26px] flex-col items-center phone:min-w-[44px]">
@@ -42,7 +42,7 @@
 		<p class="m-0 text-[10.5px] text-text-3 phone:text-[12px]">23 Nov 2026, 14:36 UTC</p>
 	</div>
 	<div class="race-item flex flex-col items-center gap-1.5 p-2.5 text-center phone:gap-2 phone:p-4">
-		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><FlagIcon class="size-3.5" aria-hidden="true" /><span>Playable ETA<span class="hidden phone:inline"> (prediction)</span></span></p>
+		<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><FlagIcon class="size-3.5" aria-hidden="true" /><span>Playable ETA<span class="hidden phone:inline">&nbsp;(prediction)</span></span></p>
 		{#if reached}
 			<span class="type-heading text-[18px] phone:text-[26px]">Window reached</span>
 		{:else}
