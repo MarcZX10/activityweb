@@ -48,7 +48,7 @@ Agent-oriented documentation for every part of the site. Each file opens with a 
 | [tracking/scoring.md](tracking/scoring.md) | Exact formula, weights, coverage, confidence, reference GPU, worked example. |
 | [tracking/tracker.md](tracking/tracker.md) | GitHub and Gitea/Forgejo polling, ETags, rate limits, renames, sync log. |
 | [tracking/history-and-events.md](tracking/history-and-events.md) | How changes become history and events; imported score history; activity feed. |
-| [tracking/estimator.md](tracking/estimator.md) | Hardware estimator formula and model file; the home-page countdown. |
+| [tracking/estimator.md](tracking/estimator.md) | Hardware estimator formula and model file; the home-page release timer. |
 | [tracking/x-feed.md](tracking/x-feed.md) | "From the creators" X API integration and fallback. |
 | [tracking/discord-banner.md](tracking/discord-banner.md) | Discord invite data and banner. |
 | [tracking/seed-data.md](tracking/seed-data.md) | `research/buildwatch/` data set schemas and the seed import. |

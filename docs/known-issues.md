@@ -10,7 +10,6 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 |---|---|
 | `README.md`, `server/.env.example` | Out of date in several places. |
 | `server/src/seed.rs`, `tracker.rs`, `api.rs`, `news.rs` | Data and tracker bugs. |
-| `web/src/lib/components/app/PlayablePrediction.svelte` | Countdown that the docs say was removed. |
 | `web/src/lib/format.ts` (`progressColor`) | Red/green colouring against design rules. |
 | `server/src/og.rs` | Link-preview shell: status codes and title coupling. |
 
@@ -52,7 +51,6 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 
 ## Front end
 
-- **Countdown contradiction.** `PlayablePrediction` on the home page ticks toward a hard-coded Dec 9-10, 2026 ETA, while `/method` and the README say the countdown and "playable by" prediction were dropped.
 - `countUp` (GSAP) sets `node.textContent` and has no `update`, so animated numbers likely go stale after the 60 s overview refresh or build-to-build navigation (not verified in a browser).
 - `/activity` "What we follow" cards link to `/builds/null` when `buildId` is null.
 - `/activity` `more()` and `/builds` `toggleRetired()` have no `catch`; `/compare` and `/builds` fail silently.
@@ -71,8 +69,8 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 - Home-made gradients in `app.css` (`.wordmark-vi`, `.mesh-section` with off-scale 20px radius, `.race-item`) and `LogoMark.svelte` (R-030, R-077).
 - `DiscordBanner` uses hex `#5865F2`, its own gradient and `rounded-[16px]`.
 - `CreatorNews` skeleton uses looping `animate-pulse`; `reveal` stagger runs past the 600 ms cap on long lists.
-- `PlayablePrediction` zero-pads numbers (R-085) and uses off-scale text sizes.
-- Home hero uses Title Case and "We are the #1 site..." (R-052, R-074, R-080).
+- `SinceRelease` zero-pads numbers (R-085) and uses off-scale text sizes.
+- Home hero heading uses Title Case (R-052).
 - `/builds/[id]` uses `tag-1`/`tag-2` for verified/estimated status (R-023).
 - Some Lucide icons lack `strokeWidth={1.8}`; `OverallProgress` uses `bg-white/80`.
 

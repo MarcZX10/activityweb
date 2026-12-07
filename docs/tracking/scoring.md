@@ -168,7 +168,7 @@ Checked `web/src/routes/method/+page.svelte` (and the texts `api.rs` `method()` 
 | "FPS from any card other than the 5060 Ti reference rig is marked" | `compute()` treats a benchmark with no GPU recorded as comparable (no mark in the note), while `api.rs` `referenceRig` is `false` for it | Inconsistent between score.rs and api.rs for NULL GPU |
 | Labels Measured / Tester rating / Reported / Not measured | `basis` values `measured` / `rated` / `reported` / `null` | Matches |
 | "Commits, releases, tags and forks come straight from the GitHub and Gitea APIs. They are shown, never scored." | Never scored: true. Tags are only fetched from GitHub, not Gitea. | Minor mismatch (tracker, not score) |
-| "What we dropped: the release-date countdown and the 'playable by' prediction" | Home page still renders `PlayablePrediction.svelte` with both countdowns | Disagrees (front end, not score) |
+| "What we dropped: the release-date countdown and the 'playable by' prediction" | The home page shows no ETA countdown; `SinceRelease.svelte` only counts up from the EXE release | Matches |
 
 ## Gotchas / known inconsistencies
 

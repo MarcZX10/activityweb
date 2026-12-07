@@ -1,6 +1,6 @@
 # Hardware estimator
 
-The `/estimate` page ("Will it run on my PC?") projects a build's FPS on the visitor's GPU, CPU, RAM and ray-tracing choice, from a fixed model file, entirely in the browser. Also covers the home page's "Playable ETA" countdown, which is not the estimator.
+The `/estimate` page ("Will it run on my PC?") projects a build's FPS on the visitor's GPU, CPU, RAM and ray-tracing choice, from a fixed model file, entirely in the browser. Also covers the home page's "Since EXE was released" timer, which is not the estimator.
 
 > Read this when: you change `web/src/lib/estimator.ts`, the estimate page, or `research/buildwatch/estimator-model.json`, or someone asks how the "prediction" is made.
 
@@ -13,7 +13,7 @@ The `/estimate` page ("Will it run on my PC?") projects a build's FPS on the vis
 | `web/src/lib/estimator.ts` | Types (`Gpu`, `Cpu`, `Baseline`, `Model`, `Factor`, `Estimate`) and `estimate()`. |
 | `web/src/routes/estimate/+page.ts` | Loads the model from `/api/estimator`. |
 | `web/src/routes/estimate/+page.svelte` | Form (build, GPU, CPU, RAM 8/16/32/64, RT off/on), result card, factor list. |
-| `web/src/lib/components/app/PlayablePrediction.svelte` | Home-page countdowns (hard-coded, unrelated to the estimator). |
+| `web/src/lib/components/app/SinceRelease.svelte` | Home-page release timer (hard-coded, unrelated to the estimator). |
 
 ## Where it runs
 
@@ -90,13 +90,12 @@ actiVIty kept the core multiplication but dropped or simplified parts:
 4. If you change the shape, update the interfaces in `web/src/lib/estimator.ts`.
 5. Open `/estimate`, pick the build, and check the factor list.
 
-## "Playable prediction" countdown (not the estimator)
+## Release timer (not the estimator)
 
-`PlayablePrediction.svelte` on the home page shows two hard-coded timers: "Since EXE was released" from `2026-11-23T14:36:00Z`, and "Playable ETA (prediction)" counting down to 9 Dec 2026 local midnight with the label "Dec 9-10, 2026", then "Window reached". The component comment says these are carried over from BuildWatch (`siteConstants.exeReleasedAt`, `playableEtaTarget`, `playablePredictionLabel` in `builds.json`) and are not computed from scores. The server does not use those constants.
+`SinceRelease.svelte` on the home page shows one hard-coded timer, "Since EXE was released", counting up from `2026-11-23T14:36:00Z`. It is not computed from scores. The "Playable ETA" countdown that used to sit beside it was removed; `builds.json` still carries the old BuildWatch constants (`siteConstants.exeReleasedAt`, `playableEtaTarget`, `playablePredictionLabel`), which nothing reads.
 
 ## Gotchas / known inconsistencies
 
-- The method page ("What we dropped: The release-date countdown and the 'playable by' prediction") and `README.md` ("No theatre. No countdowns, no fixed release prediction") say this was removed, but `PlayablePrediction` still renders both countdowns on `/`.
 - `cpuW` exists in every baseline but the CPU factor ignores it; `gpuW` is used.
 - The "Vendor support" text says "tuned for AMD" or "tuned for NVIDIA" based only on whether `nvPenalty < 1`.
 - Measured numbers are medians; the projection is an average. The page labels them, but they are not the same statistic.

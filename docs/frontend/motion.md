@@ -60,7 +60,7 @@ Used on: the home page "Leading the race" score and the two best-verified scores
 | `OverallProgress` | Build icon rises 2px on hover (`group-hover:-translate-y-0.5`) | Tailwind transition |
 | `/activity` "Load older" button | `.spin` spinner while loading | `mesh.css` `ncf-spin` keyframes, `--m-spin` (800 ms) |
 | `CreatorNews` loading | Skeleton cards with `animate-pulse` | Tailwind animation (a loop) |
-| `PlayablePrediction` | Countdown digits change every second | `setInterval`, no transition |
+| `SinceRelease` | Timer digits change every second | `setInterval`, no transition |
 | `AppShell` footer | Sync text re-computed every 30 s | `setInterval`, no transition |
 | `LineChart` | Hover crosshair/tooltip follows pointer | no transition |
 
@@ -72,7 +72,7 @@ Two layers:
 1. **CSS**: `mesh.css` has `@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }`. This covers Tailwind transitions, tw-animate-css overlays, `.spin` and `animate-pulse`.
 2. **JS**: `reveal` and `countUp` call `reducedMotion()` (`window.matchMedia('(prefers-reduced-motion: reduce)').matches`) and do nothing when it is true, so content is shown at its final state.
 
-The check is made when the action runs; changing the OS setting mid-visit applies to the next page mount. Interval-driven text updates (countdown, sync text) are not motion and still run.
+The check is made when the action runs; changing the OS setting mid-visit applies to the next page mount. Interval-driven text updates (release timer, sync text) are not motion and still run.
 
 ## How to add animation
 
@@ -87,7 +87,7 @@ The check is made when the action runs; changing the OS setting mid-visit applie
 - `countUp` overwrites `node.textContent`, which replaces the text node Svelte rendered inside the element. When the 60 s `invalidate('app:overview')` refresh (or navigating between builds on the same route) changes the value, Svelte updates its detached text node and the visible number likely stays at the old value. Under reduced motion the action is skipped and updates work. Not fixed; worth verifying in the browser before relying on live updates of these figures.
 - `countUp` has no `update`, so a new value is never re-animated either.
 - `reveal` runs only on mount. Navigating from `/builds/a` to `/builds/b` reuses the page component, so the second build does not re-reveal.
-- `animate-pulse` in `CreatorNews` and the per-second `PlayablePrediction` countdown conflict with "nothing loops" / "no countdowns" (root `README.md`, `/method` page text).
+- `animate-pulse` in `CreatorNews` and the per-second `SinceRelease` timer conflict with "nothing loops".
 - The `OverallProgress` hover lift contradicts knowledge/06 "Cards have no shadow, so nothing lifts" (it is an icon, not a card, so this may be intended).
 
 ## Related

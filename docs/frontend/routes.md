@@ -24,7 +24,7 @@ Every route in `web/src/routes/`: its URL, what it loads, which components it us
 | URL | Loader | Endpoints | Main components |
 |---|---|---|---|
 | (all) | `+layout.ts` | `GET /api/overview` | `AppShell`, `CommandPalette` |
-| `/` | none (layout data) | overview; `/api/news`, `/api/discord` from components | `OverallProgress`, `PlayablePrediction`, `BuildRow`, `DiscordBanner`, `CreatorNews`, `EventRow`, `ScoreBar`, `Confidence` |
+| `/` | none (layout data) | overview; `/api/news`, `/api/discord` from components | `OverallProgress`, `SinceRelease`, `BuildRow`, `DiscordBanner`, `CreatorNews`, `EventRow`, `ScoreBar`, `Confidence` |
 | `/builds` | none (layout data) | overview; `/api/builds?removed=true` on demand | `PageHeader`, `Cover`, `Confidence`, ui `Table`, `Tabs`, `Input` |
 | `/builds/:id` | `builds/[id]/+page.ts` | `/api/builds/{id}` | `ScoreBreakdown`, `Facts`, `FpsBars`, `LineChart`, `EventRow`, `Badge`, `Dialog` |
 | `/activity` | `activity/+page.ts` | `/api/activity?build=&kind=&limit=50`, then `&before=` | `EventRow`, `EmptyState`, ui `Tabs`, `Select` |
@@ -59,8 +59,8 @@ Data: `data.overview` only (`o`). If `o` is null: `EmptyState` "Could not reach 
 
 Sections, top to bottom:
 1. Creator credit: "Created by" + two `CreatorChip small` (handles `tlafinas`, `nathanRdev`, hard-coded).
-2. Hero (`mesh-hero`): date, `o.counts.builds`, heading, links to `/builds` and `/method`.
-3. "Overall progress" card: `OverallProgress builds={o.builds}` and `PlayablePrediction`.
+2. Hero (`mesh-hero`): date, `o.counts.builds`, heading, links to `/builds` and `/method`, then two buttons, "What happened to BuildWatch?" and "How can I access BuildWatch?", styled like the `/method` link (`hero-secondary`). Each opens one shared `Dialog` (`size="sm"`) showing its entry from the `notes` object in the page script (`title`, `body`; blank lines in `body` split paragraphs).
+3. "Overall progress" card: `OverallProgress builds={o.builds}` and `SinceRelease` (time since the EXE release).
 4. "Track Progress" card: list layout toggle (expanded/compact, stored in `prefs.raceLayout`), `Tabs` with `all` / `nvidia` / `amd` / `lowend` (counts shown on wide screens). Each tab shows the first 8 of its list as `BuildRow build={b} actions={expanded}`. `lowend` is builds with `lowEnd`, sorted by `lowEnd.rank`, with an explanatory note. Footer link "See all N builds" to `/builds` (N follows the active tab).
 5. `DiscordBanner`.
 6. "Leading the race" (`mesh-section`): `top = o.builds[0]`; summary through `Metrics`; three cards: score (`countUp`, `Confidence`, `ScoreBar`), and best verified NVIDIA / AMD from `o.bestVerified` (each `countUp` + `ScoreBar`, linked to the build).
@@ -149,7 +149,6 @@ Loader: `api<Method>(fetch, '/method')` → `{ method, error }`.
 - `/activity` `more()` and `/builds` `toggleRetired()` have no `catch`; an API failure becomes an unhandled rejection with no message to the user (the activity button does reset `loading`).
 - `/compare` silently shows "Pick a build." if a build id fails to load.
 - `/estimate` says "Video memory: N GB, the usual amount for this card" and the `vram` state exists, but there is no input to change it.
-- `/method` "What we dropped" says the countdown and "playable by" prediction were removed, but `/` shows `PlayablePrediction` (a ticking countdown to an ETA).
 - `/builds/[id]` History links every `sourceRef` to `github.com/Traizeryt/websiteport`, regardless of `source`.
 - The 60 s `invalidate('app:overview')` re-renders overview figures, but numbers animated with `countUp` may not update (see [motion.md](motion.md)).
 - Tab selections (home list tab, build detail tab, `/builds` sort/filter) are not in the URL, so they reset on reload and cannot be linked.

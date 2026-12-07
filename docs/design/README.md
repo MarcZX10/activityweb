@@ -125,8 +125,8 @@ The site deviates from the rules in a few places. Do not copy these; do not "fix
 - **Site-built gradients in `app.css`.** `.wordmark-vi`, `.mesh-section` and `.race-item` build their own gradients from mesh tokens; `LogoMark.svelte` uses an SVG `linearGradient`. R-030/R-077 say apps never build gradients. `.mesh-section` also uses radius 20px, off the scale (R-040).
 - **Discord banner.** `DiscordBanner.svelte` uses the Discord brand hex `#5865F2`, a hand-built gradient and `rounded-[16px]`, all outside the rules (third-party brand colour).
 - **Skeleton shimmer.** `CreatorNews.svelte` uses `animate-pulse` on loading placeholders; knowledge/16 says avoid shimmer and prefer "Loading…".
-- **Zero-padded countdown.** `PlayablePrediction.svelte` pads numbers with `padStart(2, '0')`, against R-085.
-- **Hero copy.** The home hero in `web/src/routes/+page.svelte` uses Title Case ("Track Progress of Translation Layers") and a "#1 site" claim; R-052 asks for sentence case and R-074/R-080 rule out unbacked claims and marketing voice. The "Track Progress" section heading is Title Case too.
+- **Zero-padded timer.** `SinceRelease.svelte` pads numbers with `padStart(2, '0')`, against R-085.
+- **Hero copy.** The home hero in `web/src/routes/+page.svelte` uses Title Case ("Track Progress of Translation Layers"); R-052 asks for sentence case. The "Track Progress" section heading is Title Case too.
 - **Tags on status.** `routes/builds/[id]/+page.svelte` shows `tag-1` / `tag-2` hues for "Verified by a tester" / "Estimated, not tested". R-023 reserves tag hues for categories a person assigns.
 - **Count-up.** `countUp` in `web/src/lib/components/app/motion.ts` animates big numbers once (600 ms, GSAP). knowledge/06 allows a single ≤600 ms reveal; knowledge/18 says "No number count-up loops". It is one-shot, so it fits 06, but it is the edge of the budget.
 - **knowledge/18 describes a different product.** It talks about a GitHub repo statistics site ("Buildwatch rebuild", repos, commits). The real site tracks GTA VI PC port builds, scores and repo activity. Use its principles (honest stats, charts, motion), not its screen map.

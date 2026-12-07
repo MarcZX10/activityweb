@@ -2,6 +2,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import BuildRow from '#lib/components/app/BuildRow.svelte';
 	import EventRow from '#lib/components/app/EventRow.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
@@ -12,7 +13,7 @@
 	import CreatorChip from '#lib/components/app/CreatorChip.svelte';
 	import CreatorNews from '#lib/components/app/CreatorNews.svelte';
 	import OverallProgress from '#lib/components/app/OverallProgress.svelte';
-	import PlayablePrediction from '#lib/components/app/PlayablePrediction.svelte';
+	import SinceRelease from '#lib/components/app/SinceRelease.svelte';
 	import DiscordBanner from '#lib/components/app/DiscordBanner.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
 	import { ago, osLabel, vendorLabel } from '#lib/format.js';
@@ -32,6 +33,18 @@
 
 	let { data }: PageProps = $props();
 	const o = $derived(data.overview);
+
+	// Hero info buttons about the old BuildWatch site. Texts are placeholders until the final copy arrives.
+	const notes = {
+		happened: { title: 'What happened to BuildWatch?', body: 'Message coming soon.' },
+		access: { title: 'How can I access BuildWatch?', body: 'Message coming soon.' }
+	};
+	let note = $state<keyof typeof notes>('happened');
+	let noteOpen = $state(false);
+	function showNote(key: keyof typeof notes) {
+		note = key;
+		noteOpen = true;
+	}
 
 	let tab = $state('all');
 	const expanded = $derived(prefs.raceLayout === 'expanded');
@@ -74,23 +87,25 @@
 			<p class="type-eyebrow hero-eyebrow">{today} · {o.counts.builds} builds tracked</p>
 			<h1 class="type-hero m-0 max-w-[18ch] !text-[32px] phone:!text-[56px]">Track Progress of Translation Layers</h1>
 			<p class="hero-body max-w-[58ch] text-[14px] phone:text-[16px]">
-				We are the #1 site for tracking the progress on translation layers accurately, with every change tracked and benchmarked.
+				We track the progress on translation layers accurately, with every change updated and benchmarked.
 			</p>
 			<div class="mt-1 flex flex-wrap justify-center gap-2 phone:mt-3 phone:gap-2.5">
 				<a href="/builds" class="inline-flex h-10 items-center rounded-sm px-3.5 text-[13px] phone:h-[46px] phone:px-[22px] phone:text-[15px] font-semibold hero-primary transition-opacity duration-150 hover:opacity-90 active:translate-y-px">See every build</a>
 				<a href="/method" class="inline-flex h-10 items-center rounded-sm px-3.5 text-[13px] phone:h-[46px] phone:px-[22px] phone:text-[15px] font-semibold hero-secondary transition-colors duration-150 hover:bg-white/20 active:translate-y-px">How scoring works</a>
+				<button type="button" class="inline-flex h-10 items-center rounded-sm px-3.5 text-[13px] phone:h-[46px] phone:px-[22px] phone:text-[15px] font-semibold hero-secondary transition-colors duration-150 hover:bg-white/20 active:translate-y-px" onclick={() => showNote('happened')}>What happened to BuildWatch?</button>
+				<button type="button" class="inline-flex h-10 items-center rounded-sm px-3.5 text-[13px] phone:h-[46px] phone:px-[22px] phone:text-[15px] font-semibold hero-secondary transition-colors duration-150 hover:bg-white/20 active:translate-y-px" onclick={() => showNote('access')}>How can I access BuildWatch?</button>
 			</div>
 		</section>
 
 		<!-- The race: the page's "product picture", lifted over the hero's lower edge -->
-		<!-- Overall progress and the playable prediction, lifted over the hero's lower edge -->
+		<!-- Overall progress and time since release, lifted over the hero's lower edge -->
 		<Card.Root class="relative z-10 mx-auto mt-6 w-full max-w-[1000px] gap-4 border-line-strong !p-4 phone:-mt-24 phone:gap-6 phone:!p-[22px]" data-reveal>
 			<div class="flex flex-col items-center gap-1 text-center">
 				<h2 class="type-section m-0">Overall progress</h2>
 				<p class="m-0 text-[12px] text-text-2 phone:text-[13px]">How close the best verified build is to fully playable, per GPU vendor.</p>
 			</div>
 			<OverallProgress builds={o.builds} />
-			<PlayablePrediction />
+			<SinceRelease />
 		</Card.Root>
 
 		<Card.Root class="relative mx-auto mt-4 w-full {expanded ? 'max-w-[1000px]' : 'max-w-[900px]'} border-line-strong !p-3 phone:mt-6 phone:!p-[22px]" data-reveal>
@@ -221,3 +236,19 @@
 		</section>
 	</div>
 {/if}
+
+<Dialog.Root bind:open={noteOpen}>
+	<Dialog.Content size="sm">
+		<Dialog.Header>
+			<Dialog.Title>{notes[note].title}</Dialog.Title>
+		</Dialog.Header>
+		<div class="flex flex-col gap-3 overflow-auto p-5">
+			{#each notes[note].body.split(/\n\s*\n/) as para, i (i)}
+				<p class="m-0 text-[14px] text-text-2">{para}</p>
+			{/each}
+		</div>
+		<Dialog.Footer>
+			<Button variant="secondary" onclick={() => (noteOpen = false)}>Close</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>

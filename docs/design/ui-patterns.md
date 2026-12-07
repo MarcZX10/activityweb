@@ -52,7 +52,7 @@ Colour only appears in these places (R-002). Never write your own gradient (R-03
 |---|---|---|
 | Hero | `.mesh-hero` with `.type-eyebrow.hero-eyebrow`, `.type-hero`, `.hero-body`, `.hero-primary`, `.hero-secondary` (or Button variants `hero` / `hero-secondary`) | Home page only (`routes/+page.svelte`). Dark in both casts; text fixed `#FAFAFA`. Grain built in via `::after`. |
 | Feature section wash | `.mesh-section.grain` (site class in `app.css`) | Home page lower section. Not an NCF class (see Gotchas). |
-| Soft row card | `.race-item` (site class in `app.css`): `panel-2` with faint mesh washes, `line` border, radius 12, `line-strong` on hover | `BuildRow.svelte`, `PlayablePrediction.svelte`, `CreatorNews.svelte`. Not an NCF class. |
+| Soft row card | `.race-item` (site class in `app.css`): `panel-2` with faint mesh washes, `line` border, radius 12, `line-strong` on hover | `BuildRow.svelte`, `SinceRelease.svelte`, `CreatorNews.svelte`. Not an NCF class. |
 | Cover | `coverClass(id)` from `mesh.ts` gives `mesh-cover mesh-cover-N grain`; N = FNV-1a hash of the id mod 3, so an item always keeps its cover | `Cover.svelte` (fallback when no build icon loads), sized down with `!h-* !w-*`. |
 | Empty state | `.mesh-empty.grain` + `.mesh-empty-icon` | `EmptyState.svelte`. |
 | Progress | `.mesh-bar > span` with `style:width` | `ScoreBar.svelte`, `ScoreBreakdown.svelte` (both override the fill colour, see Gotchas). |
@@ -236,10 +236,10 @@ Before calling a screen done:
 - `.mesh-section` and `.race-item` (`web/src/app.css`), `.wordmark-vi` and `LogoMark.svelte` build their own gradients from mesh tokens (R-030/R-077 say apps never build gradients). `.mesh-section` uses radius 20px, off the scale.
 - `DiscordBanner.svelte` uses `#5865F2`, a hand-built radial gradient and `rounded-[16px]`.
 - `CreatorNews.svelte` uses `animate-pulse` placeholders (knowledge/16: avoid shimmer, prefer "Loading…").
-- `PlayablePrediction.svelte` zero-pads countdown numbers (`padStart(2, '0')`), against R-085, and uses sub-scale text sizes (`!text-[10px]`, `text-[9.5px]`).
-- Home page hero (`routes/+page.svelte`): Title Case heading "Track Progress of Translation Layers", a "#1 site" claim in the body, and a "Track Progress" Title Case section heading; R-052, R-074, R-080.
+- `SinceRelease.svelte` zero-pads timer numbers (`padStart(2, '0')`), against R-085, and uses sub-scale text sizes (`!text-[10px]`, `text-[9.5px]`).
+- Home page hero (`routes/+page.svelte`): Title Case heading "Track Progress of Translation Layers" and a "Track Progress" Title Case section heading; R-052.
 - Build detail tags: `tag-1` / `tag-2` hues mark verified vs estimated status; R-023 keeps tag hues for assigned categories.
-- Some Lucide icons are used without `strokeWidth={1.8}` (default 2), e.g. the action links in `BuildRow.svelte` and the eyebrow icons in `PlayablePrediction.svelte`.
+- Some Lucide icons are used without `strokeWidth={1.8}` (default 2), e.g. the action links in `BuildRow.svelte` and the eyebrow icon in `SinceRelease.svelte`.
 - `OverallProgress.svelte` ticks use `bg-white/80 mix-blend-overlay`, a palette colour outside the tokens.
 - Several components use arbitrary sizes off the type scale (`text-[12.5px]`, `text-[11.5px]`, `text-[10.5px]`). The 12.5px status readout matches NCF's status bar; the others are site choices.
 

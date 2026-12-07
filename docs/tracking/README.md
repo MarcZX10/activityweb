@@ -101,7 +101,7 @@ Each loop runs once immediately, then sleeps the interval after each run.
 | [scoring.md](scoring.md) | `score.rs`: parts, weights, renormalisation, provenance, confidence, reference GPU, rounding, worked example, tests. |
 | [tracker.md](tracker.md) | `tracker.rs`: hosts, API calls, ETags, rate limits, renames, stats, sync log, untrackable sources, `sync`. |
 | [history-and-events.md](history-and-events.md) | Snapshots as history, imported score history, renamed/removed builds, activity feed. |
-| [estimator.md](estimator.md) | `/estimate` page, `estimator.ts`, the model file, and the home-page countdown (`PlayablePrediction`). |
+| [estimator.md](estimator.md) | `/estimate` page, `estimator.ts`, the model file, and the home-page release timer (`SinceRelease`). |
 | [x-feed.md](x-feed.md) | `news.rs` and `CreatorNews` / `CreatorChip`. |
 | [discord-banner.md](discord-banner.md) | `discord.rs` and `DiscordBanner`. |
 | [seed-data.md](seed-data.md) | `builds.json` / `estimator-model.json` schemas and the importer. |
@@ -122,7 +122,6 @@ Each loop runs once immediately, then sleeps the interval after each run.
 - `builds.json` and `estimator-model.json` are compiled in with `include_str!`. Editing them has no effect until the server is rebuilt, and `builds.json` only matters for a fresh (empty) database.
 - Scores are never stored. Changing `score.rs` changes every current and historical score shown on the site at once.
 - Code strings and the method page call BuildWatch VI "actiVIty v1" (for example the snapshot reasons `Imported from actiVIty v1 commit ...`). The root `README.md` and `research/buildwatch/README.md` call it BuildWatch. They are the same thing.
-- The method page and README say countdowns and the "playable by" prediction were dropped, but `web/src/lib/components/app/PlayablePrediction.svelte` still shows both on the home page. See [estimator.md](estimator.md).
 - Per-area bug list: see the "Gotchas" section of each file.
 
 ## Related

@@ -26,7 +26,7 @@ The actiVIty name and wordmark, the AV mark, favicon, Discord icon, Open Graph i
 ## The name
 
 - Always **actiVIty**: lower-case `acti`, capital `VI` (the GTA VI numeral), lower-case `ty`. `design/ncf-mesh/knowledge/13-brand.md`: "Our product is **actiVIty** (the user's chosen casing; keep it exactly)."
-- Not "Activity", "ActiVIty", "ACTIVITY" in text, and not "BuildWatch". Commit `38f7f06` ("Rename visible BuildWatch mentions to actiVIty") changed user-visible strings in `server/src/seed.rs`, `web/src/lib/estimator.ts`, `PlayablePrediction.svelte` and the route pages (`+page.svelte` for home, builds, builds/[id], compare, estimate, method). The old data set is now called **actiVIty v1** in UI text (e.g. "Imported from actiVIty v1 commit ...", column "v1 score", source label `'buildwatch-import': 'actiVIty v1 import'`).
+- Not "Activity", "ActiVIty", "ACTIVITY" in text, and not "BuildWatch". Commit `38f7f06` ("Rename visible BuildWatch mentions to actiVIty") changed user-visible strings in `server/src/seed.rs`, `web/src/lib/estimator.ts`, the home countdown component (since removed) and the route pages (`+page.svelte` for home, builds, builds/[id], compare, estimate, method). The old data set is now called **actiVIty v1** in UI text (e.g. "Imported from actiVIty v1 commit ...", column "v1 score", source label `'buildwatch-import': 'actiVIty v1 import'`).
 - Internal identifiers keep "buildwatch" (folder `research/buildwatch/`, source key `buildwatch-import`, `BUILDWATCH_JSON` in `seed.rs`, log line "seeded the database from the BuildWatch import"). Do not rename those as part of copy changes.
 - Page titles use `<Page> · actiVIty` (e.g. `Builds · actiVIty`); home is `actiVIty · GTA VI PC build tracker`; the preview build uses `actiVIty preview`.
 - Pair with the disclaimer "Fan-made. Not affiliated with Rockstar Games." where the brand is shown at length.
@@ -126,7 +126,7 @@ Optional maker line from `13-brand.md`: `<a class="maker" href="https://nativeco
 ## Gotchas / known inconsistencies
 
 - The top-level `README.md` still says "a rebuild of BuildWatch VI" and has a "What is different from BuildWatch" section, while the UI now calls it "actiVIty v1". Commit `38f7f06` did not touch `README.md`.
-- The `38f7f06` rename produced some odd sentences, e.g. `estimator.ts` comment "The actiVIty hardware estimator", home page (`web/src/routes/+page.svelte`) "Hand-ranked by actiVIty on an RTX 5050", and the home and method pages "builds where we disagree with actiVIty v1"; the ETA note in `PlayablePrediction.svelte` now reads "actiVIty's prediction" for a prediction carried over from the old site.
+- The `38f7f06` rename produced some odd sentences, e.g. `estimator.ts` comment "The actiVIty hardware estimator", home page (`web/src/routes/+page.svelte`) "Hand-ranked by actiVIty on an RTX 5050", and the home and method pages "builds where we disagree with actiVIty v1".
 - The top-level `README.md` licence line credits NCF (MIT) and Mona Sans (OFL) but not Unbounded, which is also bundled.
 - Favicon colours are the dark-theme mesh values; the light theme uses different `--mesh-1` (`#ff5f3d`) and `--mesh-2` (`#b23cff`) in some token blocks.
 - No script recreates the OG cards; the PNG masters in `brand/og/` and the JPEGs in `web/static/og/` are edited and exported by hand.

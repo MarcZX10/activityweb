@@ -154,7 +154,6 @@ Run in `web/`:
 - Theme is handled by `mode-watcher`, not by `prefs.svelte.ts`; `prefs` only stores the home page list layout.
 - `app.html` sets static `theme-color` metas from `prefers-color-scheme`, so they do not follow a manual light/dark choice.
 - `pnpm preview` has no `/api` proxy.
-- The home page shows a live countdown (`PlayablePrediction`) while `/method` ("What we dropped") and the root `README.md` say the countdown and "playable by" prediction were removed.
 - Several hard-coded values duplicate server config: X handles in `CreatorNews.svelte` (`fallbackHandles`), the Discord invite in `DiscordBanner.svelte`, the import repo URL in `builds/[id]/+page.svelte`. See [routes.md](routes.md) and [components.md](components.md) for the full list.
 
 ## Files in this folder
