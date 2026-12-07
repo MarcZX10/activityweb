@@ -50,10 +50,9 @@
 		<!-- Hero: centred, the only mesh on the page (R-002) -->
 		<section class="mesh-hero items-center px-6 pb-20 pt-14 text-center phone:pb-36 phone:pt-20" data-reveal>
 			<p class="type-eyebrow hero-eyebrow">{today} · {o.counts.builds} builds tracked</p>
-			<h1 class="type-hero m-0 max-w-[16ch] phone:text-[56px]">Which GTA VI PC builds actually run</h1>
+			<h1 class="type-hero m-0 max-w-[18ch] phone:text-[56px]">Track Progress of Translation Layers</h1>
 			<p class="hero-body max-w-[58ch] text-[15px] phone:text-[16px]">
-				{o.counts.builds} community builds, scored from published weights instead of by hand. {o.counts.highConfidence} have a full benchmark log
-				behind their score, and every change is kept.
+				We are the #1 site for tracking the progress on translation layers accurately, with every change tracked and benchmarked.
 			</p>
 			<div class="mt-3 flex flex-wrap justify-center gap-2.5">
 				<a href="/builds" class="inline-flex h-[46px] items-center rounded-sm px-[22px] text-[15px] font-semibold hero-primary transition-opacity duration-150 hover:opacity-90 active:translate-y-px">See every build</a>
