@@ -47,7 +47,8 @@ Discord: https://discord.gg/Edvew8yfgw
 `;
 
 const access = `
-Message coming soon.
+We currently have no further information to share regarding Buildwatch's situation. The only thing we can confirm is that, since we were responsible for providing the hosting, we have reclaimed the servers.
+Buildwatch will most likely return online once Traizer sets up a new hosting environment.
 `;
 
 export const notes: Record<NoteKey, { title: string; body: string }> = {
