@@ -28,6 +28,8 @@ Terms used across the code and these docs, with where each lives.
 | **Editor / editor token** | Person allowed to post snapshots via `POST /api/editor/...` with `Authorization: Bearer $EDITOR_TOKEN`. | [backend/api.md](backend/api.md) |
 | **Overview** | `/api/overview`: the payload the root layout loads for every page. | [backend/api.md](backend/api.md) |
 | **Preview build** | Static, hash-routed copy of the site with snapshot JSON (`PREVIEW=1`, `__PREVIEW__`). | [ops/preview-build.md](ops/preview-build.md) |
+| **Pinned post** | An X post an editor pinned with `POST /api/editor/news`; stored in `news_pins` and shown as an X single-post embed when the X API is off. | [tracking/x-feed.md](tracking/x-feed.md) |
+| **OG shell** | `index.html` served by `og::shell` with `<title>` and Open Graph / Twitter tags rewritten for the route, so link previews (Discord, X) show per-page cards. | `server/src/og.rs`, [ops/brand-assets.md](ops/brand-assets.md#open-graph-link-preview-images) |
 
 ## Design
 

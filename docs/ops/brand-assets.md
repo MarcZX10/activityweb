@@ -14,12 +14,14 @@ The actiVIty name and wordmark, the AV mark, favicon, Discord icon, Open Graph i
 | `web/src/lib/components/app/DiscordBanner.svelte` | Also renders `<LogoMark />`. |
 | `web/src/lib/components/app/brand/VendorIcon.svelte` | NVIDIA / AMD marks (Simple Icons paths, CC0 artwork; trademarks of NVIDIA and AMD) for the vendor filter. Props: `vendor: 'nvidia' \| 'amd'`, `class`. |
 | `web/static/favicon.svg` | Static favicon: the AV mark on a `#0b0b0e` rounded 32x32 tile with a hard-coded gradient. Linked from `web/src/app.html`. |
-| `web/src/app.html` | `<title>actiVIty</title>`, description meta, `theme-color` (#F4F4F5 light, #09090B dark), favicon link. No Open Graph or Twitter meta. |
+| `web/src/app.html` | `<title>actiVIty</title>`, description meta, `theme-color` (#F4F4F5 light, #09090B dark), favicon link, and the default Open Graph / Twitter block between `<!-- og:start ... -->` and `<!-- og:end -->` (home image, relative URLs). |
 | `web/src/lib/ncf-mesh/fonts/` | `mona-sans-vf.woff2` + `LICENSE-MonaSans-OFL.txt`; `unbounded-vf.woff2` + `UNBOUNDED-OFL.txt`. |
 | `brand/discord-icon.svg`, `brand/discord-icon.png` | Discord server icon, 1024x1024: white AV mark on the `.mesh-hero` gradient with grain. |
 | `design/ncf-mesh/source/brand/` (READ ONLY) | NativeCompute marks: `mark.svg`, `logo.svg`, `logo-dark.svg`, `logo-white.svg`, `app-icon.svg`. Not used by the app. |
 | `design/ncf-mesh/knowledge/13-brand.md` | Rules for names, NativeCompute marks, maker line and font licences. |
-| `/mnt/project-files/brand/og/og-*.png` (outside the repo) | Open Graph images, 1200x630. |
+| `web/static/og/og-*.jpg` | Link-preview cards served at `/og/<name>.jpg`, 1200x630 JPEG, about 150-170 KB each. |
+| `brand/og/og-*.png` | PNG masters of the same cards (1200x630, about 1.3-1.5 MB). Also in the project share at `/mnt/project-files/brand/og/`. |
+| `server/src/og.rs` | Rewrites the og block and `<title>` per route with absolute URLs (`og::shell`). |
 
 ## The name
 
@@ -66,15 +68,34 @@ Rendered as live text, not an image:
 
 **Regenerate the PNG:** render the SVG in a real browser engine (Chromium via Playwright, viewport 1024x1024, `omitBackground: false`), because the grain relies on `feTurbulence` + `mix-blend-mode`, which some SVG rasterisers (e.g. older `rsvg-convert`) ignore or render differently. No render script is in the repo.
 
-## Open Graph images (project share, not the repo)
+## Open Graph (link-preview) images
 
-- Location: `/mnt/project-files/brand/og/` (shared network folder, outside git). Files, all 1200x630 PNG, about 1.3-1.5 MB each: `og-home.png`, `og-builds.png`, `og-build-detail.png`, `og-activity.png`, `og-compare.png`, `og-estimate.png`, `og-method.png`, `og-error.png`.
-- **The repo does not reference them.** `web/src/app.html` has no `og:*` or `twitter:*` meta, and no route sets them in `<svelte:head>` (routes set only `<title>`). `web/static/` does not contain them.
-- Wiring them up (not done yet):
-  1. Copy the chosen files into `web/static/og/` (consider converting to optimised PNG/JPEG under ~300 KB; crawlers handle 1.3 MB but it is wasteful).
-  2. Add `og:title`, `og:description`, `og:image` (absolute URL, so it needs the production host), `og:image:width=1200`, `og:image:height=630`, `twitter:card=summary_large_image` either in `web/src/app.html` (one image for all pages) or per route in `<svelte:head>`.
-  3. Caveat: the app is client-rendered (`ssr = false`), and most link-preview crawlers do not run JS. Per-route tags set in `<svelte:head>` will **not** be seen by them; only tags in the static `app.html` are. Per-page images need either prerendered pages or nginx serving per-path HTML.
-  4. In the preview build, the relative-path `sed` in `build-preview.sh` may need extending for any new static links.
+The site is a client-rendered SPA, so crawlers (Discord, X, Slack) never run its JavaScript and only see the HTML shell. The server therefore rewrites the shell's meta tags per route (`server/src/og.rs`).
+
+| Route | Image | `og:title` |
+|---|---|---|
+| `/` | `og-home` | "Track Progress of Translation Layers" (tab title "actiVIty · GTA VI PC build tracker") |
+| `/builds` | `og-builds` | "Every build" |
+| `/builds/{id}` | `og-build-detail` | The build's `name`; description is its `summary` clipped to 200 chars, or a generic line if empty. Unknown id -> not-found card. |
+| `/activity` | `og-activity` | "Activity" |
+| `/compare` | `og-compare` | "Compare two builds" |
+| `/estimate` | `og-estimate` | "Will it run on my PC?" |
+| `/method` | `og-method` | "How scoring works" |
+| anything else | `og-error` | "Page not found" |
+
+How it works:
+
+- `web/src/app.html` holds a default block (home card, relative `/og/og-home.jpg`) between `<!-- og:start` and `<!-- og:end -->`. Keep both markers; `og::render` replaces everything between them (if they are missing it inserts the block before `</head>`). It also swaps the literal `<title>actiVIty</title>` for the route's tab title.
+- The block written per route: `og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image` (+ `:type`, `:width` 1200, `:height` 630), `twitter:card=summary_large_image`, `twitter:title`, `twitter:description`, `twitter:image`. All values are HTML-escaped.
+- Absolute URLs come from `SITE_URL` if set, else `X-Forwarded-Host` / `Host` plus `X-Forwarded-Proto` (default `http`). Behind nginx, either set `SITE_URL` or forward those headers, or previews get `http://127.0.0.1:8080/...` images. See [deploy.md](deploy.md).
+- Only `og::shell` (production server) rewrites tags. `pnpm dev` and the preview build serve `app.html`'s default home block.
+
+Changing or adding a card:
+
+1. Edit or add the PNG master in `brand/og/` (1200x630).
+2. Export a JPEG under ~200 KB to `web/static/og/<name>.jpg` (no script in the repo does this).
+3. For a new route, add a match arm to `route_meta` in `server/src/og.rs` with tab title, title, description and image name (no extension), and keep the tab title in step with the page's own `<svelte:head><title>`.
+4. `cargo test` (covers `render`), rebuild, then check with `curl -s http://127.0.0.1:8080/<route> | grep og:` or a link-preview debugger.
 
 ## Screenshots
 
@@ -99,7 +120,7 @@ Optional maker line from `13-brand.md`: `<a class="maker" href="https://nativeco
 - **Change the mark**: edit the paths in `LogoMark.svelte`, then copy the same paths into `web/static/favicon.svg` and `brand/discord-icon.svg`, re-render `brand/discord-icon.png`. Run `pnpm check` and look at the header at 16px.
 - **Change the favicon only**: edit `web/static/favicon.svg`; keep the filename or update `web/src/app.html` and `web/scripts/build-preview.sh`.
 - **Rename user-visible text**: search for `actiVIty`, `BuildWatch`, `v1` in `web/src` and `server/src/seed.rs`; leave internal ids alone.
-- **Add OG tags**: see the steps above; mind the client-only rendering caveat.
+- **Change link-preview cards or text**: see [Open Graph (link-preview) images](#open-graph-link-preview-images).
 - Never edit `design/ncf-mesh/` (read-only vendored copy).
 
 ## Gotchas / known inconsistencies
@@ -108,7 +129,8 @@ Optional maker line from `13-brand.md`: `<a class="maker" href="https://nativeco
 - The `38f7f06` rename produced some odd sentences, e.g. `estimator.ts` comment "The actiVIty hardware estimator", home page (`web/src/routes/+page.svelte`) "Hand-ranked by actiVIty on an RTX 5050", and the home and method pages "builds where we disagree with actiVIty v1"; the ETA note in `PlayablePrediction.svelte` now reads "actiVIty's prediction" for a prediction carried over from the old site.
 - The top-level `README.md` licence line credits NCF (MIT) and Mona Sans (OFL) but not Unbounded, which is also bundled.
 - Favicon colours are the dark-theme mesh values; the light theme uses different `--mesh-1` (`#ff5f3d`) and `--mesh-2` (`#b23cff`) in some token blocks.
-- The OG images are not in git; a fresh clone cannot produce them and no script recreates them.
+- No script recreates the OG cards; the PNG masters in `brand/og/` and the JPEGs in `web/static/og/` are edited and exported by hand.
+- The home card's `og:title` is Title Case ("Track Progress of Translation Layers"), against the sentence-case rule (R-052).
 - The Discord PNG in the project share and in `brand/` are different files from the same SVG.
 
 ## Related

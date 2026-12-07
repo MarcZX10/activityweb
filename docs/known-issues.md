@@ -12,6 +12,7 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 | `server/src/seed.rs`, `tracker.rs`, `api.rs`, `news.rs` | Data and tracker bugs. |
 | `web/src/lib/components/app/PlayablePrediction.svelte` | Countdown that the docs say was removed. |
 | `web/src/lib/format.ts` (`progressColor`) | Red/green colouring against design rules. |
+| `server/src/og.rs` | Link-preview shell: status codes and title coupling. |
 
 ## Data and scoring
 
@@ -45,8 +46,10 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 - `.env.example` omits `X_BEARER_TOKEN`, `X_HANDLES`, `X_POLL_SECONDS`, `DISCORD_INVITE`. README omits `RUST_LOG`, `/api/health`, `/api/news`, `/api/discord`.
 - `TRACKER=off` also stops the X and Discord loops (README says only the tracker).
 - README says backups are "copying one file"; unsafe under WAL while running. Use `sqlite3 .backup` or `VACUUM INTO` ([ops/deploy.md](ops/deploy.md)).
-- Unknown `/api/...` paths return `index.html` with 200 instead of a JSON 404.
-- No `Cache-Control` headers; tower-http `cors` and `set-header` features are enabled but unused.
+- Unknown `/api/...` paths (and unknown pages and build ids) return the `og::shell` HTML with 200 and "Page not found" preview tags instead of a 404.
+- Only the HTML shell sets `Cache-Control` (`no-cache`); tower-http `cors` and `set-header` features are enabled but unused.
+- `og::render` swaps the tab title only if `app.html` still has the literal `<title>actiVIty</title>`; `og::shell` re-reads `index.html` from disk on every page request.
+- `/api/news` now reads `news_pins` from SQLite and can 500; pins accept any handle (no check against `X_HANDLES`) and are ordered by post id, not pin time.
 
 ## Front end
 
@@ -79,7 +82,8 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 - README still says "rebuild of BuildWatch VI" and has a "What is different from BuildWatch" section; the rename commit left odd phrases ("Hand-ranked by actiVIty on an RTX 5050", "disagree with actiVIty v1", "actiVIty's prediction").
 - README licence line omits Unbounded.
 - Favicon hard-codes dark-theme mesh colours.
-- No OG/Twitter meta tags; OG images exist only in the project files share, and client-only rendering means per-route tags wouldn't reach crawlers anyway.
+- The home link-preview title from `og.rs` and `app.html` is Title Case ("Track Progress of Translation Layers"), against R-052. Route titles in `og::route_meta` duplicate each page's `<svelte:head>` title and can drift.
+- No script exports the OG cards; `brand/og/*.png` masters and `web/static/og/*.jpg` are kept in step by hand.
 
 ## Related
 

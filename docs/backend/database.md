@@ -1,6 +1,6 @@
 # Database
 
-The SQLite schema in `server/migrations/0001_init.sql`, table by table, with which code writes and reads each table.
+The SQLite schema in `server/migrations/` (`0001_init.sql`, `0002_news_pins.sql`), table by table, with which code writes and reads each table.
 
 > Read this when: you query or change the schema, add a migration, debug data on a live server, or set up backups.
 
@@ -8,7 +8,8 @@ The SQLite schema in `server/migrations/0001_init.sql`, table by table, with whi
 
 | Path | What it does |
 |---|---|
-| `server/migrations/0001_init.sql` | The only migration: all 10 tables and 4 indexes. |
+| `server/migrations/0001_init.sql` | First migration: 10 tables and 4 indexes. |
+| `server/migrations/0002_news_pins.sql` | Adds `news_pins` (editor-pinned X posts). |
 | `server/src/main.rs` | Opens the DB (WAL, foreign keys, busy timeout) and runs `sqlx::migrate!`. |
 | `server/src/seed.rs` | Fills `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `meta` on first start. |
 | `server/src/tracker.rs` | Writes `repos` status, `repo_stats`, `events`, `http_cache`, `tracker_runs`. |
@@ -32,7 +33,7 @@ erDiagram
     repos ||--o{ events : "repo_key"
 ```
 
-`http_cache`, `tracker_runs` and `meta` stand alone. No foreign key has `ON DELETE`; nothing in the code deletes rows.
+`http_cache`, `tracker_runs`, `meta` and `news_pins` stand alone. No foreign key has `ON DELETE`; the only DELETE in the code is `unpin_post` on `news_pins`.
 
 ## Tables
 
@@ -187,13 +188,25 @@ Writes: `tracker::run_once`. Reads: `api::sync_state` (newest finished row).
 
 Key/value. Keys in use: `seeded_from` (`Traizeryt/websiteport@<7-char sha>`), `seeded_at`. Written by `seed::seed`; `seeded_from` read by `sync_state`.
 
+### `news_pins`
+
+Added by `0002_news_pins.sql`. Creator posts pinned by an editor, shown with X's single-post embed when the X API is off.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | TEXT PK | X post id from `x.com/<handle>/status/<id>` |
+| `handle` | TEXT NOT NULL | X handle from the same URL |
+| `added_at` | TEXT NOT NULL | RFC 3339 UTC, second precision |
+
+Writes: `api::pin_post` (`INSERT OR IGNORE`), `api::unpin_post` (`DELETE`). Reads: `api::news` (all rows, sorted in Rust by id length then value). Not append-only: pins are config, not history. See [../tracking/x-feed.md](../tracking/x-feed.md).
+
 ## Append-only conventions
 
 - History tables are `snapshots`, `benchmarks`, `repo_stats`, `events`, `tracker_runs`. Code only INSERTs into them (plus `tracker_runs` finishing its own row). A change to a build is a new `snapshots` row with `source`, `editor`, `reason`, never an UPDATE.
 - Builds are retired (`removed_at`, `removed_note`), never deleted. No code currently retires a build after the seed; do it with a manual SQL UPDATE or add an editor endpoint.
 - Scores are derived on read (`score::compute`), never stored, so changing the formula re-scores all history.
 - `INSERT OR IGNORE` + stable ids make tracker runs idempotent.
-- Mutable state lives only in `builds` (descriptive fields, `updated_at`), `repos` (sync status, rename), `http_cache`, `meta`.
+- Mutable state lives only in `builds` (descriptive fields, `updated_at`), `repos` (sync status, rename), `http_cache`, `meta`, `news_pins`.
 
 ## Backup and inspection
 
@@ -207,7 +220,7 @@ Key/value. Keys in use: `seeded_from` (`Traizeryt/websiteport@<7-char sha>`), `s
 
 ## How to change the schema
 
-1. Add `server/migrations/0002_<name>.sql`. Do not edit `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
+1. Add the next numbered file, e.g. `server/migrations/0003_<name>.sql`. Do not edit an existing migration such as `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
 2. Backfill existing rows inside the migration if needed; the seed only runs on an empty `builds` table.
 3. Update the writers (`seed.rs`, `tracker.rs`, `api.rs`) and the row structs in `api.rs` if the API should expose the column.
 4. `cargo build && cargo run` against a copy of a real DB to check the migration applies; `cargo test`.

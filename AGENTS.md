@@ -12,9 +12,10 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 | `web/src/lib/ncf-mesh/`, `web/src/app.css` | The site's copy of the design tokens, mesh classes, Tailwind theme, fonts. | [`docs/design/`](docs/design/README.md) |
 | `design/ncf-mesh/` | Vendored NCF Mesh & Grain reference (`RULES.md`, `knowledge/`, `index/`). **Read only.** | [`docs/design/ncf-mesh-reference.md`](docs/design/ncf-mesh-reference.md) |
 | `server/` | Rust + Axum + sqlx + SQLite (WAL). One binary: API, tracker, X/Discord pollers, and serves `web/build`. | [`docs/backend/`](docs/backend/README.md) |
-| `server/src/score.rs`, `tracker.rs`, `seed.rs`, `news.rs`, `discord.rs` | Scoring formula, GitHub/Gitea tracker, seed import, X feed, Discord banner. | [`docs/tracking/`](docs/tracking/README.md) |
+| `server/src/score.rs`, `tracker.rs`, `seed.rs`, `news.rs`, `discord.rs` | Scoring formula, GitHub/Gitea tracker, seed import, X feed (API posts or editor pins), Discord banner. | [`docs/tracking/`](docs/tracking/README.md) |
+| `server/src/og.rs` | Serves the HTML shell with per-route Open Graph / Twitter tags (link previews). | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md#open-graph-link-preview-images) |
 | `research/buildwatch/` | Seed data (`builds.json`) and estimator model (`estimator-model.json`). Compiled into the binary. | [`docs/tracking/seed-data.md`](docs/tracking/seed-data.md) |
-| `brand/` | Discord icon (SVG/PNG). | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
+| `brand/` | Discord icon (SVG/PNG), PNG masters of the link-preview cards (`brand/og/`). | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
 | `web/scripts/build-preview.sh` | Fully static preview build with snapshot data. | [`docs/ops/preview-build.md`](docs/ops/preview-build.md) |
 
 ## Where to look for...
@@ -37,7 +38,9 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 | X posts / Discord banner | [`docs/tracking/x-feed.md`](docs/tracking/x-feed.md), [`docs/tracking/discord-banner.md`](docs/tracking/discord-banner.md) |
 | Run locally, checks before pushing | [`docs/ops/local-dev.md`](docs/ops/local-dev.md) |
 | Deploy (OCI + nginx, planned) | [`docs/ops/deploy.md`](docs/ops/deploy.md) |
-| Name, logo, icons, OG images | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
+| Name, logo, icons | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
+| Link previews (Open Graph / Twitter cards, `SITE_URL`) | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md#open-graph-link-preview-images), `server/src/og.rs` |
+| Pin X posts without the X API | [`docs/tracking/x-feed.md`](docs/tracking/x-feed.md#pinned-posts-editor-api) |
 | Known bugs and doc/code mismatches | [`docs/known-issues.md`](docs/known-issues.md) |
 | Terms (snapshot, coverage, baseline...) | [`docs/glossary.md`](docs/glossary.md) |
 | How the pieces fit together | [`docs/architecture.md`](docs/architecture.md) |
@@ -51,7 +54,8 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 - **Navigate with `navigate()` from `#lib/nav.js`, never `goto()`**, or the hash-routed preview build breaks. All fetches go through `api()` in `web/src/lib/api.ts`.
 - **Scores are never stored.** `api.rs` calls `score::compute` on every request from the newest snapshot + newest benchmark. Changing `score.rs` changes every current and historical score. Keep `/method` page text in step with `score.rs`.
 - **History is append-only.** Insert new `snapshots`/`events`/`repo_stats` rows; never update or delete. Retire builds via `removed_at`.
-- **Never edit `server/migrations/0001_init.sql`.** Add `0002_*.sql`; sqlx checksums applied migrations.
+- **Never edit an existing migration** (`server/migrations/0001_init.sql`, `0002_news_pins.sql`). Add the next number; sqlx checksums applied migrations.
+- **Keep `web/src/app.html`'s `<!-- og:start` / `<!-- og:end -->` markers and literal `<title>actiVIty</title>`**: `server/src/og.rs` rewrites them per route for link previews.
 - **`builds.json` and `estimator-model.json` are compiled in** (`include_str!`). Edits need a rebuild, and the seed only runs on an empty `builds` table.
 - **No `.env` loading.** Set env vars in the shell / systemd unit. `TRACKER=off` also stops the X and Discord pollers.
 

@@ -10,10 +10,11 @@ Production shape (one Rust binary + static web build + one SQLite file) and the 
 
 | Path | What it does |
 |---|---|
-| `server/src/main.rs` | Reads env vars, opens SQLite (`create_if_missing`, WAL, foreign keys, 5 s busy timeout, pool of 8), runs migrations, seeds if empty, spawns loops, serves `/api` + `ServeDir(WEB_DIR)` with fallback `WEB_DIR/index.html`, gzip (`CompressionLayer`), request tracing, binds `BIND`. |
-| `server/src/api.rs` | `router()`: `/api/health` (plain `ok`), the read endpoints, and the editor endpoints (`/api/editor/builds/{id}/snapshots`, `/api/editor/sync`). |
+| `server/src/main.rs` | Reads env vars, opens SQLite (`create_if_missing`, WAL, foreign keys, 5 s busy timeout, pool of 8), runs migrations, seeds if empty, spawns loops, serves `/api` + `ServeDir(WEB_DIR)` with fallback `og::shell` (index.html with per-route link-preview tags), gzip (`CompressionLayer`), request tracing, binds `BIND`. |
+| `server/src/api.rs` | `router()`: `/api/health` (plain `ok`), the read endpoints, and the editor endpoints (`/api/editor/builds/{id}/snapshots`, `/api/editor/sync`, `/api/editor/news`, `/api/editor/news/{id}`). |
+| `server/src/og.rs` | HTML shell for every page route with Open Graph / Twitter tags; needs `SITE_URL` or forwarded host/proto headers for absolute URLs. |
 | `server/.env.example` | Example production env (paths `/var/lib/activity/activity.db`, `/opt/activity/web`). |
-| `server/migrations/0001_init.sql` | Embedded via `sqlx::migrate!`; applied at every start. |
+| `server/migrations/*.sql` | Embedded via `sqlx::migrate!`; pending ones applied at every start (`0001_init`, `0002_news_pins`). |
 | `research/buildwatch/builds.json` | Embedded via `include_str!` in `server/src/seed.rs`. |
 | `web/vite.config.ts` | adapter-static with `fallback: 'index.html'`, `appDir: '_app'`. |
 
@@ -38,11 +39,12 @@ Read in `server/src/main.rs` via `var()` (empty or whitespace-only values count 
 | `BIND` | `127.0.0.1:8080` | Keep on loopback behind nginx. |
 | `DATABASE_URL` | `sqlite://activity.db` (relative to CWD) | `sqlite:///var/lib/activity/activity.db` |
 | `WEB_DIR` | `../web/build` (relative to CWD) | `/opt/activity/web` |
+| `SITE_URL` | unset (request host) | `https://activity.example.org`. Absolute URLs in link previews. Set it, or forward `Host` and `X-Forwarded-Proto` from nginx. |
 | `GITHUB_TOKEN` | unset | Fine-grained, public read only. Without it polling is hourly. |
 | `POLL_SECONDS` | 300 with token, 3600 without | |
 | `TRACKER` | on | `off` disables tracker, X news and Discord loops. |
-| `EDITOR_TOKEN` | unset | Enables `POST /api/editor/*` with `Authorization: Bearer ...`. Use a long random value. |
-| `X_BEARER_TOKEN` | unset | Optional; X API bills per post read. |
+| `EDITOR_TOKEN` | unset | Enables `/api/editor/*` (snapshots, sync, pinning X posts) with `Authorization: Bearer ...`. Use a long random value. |
+| `X_BEARER_TOKEN` | unset | Optional; X API bills per post read. Without it, pin posts with `POST /api/editor/news`. |
 | `X_HANDLES` | `nathanRdev,tlafinas` | Comma-separated, `@` stripped. |
 | `X_POLL_SECONDS` | 1800 | |
 | `DISCORD_INVITE` | `Edvew8yfgw` | Invite code for the banner. |
@@ -130,7 +132,7 @@ First start creates and seeds the DB. A one-off tracker run: `sudo systemd-run -
 
 ### 5. nginx `/etc/nginx/sites-available/activity` (symlink into `sites-enabled`)
 
-Proxy everything to the binary (it already handles SPA fallback and gzip); add cache headers per path.
+Proxy everything to the binary (it already handles the HTML shell, link-preview tags and gzip); add cache headers per path. Forward `Host` and `X-Forwarded-Proto` on every proxied location (or set `SITE_URL`), otherwise link previews point at `http://127.0.0.1:8080/og/...`.
 
 ```nginx
 server {
@@ -149,8 +151,8 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        # index.html and other SPA routes: always revalidate so new deploys show up
-        add_header Cache-Control "no-cache" always;
+        # HTML shell for page routes. The server already sends Cache-Control: no-cache on it;
+        # adding it here too is harmless but would also cover any other unhashed file under /.
     }
 
     # Content-hashed SvelteKit output (JS, CSS, fonts): cache for a year
@@ -160,8 +162,8 @@ server {
         add_header Cache-Control "public, max-age=31536000, immutable" always;
     }
 
-    # Small unhashed static files
-    location ~ ^/(favicon\.svg|robots\.txt)$ {
+    # Small unhashed static files, including link-preview cards
+    location ~ ^/(favicon\.svg|robots\.txt|og/.+\.jpg)$ {
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
         add_header Cache-Control "public, max-age=86400" always;
@@ -183,7 +185,7 @@ server {
 }
 ```
 
-Alternative: let nginx serve `/opt/activity/web` directly (`root /opt/activity/web; try_files $uri /index.html;`) and proxy only `/api/`. Faster for static files, but then nginx and the binary must agree on `WEB_DIR`.
+Alternative: let nginx serve `/opt/activity/web` directly and proxy only `/api/`. Faster for static files, but `try_files $uri /index.html` would serve the raw shell and **lose the per-route link-preview tags** from `og.rs`. If you do this, use `try_files $uri @app;` with `location @app { proxy_pass http://127.0.0.1:8080; ... }` so page routes still go to the binary.
 
 ### 6. TLS with certbot
 
@@ -245,10 +247,10 @@ Downtime is a few seconds. Old browser tabs keep working for the hashed assets t
 ## Gotchas / known inconsistencies
 
 - No `.env` loading in the binary; `server/.env.example`'s "Copy to .env" works only via `EnvironmentFile=` or shell export.
-- `server/.env.example` omits `X_BEARER_TOKEN`, `X_HANDLES`, `X_POLL_SECONDS`, `DISCORD_INVITE`.
+- `server/.env.example` omits `X_BEARER_TOKEN`, `X_HANDLES`, `X_POLL_SECONDS`, `DISCORD_INVITE` (it does have `SITE_URL`).
 - The top-level `README.md` "Why SQLite" says it "backs up by copying one file". With WAL that is only safe when the server is stopped; use `.backup`.
-- The server sets no `Cache-Control` headers itself (tower-http `set-header` and `cors` features are enabled in `server/Cargo.toml` but not used in `server/src`); caching is entirely up to nginx.
-- Unknown `/api/...` paths fall through to the SPA fallback (`fallback_service`) and return `index.html` rather than a JSON 404.
+- The server sets `Cache-Control: no-cache` only on the HTML shell (`og::shell`); nothing else (tower-http `set-header` and `cors` features are enabled in `server/Cargo.toml` but not used in `server/src`); caching is entirely up to nginx.
+- Unknown `/api/...` paths fall through to `og::shell` and return `index.html` (200, "Page not found" preview tags) rather than a JSON 404.
 - Relative defaults (`sqlite://activity.db`, `../web/build`) depend on the working directory; always set absolute paths in production.
 - If `TRACKER=off`, the Discord banner and X news never refresh either.
 

@@ -11,6 +11,7 @@ Every route registered in `server/src/api.rs` (`router()`), with parameters, res
 | `server/src/api.rs` | All handlers, row structs, `load_world`, `summary`, `ranked`, `sync_state`, `check_editor`. |
 | `server/src/score.rs` | `Score` / `Part` JSON shape and the `/api/method` constants. |
 | `server/src/news.rs`, `server/src/discord.rs` | `snapshot()` methods behind `/api/news` and `/api/discord`. |
+| `server/src/og.rs` | Not an API route: `og::shell` serves `index.html` with per-route link-preview tags for every non-API, non-file path. |
 | `web/src/lib/api.ts` | TypeScript types for these responses and the `api<T>(fetch, path)` helper every caller uses. |
 
 ## Conventions
@@ -38,8 +39,10 @@ Every route registered in `server/src/api.rs` (`router()`), with parameters, res
 | GET | `/api/discord` | `discord` | none | `web/src/lib/components/app/DiscordBanner.svelte` |
 | POST | `/api/editor/builds/{id}/snapshots` | `add_snapshot` | editor token | none (curl / scripts) |
 | POST | `/api/editor/sync` | `sync_now` | editor token | none |
+| POST | `/api/editor/news` | `pin_post` | editor token | none (curl) |
+| DELETE | `/api/editor/news/{id}` | `unpin_post` | editor token | none (curl) |
 
-Anything else (including unknown `/api/...` paths) falls through to the static file service and returns `index.html` (SPA fallback), see [README.md](README.md#startup-sequence-serversrcmainrs).
+Anything else (including unknown `/api/...` paths) falls through to `ServeDir(WEB_DIR)`; if no file matches, `og::shell` returns `index.html` with status 200, `Cache-Control: no-cache` and "Page not found" link-preview tags (404 plain text only if `index.html` itself is missing). See [README.md](README.md#startup-sequence-serversrcmainrs) and [../ops/brand-assets.md](../ops/brand-assets.md#open-graph-link-preview-images).
 
 ## Shared shapes
 
@@ -214,16 +217,17 @@ Returns `research/buildwatch/estimator-model.json` verbatim (compiled in via `in
 
 ### `GET /api/news`
 
-`News::snapshot()`, in memory, no DB:
+`News::snapshot()` (in memory) plus `pinned` from the `news_pins` table:
 
 ```ts
 { enabled: boolean,           // X_BEARER_TOKEN set
   handles: string[],
   lastFetchedAt: string | null,
-  posts: { id, handle, name, avatarUrl: string|null, text, createdAt, url, likes, reposts, replies: number }[] } // max 12, newest first
+  posts: { id, handle, name, avatarUrl: string|null, text, createdAt, url, likes, reposts, replies: number }[], // max 12, newest first
+  pinned: { id, handle, url: string }[] }  // all pins, newest post id first
 ```
 
-When `enabled` is false the front end shows X's embedded timelines. See [../tracking/x-feed.md](../tracking/x-feed.md).
+When `enabled` is false (or there are no posts) the front end shows up to 6 pins as X single-post embeds, else follow cards. Since pins are read from SQLite, this handler now returns `ApiResult` and can 500. See [../tracking/x-feed.md](../tracking/x-feed.md).
 
 ### `GET /api/discord`
 
@@ -258,6 +262,14 @@ Errors: 403 if `EDITOR_TOKEN` is unset ("Editing is turned off..."), 401 if the 
 
 Header `Authorization: Bearer <EDITOR_TOKEN>`, no body. Spawns `tracker.run_once()` in the background and immediately returns `{ "started": true }`. Works even when `TRACKER=off`. No lock against an already-running scheduled run.
 
+### `POST /api/editor/news`
+
+Header `Authorization: Bearer <EDITOR_TOKEN>`. Body `{ "url": string }` (`NewPin`). `parse_post_url` accepts `x.com` / `twitter.com` (optional scheme, `www.`, `mobile.`) in the form `/<handle>/status/<id>`; handle 1-15 chars `[A-Za-z0-9_]`, id 1-25 digits. Otherwise 400 "Paste a post link like ...". Inserts into `news_pins` with `INSERT OR IGNORE` (re-pinning is a no-op). Response `{ id, handle }`.
+
+### `DELETE /api/editor/news/{id}`
+
+Header `Authorization: Bearer <EDITOR_TOKEN>`. Deletes the pin with that post id. Response `{ "removed": number }` (0 if absent, not 404). See [../tracking/x-feed.md](../tracking/x-feed.md#pinned-posts-editor-api).
+
 ## How to change things
 
 - Add a field to build summaries: edit `summary()` in `server/src/api.rs`, add it to `BuildSummary` in `web/src/lib/api.ts`, update this file.
@@ -269,7 +281,8 @@ Header `Authorization: Bearer <EDITOR_TOKEN>`, no body. Spawns `tracker.run_once
 - `web/src/lib/api.ts` types `BuildDetail.repoDetail` as `RepoSummary & {...}`, but the server sends a plain `RepoRow`: there is no `lastEventAt`, `eventsLast7d`, `stars`, `forks` or `pushedAt` on `repoDetail` (those are on `repo`).
 - `Method.importedFrom` in `api.ts` is typed `{repo, commit, liveSite}`; the server sends the whole `source` object (also `file`, `extractedAt`, `activityFeed`).
 - Snapshot and benchmark objects also carry `buildId`, which the TS types omit (harmless).
-- `README.md`'s API table does not list `/api/health`, `/api/news` or `/api/discord`.
+- `README.md`'s API table does not list `/api/health`, `/api/news` or `/api/discord` (it does list the two `editor/news` routes).
+- Unknown `/api/...` paths return the HTML shell with 200, not a JSON 404.
 - `minimumCoverage: 0.5` in `/api/method` is a literal, not shared with the `0.5` threshold inside `score::compute`; change both together.
 - `/api/overview`, `/api/builds` and `/api/builds/{id}` read every row of `snapshots` on each request (`load_world`). Fine at current size; a cache or "latest snapshot" query would be needed if history grows a lot.
 

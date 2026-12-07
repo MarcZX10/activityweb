@@ -18,8 +18,8 @@ How actiVIty is built, run, previewed and deployed, plus where the brand assets 
 | `server/Cargo.toml` | Crate `activity-server`, edition 2024. Binary: `server/target/release/activity-server`. |
 | `server/migrations/0001_init.sql` | Schema, embedded in the binary by `sqlx::migrate!`. |
 | `research/buildwatch/builds.json` | Seed data, embedded in the binary by `include_str!` in `server/src/seed.rs`. |
-| `brand/` | Discord server icon (`discord-icon.svg`, `discord-icon.png`). |
-| `web/static/` | `favicon.svg`, `robots.txt` (allow all). |
+| `brand/` | Discord server icon (`discord-icon.svg`, `discord-icon.png`) and PNG masters of the link-preview cards (`og/`). |
+| `web/static/` | `favicon.svg`, `robots.txt` (allow all), `og/*.jpg` link-preview cards. |
 | `.gitignore` | Ignores `server/target/`, `*.db`, `*.db-shm`, `*.db-wal`, `web/build/`, `web/build-preview/`, `.env*` (except `.env.example`). |
 
 ## Shape of the system
@@ -27,7 +27,7 @@ How actiVIty is built, run, previewed and deployed, plus where the brand assets 
 ```
 browser ──> (nginx, planned) ──> activity-server (127.0.0.1:8080)
                                    ├── /api/*         JSON API (server/src/api.rs)
-                                   ├── everything else  static files from WEB_DIR, falling back to index.html
+                                   ├── everything else  static files from WEB_DIR; page routes get index.html with per-route OG tags (og.rs)
                                    ├── tracker loop     GitHub/Gitea polling every POLL_SECONDS
                                    ├── news loop        X API every X_POLL_SECONDS (only with X_BEARER_TOKEN)
                                    ├── discord loop     public invite endpoint every 1800 s
@@ -36,7 +36,7 @@ browser ──> (nginx, planned) ──> activity-server (127.0.0.1:8080)
 
 - Production is **one Rust binary plus one folder of static files** (`web/build`) plus **one SQLite file** (and its `-wal`/`-shm` siblings).
 - Migrations and seed data are compiled into the binary, so the server host does not need the repo checkout.
-- The front end is a client-only SPA (`ssr = false`, adapter-static with `fallback: 'index.html'`). There is no Node process in production.
+- The front end is a client-only SPA (`ssr = false`, adapter-static with `fallback: 'index.html'`). There is no Node process in production. Link-preview tags are added server-side by `server/src/og.rs`, so set `SITE_URL` (or forward `Host`/`X-Forwarded-Proto`) in production.
 - The preview build is a second, fully static variant: hash routing plus a JSON snapshot of the API. See [preview-build.md](preview-build.md).
 
 ## Build and run, in one screen

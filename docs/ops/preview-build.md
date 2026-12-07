@@ -51,7 +51,7 @@ cd ../web && bash scripts/build-preview.sh
 What the script does, in order:
 
 1. `PREVIEW=1 npx vite build` (uses `npx`, not `pnpm`).
-2. `sed` on `build-preview/index.html`: makes `/app/` and `/favicon.svg` links relative; changes the title to `actiVIty preview` and inserts a `<meta name="claude:search" ...>` description.
+2. `sed` on `build-preview/index.html`: makes `/app/` and `/favicon.svg` links relative (not the `/og/og-home.jpg` link-preview URLs from `app.html`, which stay root-relative; harmless since the preview is not crawled, and `og.rs` does not run there); changes the title to `actiVIty preview` and inserts a `<meta name="claude:search" ...>` description.
 3. Starts `../server/target/release/activity-server` with a temp DB (`mktemp -d`), `TRACKER=off`, `BIND=127.0.0.1:8090`, `WEB_DIR=build`; waits for `/api/health`.
 4. Fetches each endpoint into `build-preview/data/`.
 5. Python step: downloads each build's `avatarUrl` (or `https://avatars.githubusercontent.com/<owner>?s=96` for GitHub repos) into `build-preview/icons/` and rewrites `avatarUrl` in every JSON file.

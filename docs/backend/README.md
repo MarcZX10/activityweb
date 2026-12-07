@@ -17,7 +17,8 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 | `server/src/tracker.rs` | GitHub / Gitea / Forgejo repo tracker (`Tracker::run_once`, `Tracker::spawn`). |
 | `server/src/news.rs` | X (Twitter) creator posts, in memory only (`News`). |
 | `server/src/discord.rs` | Discord invite info for the banner, in memory only (`Discord`). |
-| `server/migrations/0001_init.sql` | The whole schema (see [database.md](database.md)). |
+| `server/src/og.rs` | Link previews: serves the SPA shell (`index.html`) with Open Graph / Twitter tags rewritten per route (`og::shell`). Unit test. |
+| `server/migrations/0001_init.sql`, `0002_news_pins.sql` | The schema (see [database.md](database.md)). |
 | `research/buildwatch/builds.json` | Seed data, compiled into the binary with `include_str!` (`seed::BUILDWATCH_JSON`). |
 | `research/buildwatch/estimator-model.json` | Served verbatim by `GET /api/estimator`, also compiled in with `include_str!`. |
 
@@ -29,7 +30,7 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 | sqlx 0.9 (SQLite) | Pool, runtime-checked queries (`query`, `query_as`, `FromRow`), `sqlx::migrate!` embedded migrations. No compile-time `query!` macros are used, so no `DATABASE_URL` is needed at build time. |
 | SQLite in WAL mode | Single file DB. Opened with `create_if_missing(true)`, `journal_mode(Wal)`, `foreign_keys(true)`, `busy_timeout(5s)`, pool `max_connections(8)`. |
 | tokio | Runtime (`#[tokio::main]`), `tokio::spawn` loops for background work, `RwLock` for in-memory feeds. |
-| tower-http | `ServeDir`/`ServeFile` for the front end, `CompressionLayer` (gzip), `TraceLayer`. |
+| tower-http | `ServeDir` for built front-end files (the HTML shell comes from `og::shell`), `CompressionLayer` (gzip), `TraceLayer`. |
 | reqwest (rustls) | Outbound HTTP for tracker, X and Discord. |
 | tracing / tracing-subscriber | Logging, filter from `RUST_LOG` (default `info,sqlx=warn`). |
 
@@ -38,12 +39,13 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 | Module | Responsibility | Key items |
 |---|---|---|
 | `main.rs` | Wiring only. Helper `var(k)` reads an env var and treats empty/whitespace as unset. | `main` |
-| `api.rs` | Routes and JSON shaping. Loads all tables into a `World` per request and computes scores on the fly (scores are never stored). | `AppState`, `ApiError`, `router`, `load_world`, `summary`, `ranked`, `sync_state`, `bench_json`, `check_editor`, handlers `overview`, `list_builds`, `build_detail`, `activity`, `method`, `estimator`, `news`, `discord`, `add_snapshot`, `sync_now`; row structs `BuildRow`, `SnapRow`, `BenchRow`, `RepoRow`, `StatRow`, `EventRow`; constant `EVENT_SELECT`, `STATUSES` |
+| `api.rs` | Routes and JSON shaping. Loads all tables into a `World` per request and computes scores on the fly (scores are never stored). | `AppState`, `ApiError`, `router`, `load_world`, `summary`, `ranked`, `sync_state`, `bench_json`, `check_editor`, handlers `overview`, `list_builds`, `build_detail`, `activity`, `method`, `estimator`, `news`, `discord`, `add_snapshot`, `sync_now`, `pin_post`, `unpin_post`; helper `parse_post_url`; row structs `BuildRow`, `SnapRow`, `BenchRow`, `RepoRow`, `StatRow`, `EventRow`; constant `EVENT_SELECT`, `STATUSES` |
 | `score.rs` | Pure scoring function, no I/O. | `compute(&Inputs) -> Score`, `Inputs`, `BenchInput`, `Score`, `Part`, `WEIGHTS`, `TARGET_FPS`, `MIN_FRAMES_FOR_PACING`, `REFERENCE_GPU`, `fmt_int`. Details: [../tracking/scoring.md](../tracking/scoring.md) |
 | `seed.rs` | One-shot import when `builds` is empty; also helpers reused elsewhere. | `seed_if_empty`, `seed`, `BUILDWATCH_JSON`, `to_utc` (used by tracker), `metric`, `slug`, `repo_ref`/`RepoRef`, `avatar`, `insert_benchmark`, `insert_snapshot`, `insert_repo`. Details: [../tracking/seed-data.md](../tracking/seed-data.md) |
 | `tracker.rs` | Polls repos, writes `events`, `repo_stats`, `repos` status, `http_cache`, `tracker_runs`. | `Tracker::new`, `spawn`, `run_once`, private `get` (ETag + retry), `github`, `gitea`, `record_stats`, `insert_events`, `mark_gone`. Details: [../tracking/tracker.md](../tracking/tracker.md) |
 | `news.rs` | Polls X API v2 for a few handles, keeps the newest 12 posts in memory. Off without `X_BEARER_TOKEN`. | `News::new`, `spawn`, `snapshot`, `Post`. Details: [../tracking/x-feed.md](../tracking/x-feed.md) |
 | `discord.rs` | Polls Discord's public invite endpoint every 30 min, in memory. | `Discord::new`, `spawn`, `snapshot`. Details: [../tracking/discord-banner.md](../tracking/discord-banner.md) |
+| `og.rs` | HTML shell with per-route link-preview tags. Reads `WEB_DIR/index.html` on every request, picks `Meta` per path (`route_meta`: `/`, `/builds`, `/builds/{id}` from `builds.name/summary`, `/activity`, `/compare`, `/estimate`, `/method`, else `not_found`), and replaces the `<!-- og:start ... -->`...`<!-- og:end -->` block and `<title>`. Absolute URLs from `SITE_URL` or `X-Forwarded-Host`/`Host` + `X-Forwarded-Proto`. | `Og`, `shell`, `route_meta`, `render`, `origin`, `esc`, `clip`. Details: [../ops/brand-assets.md](../ops/brand-assets.md#open-graph-link-preview-images) |
 
 ## Startup sequence (`server/src/main.rs`)
 
@@ -56,8 +58,8 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 7. If tracker enabled: warn if no token, then `tracker.clone().spawn(poll_secs)`. The first run starts immediately.
 8. Build `news::News` from `X_BEARER_TOKEN` and `X_HANDLES` (default `nathanRdev,tlafinas`, `@` stripped). If tracker enabled, `news.spawn(X_POLL_SECONDS or 1800)`; `spawn` itself returns immediately if there is no token.
 9. Build `discord::Discord` from `DISCORD_INVITE` (default `Edvew8yfgw`). If tracker enabled, `discord.spawn(1800 s)` (fixed, not configurable).
-10. Build `api::AppState { pool, tracker, news, discord, editor_token, poll_secs, tracker_enabled }`.
-11. Static files: `ServeDir::new(WEB_DIR)` (default `../web/build`) with fallback `ServeFile(WEB_DIR/index.html)`: this is the SPA fallback, so any unknown path returns `index.html` and the SvelteKit client router takes over (the front end is built with `adapter-static`, `fallback: 'index.html'`).
+10. Read `WEB_DIR` (default `../web/build`) and `SITE_URL` (trailing `/` trimmed), build `og::Og { pool, web_dir, site_url }`, then `api::AppState { pool, tracker, news, discord, editor_token, poll_secs, tracker_enabled }`.
+11. Static files: `ServeDir::new(WEB_DIR).append_index_html_on_directories(false)` with fallback `get(og::shell)`. Real files (`/_app/...`, `/og/*.jpg`, `/favicon.svg`) are served as-is; every other path, including `/`, gets `index.html` from `og::shell` with that route's link-preview tags, status 200 and `Cache-Control: no-cache`, and the SvelteKit client router takes over.
 12. `Router::new().merge(api::router(state)).fallback_service(spa).layer(CompressionLayer).layer(TraceLayer)`.
 13. Parse `BIND` (default `127.0.0.1:8080`), bind a `TcpListener`, `axum::serve`.
 
@@ -87,7 +89,8 @@ There are no other subcommands; any other argument is ignored and the server sta
 - Run `cargo test` in `server/`. There is no `server/tests/` directory; all tests are inline `#[cfg(test)] mod tests` blocks:
   - `server/src/score.rs`: `leaves_out_unmeasured_parts`, `small_logs_do_not_count_for_pacing`, `too_little_data_gives_no_score`, `formats_thousands`.
   - `server/src/seed.rs`: `parses_metrics`, `classifies_hosts`.
-- No tests for `api.rs`, `tracker.rs`, `news.rs`, `discord.rs`, migrations or the full seed run. To check a handler, run the server and `curl http://127.0.0.1:8080/api/...`.
+  - `server/src/og.rs`: `replaces_block_and_title`.
+- No tests for `api.rs` (including `parse_post_url`), `tracker.rs`, `news.rs`, `discord.rs`, migrations or the full seed run. To check a handler, run the server and `curl http://127.0.0.1:8080/api/...`.
 
 ## Common tasks
 
@@ -120,7 +123,9 @@ Both JSON files are compiled in with `include_str!`. Edit them in `research/buil
 
 - `.env.example` says "Copy to .env", but nothing loads a `.env` file (no dotenv crate). Set variables in the shell or a systemd `EnvironmentFile=`.
 - `TRACKER=off` also stops the X news poller and the Discord poller (both spawns are inside `if tracker_enabled`). The README only says it turns the tracker off.
-- Unknown `/api/...` paths are not 404: they fall through to the SPA fallback and return `index.html` with status 200 (if `WEB_DIR` exists).
+- Unknown `/api/...` paths are not 404: they fall through to `og::shell` and return `index.html` with status 200 and "Page not found" preview tags. Unknown page routes and unknown build ids are also 200. Only a missing `WEB_DIR/index.html` gives a 404 (plain text).
+- `og::shell` re-reads `index.html` from disk on every page request (no cache); fine at this traffic, but a hot path if it grows.
+- The `<title>` swap in `og::render` only matches the literal `<title>actiVIty</title>`; if `app.html`'s title changes, page titles stop being rewritten (the og block still is).
 - `POST /api/editor/sync` spawns `run_once` without any lock, so it can overlap a scheduled run.
 - `sync_state` decodes `SUM(...)` into `(i64, i64)`; with no repos linked to an active build, SQLite returns NULL and the decode would fail (500 on `/api/overview`, `/api/activity`, `/api/method`). Not reachable with the shipped seed.
 - `README.md`'s API table omits `GET /api/health`, `GET /api/news` and `GET /api/discord`.

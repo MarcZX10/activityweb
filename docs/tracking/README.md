@@ -13,10 +13,11 @@ How build stats get into actiVIty, how scores are worked out, how repo activity 
 | `server/src/main.rs` | Startup: migrate, seed, spawn tracker / news / Discord loops, `sync` subcommand, env vars. |
 | `server/src/seed.rs` | First-run import of `builds.json` into SQLite (`seed_if_empty`, `seed`). |
 | `server/migrations/0001_init.sql` | Schema: `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `repo_stats`, `events`, `http_cache`, `tracker_runs`, `meta`. |
+| `server/migrations/0002_news_pins.sql` | `news_pins`: X posts pinned by an editor. |
 | `server/src/tracker.rs` | `Tracker`: polls GitHub and Gitea/Forgejo, writes `events`, `repo_stats`, `tracker_runs`. |
 | `server/src/score.rs` | `compute()`: the five-part weighted score, coverage and confidence. Pure function, no DB. |
 | `server/src/api.rs` | `/api/*` handlers. Computes scores on every request from the newest snapshot + newest benchmark. |
-| `server/src/news.rs` | Creator posts from the X API (in memory only). |
+| `server/src/news.rs` | Creator posts from the X API (in memory only; editor pins live in `news_pins`, read in `api.rs`). |
 | `server/src/discord.rs` | Discord invite name/icon/member counts (in memory only). |
 | `web/src/lib/api.ts` | TypeScript types for the API (`Score`, `ScorePart`, `Method`, `ActivityPage` ...). |
 | `web/src/lib/estimator.ts` | Client-side hardware estimator (`estimate()`). |
@@ -49,7 +50,7 @@ research/buildwatch/builds.json ──(include_str!, compile time)──┐
         v
    web/ pages: / (home), /builds, /builds/[id], /activity, /compare, /method, /estimate
 
-   In-memory side feeds (no DB): news.rs (X API, X_POLL_SECONDS) -> /api/news -> CreatorNews.svelte
+   Side feeds: news.rs (X API, X_POLL_SECONDS, memory) + news_pins (DB) -> /api/news -> CreatorNews.svelte
                                  discord.rs (invite API, 1800 s)  -> /api/discord -> DiscordBanner.svelte
 ```
 
@@ -80,6 +81,7 @@ Repo activity is shown but never used in the score.
 | Sync log | `tracker_runs` | `tracker.rs` `run_once` | `api.rs` `sync_state` |
 | Seed provenance | `meta` (`seeded_from`, `seeded_at`) | `seed.rs` | `api.rs` `sync_state` |
 | Creator X posts | memory (`news::Feed`) | `news.rs` | `/api/news` |
+| Pinned X posts | `news_pins` | `api.rs` `pin_post` / `unpin_post` | `/api/news` (`pinned`) |
 | Discord invite info | memory (`discord::Discord.info`) | `discord.rs` | `/api/discord` |
 
 ## Background loops (all started in `server/src/main.rs`)

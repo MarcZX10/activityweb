@@ -12,7 +12,7 @@ The actiVIty front end: a client-only SvelteKit 3 + Svelte 5 (runes) + Tailwind 
 | `web/vite.config.ts` | Vite config **and** the SvelteKit config (adapter, router, `appDir`, runes). There is no `svelte.config.js`. |
 | `web/tsconfig.json` | Extends `$app/tsconfig`, `strict: true`, includes `src` and `vite.config.ts`. |
 | `web/components.json` | shadcn-svelte CLI config (zinc base, aliases under `#lib`). |
-| `web/src/app.html` | HTML shell: meta tags, theme-color, favicon, `data-sveltekit-preload-data="hover"`. |
+| `web/src/app.html` | HTML shell: meta tags, theme-color, favicon, `data-sveltekit-preload-data="hover"`, and the default link-preview block between `<!-- og:start` and `<!-- og:end -->` that `server/src/og.rs` rewrites per route. Keep those markers and the literal `<title>actiVIty</title>`. |
 | `web/src/app.css` | Tailwind entry: imports `tailwindcss`, `tw-animate-css`, `lib/ncf-mesh/tailwind.css`; adds site utilities and page-level classes. |
 | `web/src/app.d.ts` | Declares the global `__PREVIEW__: boolean`. |
 | `web/src/routes/+layout.ts` | Root loader: fetches `/api/overview` for every page; re-exports page options. |
