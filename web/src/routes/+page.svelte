@@ -73,7 +73,7 @@
 			<Tabs.Root bind:value={tab} class="gap-2.5">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h2 class="type-section m-0">The race</h2>
+					<h2 class="type-section m-0">Track Progress</h2>
 					<p class="m-0 text-[13px] text-text-2">Ranked by actiVIty score. Updated {ago(o.builds[0]?.updatedAt)}.</p>
 				</div>
 				<div class="flex flex-wrap items-center gap-2">

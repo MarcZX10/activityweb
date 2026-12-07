@@ -1,5 +1,8 @@
 <script lang="ts">
 	import LogoMark from './LogoMark.svelte';
+	import CreatorChip from './CreatorChip.svelte';
+
+	const creators = ['tlafinas', 'nathanRdev'];
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import SearchIcon from '@lucide/svelte/icons/search';
@@ -102,6 +105,12 @@
 						<b class="text-text">{overview.counts.eventsLast7d}</b> changes this week
 					</p>
 				{/if}
+				<div class="mt-2 flex flex-col gap-2">
+					<p class="type-group m-0">Created by</p>
+					<div class="flex flex-wrap gap-2">
+						{#each creators as handle (handle)}<CreatorChip {handle} />{/each}
+					</div>
+				</div>
 			</div>
 			{#each footer as col (col.title)}
 				<div class="flex flex-col gap-2.5">
@@ -120,6 +129,7 @@
 		<div class="border-t border-line">
 			<div class="site-container flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-[12px] text-text-3">
 				<span>© 2026 actiVIty · Fan-made. Not affiliated with Rockstar Games.</span>
+				<span>Legal inquiries: <a href="mailto:legal@nativecompute.net" class="font-semibold text-text-2 transition-colors duration-150 hover:text-text">legal@nativecompute.net</a></span>
 				<span>{syncText}</span>
 			</div>
 		</div>
