@@ -56,7 +56,7 @@ All settings are environment variables; see `server/.env.example`.
 | `WEB_DIR` | `../web/build` | Built front end to serve. |
 | `GITHUB_TOKEN` | none | Read-only token. Without it the tracker checks hourly to stay under GitHub's anonymous limit. |
 | `POLL_SECONDS` | 300 with a token, 3600 without | How often the tracker runs. |
-| `X_BEARER_TOKEN` | none | X API app token for the "From the creators" posts. Without it the site shows X's own embedded timelines instead. The X API bills per post read (about $0.005 each); the server only asks for posts newer than the last one it saw, so this stays at cents a month. |
+| `X_BEARER_TOKEN` | none | X API app token for the "From the creators" posts. Without it the site shows posts an editor pinned (see below), or follow links if none are pinned. X's profile-timeline embed isn't used: it shows nothing to visitors who aren't signed in to X. The X API bills per post read (about $0.005 each); the server only asks for posts newer than the last one it saw, so this stays at cents a month. |
 | `X_HANDLES` | `nathanRdev,tlafinas` | Accounts whose latest posts are shown. |
 | `X_POLL_SECONDS` | 1800 | How often to check X for new posts. |
 | `DISCORD_INVITE` | `Edvew8yfgw` | Invite code for the "Join our Discord" banner. The server icon and member count come from Discord's public invite endpoint. |
@@ -75,6 +75,8 @@ All settings are environment variables; see `server/.env.example`.
 | `GET /api/estimator` | The hardware estimator model. |
 | `POST /api/editor/builds/{id}/snapshots` | Record a new state for a build. Needs `Authorization: Bearer $EDITOR_TOKEN` and a `reason`. |
 | `POST /api/editor/sync` | Start a tracker run now. Needs the editor token. |
+| `POST /api/editor/news` | Pin a creator post to "Latest on X": `{"url":"https://x.com/<handle>/status/<id>"}`. Needs the editor token. |
+| `DELETE /api/editor/news/{id}` | Unpin a post by its id. Needs the editor token. |
 
 Recording a change:
 
@@ -82,6 +84,14 @@ Recording a change:
 curl -X POST https://your.host/api/editor/builds/darner/snapshots \
   -H "Authorization: Bearer $EDITOR_TOKEN" -H "Content-Type: application/json" \
   -d '{"editor":"prise","reason":"New 10-minute run on the reference rig","status":"Playable","verified":true,"fps":19.2,"stability":82,"graphics":85,"story":null}'
+```
+
+Pinning a post to "Latest on X" (used when `X_BEARER_TOKEN` isn't set; the newest six are shown):
+
+```sh
+curl -X POST https://your.host/api/editor/news \
+  -H "Authorization: Bearer $EDITOR_TOKEN" -H "Content-Type: application/json" \
+  -d '{"url":"https://x.com/nathanRdev/status/1234567890123456789"}'
 ```
 
 ## Deploying (Oracle Cloud)

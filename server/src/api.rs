@@ -58,6 +58,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/discord", get(discord))
         .route("/api/editor/builds/{id}/snapshots", post(add_snapshot))
         .route("/api/editor/sync", post(sync_now))
+        .route("/api/editor/news", post(pin_post))
+        .route("/api/editor/news/{id}", axum::routing::delete(unpin_post))
         .with_state(state)
 }
 
@@ -65,8 +67,58 @@ async fn discord(State(st): State<AppState>) -> Json<Value> {
     Json(st.discord.snapshot().await)
 }
 
-async fn news(State(st): State<AppState>) -> Json<Value> {
-    Json(st.news.snapshot().await)
+async fn news(State(st): State<AppState>) -> ApiResult<Value> {
+    let mut v = st.news.snapshot().await;
+    let mut pins: Vec<(String, String)> =
+        sqlx::query_as("SELECT id, handle FROM news_pins").fetch_all(&st.pool).await?;
+    // Post ids grow over time, so sorting them by length then value puts the newest first.
+    pins.sort_by(|a, b| (b.0.len(), &b.0).cmp(&(a.0.len(), &a.0)));
+    v["pinned"] = json!(pins
+        .iter()
+        .map(|(id, handle)| json!({ "id": id, "handle": handle, "url": format!("https://x.com/{handle}/status/{id}") }))
+        .collect::<Vec<_>>());
+    Ok(Json(v))
+}
+
+#[derive(Deserialize)]
+struct NewPin {
+    url: String,
+}
+
+/// Reads `x.com/<handle>/status/<id>` (or twitter.com) into (handle, id).
+fn parse_post_url(url: &str) -> Option<(String, String)> {
+    let rest = url.trim().split_once("://").map_or(url.trim(), |(_, r)| r);
+    let mut parts = rest.split(['/', '?', '#']);
+    let host = parts.next()?.trim_start_matches("www.").trim_start_matches("mobile.");
+    if host != "x.com" && host != "twitter.com" {
+        return None;
+    }
+    let handle = parts.next()?;
+    if parts.next()? != "status" {
+        return None;
+    }
+    let id = parts.next()?;
+    let ok_handle = !handle.is_empty() && handle.len() <= 15 && handle.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    let ok_id = !id.is_empty() && id.len() <= 25 && id.chars().all(|c| c.is_ascii_digit());
+    (ok_handle && ok_id).then(|| (handle.to_string(), id.to_string()))
+}
+
+async fn pin_post(State(st): State<AppState>, h: HeaderMap, Json(n): Json<NewPin>) -> ApiResult<Value> {
+    check_editor(&st, &h)?;
+    let Some((handle, id)) = parse_post_url(&n.url) else {
+        return Err(ApiError(StatusCode::BAD_REQUEST, "Paste a post link like https://x.com/nathanRdev/status/123…".into()));
+    };
+    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    sqlx::query("INSERT OR IGNORE INTO news_pins (id, handle, added_at) VALUES (?,?,?)")
+        .bind(&id).bind(&handle).bind(&now)
+        .execute(&st.pool).await?;
+    Ok(Json(json!({ "id": id, "handle": handle })))
+}
+
+async fn unpin_post(State(st): State<AppState>, h: HeaderMap, Path(id): Path<String>) -> ApiResult<Value> {
+    check_editor(&st, &h)?;
+    let r = sqlx::query("DELETE FROM news_pins WHERE id=?").bind(&id).execute(&st.pool).await?;
+    Ok(Json(json!({ "removed": r.rows_affected() })))
 }
 
 // ---------------------------------------------------------------- rows

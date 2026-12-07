@@ -20,21 +20,30 @@
 		reposts: number;
 		replies: number;
 	}
+	interface Pin {
+		id: string;
+		handle: string;
+		url: string;
+	}
 	interface NewsFeed {
 		enabled: boolean;
 		handles: string[];
 		posts: Post[];
+		pinned?: Pin[];
 	}
 
 	const fallbackHandles = ['nathanRdev', 'tlafinas'];
 
-	// null = loading; then either the server's posts or X's own embedded timelines.
+	// null = loading. Then, in order: posts read through the X API, posts an editor pinned (shown with
+	// X's single-post embed, which works for logged-out visitors), or plain follow cards. X's profile
+	// timeline embed is not used: it shows nothing to visitors who aren't signed in to X.
 	let feed = $state<NewsFeed | null>(null);
 	let embedHost = $state<HTMLElement | null>(null);
 	let embedsFailed = $state(false);
 
 	const handles = $derived(feed?.handles?.length ? feed.handles : fallbackHandles);
 	const native = $derived(!!feed?.enabled && feed.posts.length > 0);
+	const pins = $derived(native ? [] : (feed?.pinned ?? []).slice(0, 6));
 
 	onMount(() => {
 		api<NewsFeed>(fetch, '/news')
@@ -42,7 +51,7 @@
 			.catch(() => (feed = { enabled: false, handles: fallbackHandles, posts: [] }));
 	});
 
-	// X's widget script turns the timeline links into embedded feeds.
+	// X's widget script turns each pinned post's blockquote into an embedded post.
 	function loadWidgets(host: HTMLElement) {
 		const w = window as unknown as { twttr?: { widgets?: { load: (el?: HTMLElement) => void } } };
 		if (w.twttr?.widgets) {
@@ -55,16 +64,16 @@
 			s.onerror = () => (embedsFailed = true);
 			document.head.appendChild(s);
 		}
-		// If nothing rendered (blocked script, privacy extension, X outage), show plain follow cards.
+		// If nothing rendered (blocked script, privacy extension, X outage), the quotes stay as links.
 		setTimeout(() => {
 			if (!host.querySelector('iframe')) embedsFailed = true;
 		}, 8000);
 	}
 
 	$effect(() => {
-		// Re-run on theme changes too: the timelines are re-created in the new theme.
+		// Re-run on theme changes too: the posts are re-created in the new theme.
 		void mode.current;
-		if (feed && !native && embedHost && !embedsFailed) loadWidgets(embedHost);
+		if (pins.length && embedHost && !embedsFailed) loadWidgets(embedHost);
 	});
 
 	function short(n: number): string {
@@ -104,27 +113,33 @@
 			</a>
 		{/each}
 	</div>
-{:else}
-	<div bind:this={embedHost} class="mx-auto mt-8 grid w-full max-w-[1000px] grid-cols-1 gap-[18px] md:grid-cols-2" data-reveal>
-		{#each handles as handle (handle)}
-			<div class="race-item flex flex-col gap-3 p-4">
-				<CreatorChip {handle} />
-				{#if embedsFailed}
-					<p class="m-0 text-[13px] text-text-2">Posts couldn't load here. Read them on X.</p>
-					<a href="https://x.com/{handle}" target="_blank" rel="noopener noreferrer" class="w-fit font-semibold text-signal-hi">Open @{handle} on X →</a>
-				{:else}
-					{#key mode.current}
-						<a
-							class="twitter-timeline"
-							data-theme={mode.current === 'dark' ? 'dark' : 'light'}
-							data-height="460"
-							data-chrome="noheader nofooter noborders transparent"
-							data-dnt="true"
-							href="https://twitter.com/{handle}">Posts by @{handle}</a
-						>
-					{/key}
-				{/if}
+{:else if pins.length}
+	<div bind:this={embedHost} class="news-pins mx-auto mt-8 w-full max-w-[1000px] columns-1 gap-[18px] md:columns-2" data-reveal>
+		{#each pins as p (p.id)}
+			<div class="mb-[18px] break-inside-avoid">
+				{#key mode.current}
+					<blockquote class="twitter-tweet race-item m-0 flex flex-col gap-2 p-4 text-left" data-theme={mode.current === 'dark' ? 'dark' : 'light'} data-dnt="true" data-conversation="none">
+						<CreatorChip handle={p.handle} />
+						<a href={p.url} target="_blank" rel="noopener noreferrer" class="w-fit text-[13px] font-semibold text-signal-hi">
+							{embedsFailed ? 'Read this post on X →' : 'Loading post…'}
+						</a>
+					</blockquote>
+				{/key}
 			</div>
+		{/each}
+	</div>
+	<p class="mx-auto mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-text-3">
+		{#each handles as handle (handle)}
+			<a href="https://x.com/{handle}" target="_blank" rel="noopener noreferrer" class="font-semibold text-text-2 hover:text-text">Follow @{handle} →</a>
+		{/each}
+	</p>
+{:else}
+	<div class="mx-auto mt-8 grid w-full max-w-[1000px] grid-cols-1 gap-[18px] md:grid-cols-2" data-reveal>
+		{#each handles as handle (handle)}
+			<a href="https://x.com/{handle}" target="_blank" rel="noopener noreferrer" class="race-item flex items-center justify-between gap-3 p-4">
+				<CreatorChip {handle} />
+				<span class="text-[13px] font-semibold text-signal-hi">See posts on X →</span>
+			</a>
 		{/each}
 	</div>
 {/if}
