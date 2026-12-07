@@ -1,0 +1,76 @@
+// The BuildWatch hardware estimator (research/buildwatch/estimator-model.json), kept but made honest:
+// no fake "AI analysis" steps, a range instead of a single number, only for builds with a measured
+// baseline, and community-measured numbers shown as such when they exist.
+
+export interface Gpu { id: string; name: string; vendor: 'nvidia' | 'amd' | 'intel'; perf: number; defaultVram: number }
+export interface Cpu { id: string; name: string; group: string; perf: number }
+export interface Baseline {
+	avg: number; low: number; peak: number; gpuPerf: number; cpuPerf: number; cpuW: number; gpuW: number;
+	vramNeed: number; ramNeed: number; amdPenalty: number; nvPenalty: number; baseStab: number;
+}
+export interface Model {
+	gpus: Gpu[];
+	cpus: Cpu[];
+	buildBaselines: Record<string, Baseline>;
+	measuredRtOffMedianFpsByGpu: Record<string, Record<string, number>>;
+}
+
+export interface Factor { label: string; value: number; why: string }
+export interface Estimate {
+	kind: 'measured' | 'projected';
+	avg: number;
+	low: number;
+	high: number;
+	onePercent: number;
+	factors: Factor[];
+	measuredFps: number | null;
+	vramShortGb: number;
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+export function estimate(m: Model, buildId: string, gpu: Gpu, cpu: Cpu, ramGb: number, vramGb: number, rt: boolean): Estimate | null {
+	const base = m.buildBaselines[buildId];
+	if (!base) return null;
+	const factors: Factor[] = [];
+
+	const gpuRatio = gpu.perf / base.gpuPerf;
+	const gpuF = Math.pow(gpuRatio, base.gpuW);
+	factors.push({ label: 'Graphics card', value: gpuF, why: `${gpu.name} is ${Math.round(gpuRatio * 100)}% of the test card's speed.` });
+
+	const sub = gpu.perf < 0.66 ? Math.max(0.54, Math.pow(gpu.perf / 0.66, 0.78)) : 1;
+	if (sub < 1) factors.push({ label: 'Entry-level card', value: sub, why: 'Cards slower than an RTX 4060 lose extra frames in these builds.' });
+
+	const cpuF = cpu.perf < 0.85 ? Math.max(0.56, Math.pow(cpu.perf / 0.85, 0.72)) : Math.min(1.08, Math.pow(cpu.perf / base.cpuPerf, 0.22));
+	factors.push({ label: 'Processor', value: cpuF, why: `Translation work leans on the CPU; ${cpu.name} is rated ${cpu.perf}.` });
+
+	const ramF = ramGb <= 8 ? 0.58 : ramGb < 16 ? 0.75 : ramGb < base.ramNeed ? Math.max(0.84, 1 - (base.ramNeed - ramGb) * 0.01) : 1;
+	if (ramF < 1) factors.push({ label: 'System memory', value: ramF, why: `This build used about ${base.ramNeed} GB in testing.` });
+
+	const short = Math.max(0, base.vramNeed - vramGb);
+	const vramF = short > 0 ? Math.max(0.52, 1 - short * 0.052) : 1;
+	if (vramF < 1) factors.push({ label: 'Video memory', value: vramF, why: `It peaked near ${base.vramNeed} GB; your card has ${vramGb} GB.` });
+
+	const vendorF = gpu.vendor === 'amd' ? base.amdPenalty : base.nvPenalty;
+	if (vendorF !== 1) factors.push({ label: 'Vendor support', value: vendorF, why: `This build is tuned for ${base.nvPenalty < 1 ? 'AMD' : 'NVIDIA'} cards.` });
+
+	const rtF = rt ? (gpu.vendor === 'amd' ? 0.66 : 0.74) : 1;
+	if (rt) factors.push({ label: 'Ray tracing', value: rtF, why: 'Turning ray tracing on costs about a quarter to a third of the frame rate.' });
+
+	let avg = base.avg * gpuF * sub * cpuF * ramF * vramF * vendorF * rtF;
+	if (avg > 26) avg = 26 + 9 * (1 - Math.exp(-(avg - 26) / 9));
+	avg = clamp(avg, 1, 35);
+
+	const measured = !rt ? (m.measuredRtOffMedianFpsByGpu[buildId]?.[gpu.id] ?? null) : null;
+	const onePercent = Math.max(0.4, Math.min(avg * 0.72, avg * (base.low / base.avg) * ramF));
+	return {
+		kind: measured !== null ? 'measured' : 'projected',
+		avg: Math.round(avg * 10) / 10,
+		low: Math.round(avg * 0.75 * 10) / 10,
+		high: Math.round(avg * 1.25 * 10) / 10,
+		onePercent: Math.round(onePercent * 10) / 10,
+		factors,
+		measuredFps: measured,
+		vramShortGb: Math.round(short * 10) / 10
+	};
+}

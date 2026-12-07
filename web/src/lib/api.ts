@@ -1,0 +1,245 @@
+// Types and fetch helpers for the Rust API (server/src/api.rs).
+
+export type Basis = 'measured' | 'rated' | 'reported';
+export type Confidence = 'high' | 'medium' | 'low';
+
+export interface ScorePart {
+	key: 'performance' | 'pacing' | 'stability' | 'graphics' | 'story';
+	label: string;
+	weight: number;
+	value: number | null;
+	basis: Basis | null;
+	note: string;
+}
+
+export interface Score {
+	value: number | null;
+	coverage: number;
+	confidence: Confidence;
+	parts: ScorePart[];
+}
+
+export interface RepoSummary {
+	key: string;
+	kind: 'github' | 'gitea' | 'untracked';
+	host: string;
+	webUrl: string;
+	untrackedReason: string | null;
+	unavailableStatus: number | null;
+	lastCheckedAt: string | null;
+	lastEventAt: string | null;
+	eventsLast7d: number;
+	stars: number | null;
+	forks: number | null;
+	pushedAt: string | null;
+}
+
+export interface Metrics {
+	fps: number | null;
+	stability: number | null;
+	graphics: number | null;
+	story: number | null;
+}
+
+export interface BuildSummary {
+	id: string;
+	rank?: number;
+	name: string;
+	author: string;
+	avatarUrl: string | null;
+	vendors: ('nvidia' | 'amd')[];
+	os: string;
+	summary: string;
+	status: string | null;
+	verified: boolean;
+	reportedScore: number | null;
+	metrics: Metrics | null;
+	score: Score | null;
+	scoreDelta: number | null;
+	benchmark: { gpu: string | null; avgFps: number | null; totalFrames: number | null; referenceRig: boolean } | null;
+	lowEnd: { rank: number; score: number | null } | null;
+	repo: RepoSummary | null;
+	repoUrl: string | null;
+	releasesUrl: string | null;
+	repoHost: string | null;
+	imageCount: number;
+	updatedAt: string;
+	createdAt: string;
+	removedAt: string | null;
+	removedNote: string | null;
+}
+
+export interface ActivityEvent {
+	id: string;
+	repoKey: string;
+	kind: 'commit' | 'release' | 'tag' | 'fork';
+	actor: string | null;
+	title: string;
+	body: string | null;
+	url: string | null;
+	createdAt: string;
+	seenAt: string;
+	timeIsEstimate: boolean;
+	buildId: string | null;
+	buildName: string | null;
+}
+
+export interface SyncState {
+	enabled: boolean;
+	intervalSeconds: number;
+	lastRun: {
+		startedAt: string;
+		finishedAt: string | null;
+		reposChecked: number;
+		eventsAdded: number;
+		errors: string[];
+	} | null;
+	trackedRepos: number;
+	untrackedRepos: number;
+	seededFrom: string | null;
+}
+
+export interface Overview {
+	counts: {
+		builds: number;
+		verified: number;
+		estimated: number;
+		benchmarked: number;
+		highConfidence: number;
+		retired: number;
+		eventsLast7d: number;
+		reposActiveLast7d: number;
+	};
+	bestVerified: Record<'nvidia' | 'amd', { id: string; name: string; score: number | null } | null>;
+	builds: BuildSummary[];
+	recentActivity: ActivityEvent[];
+	sync: SyncState;
+}
+
+export interface Snapshot {
+	id: number;
+	recordedAt: string;
+	source: string;
+	sourceRef: string | null;
+	editor: string | null;
+	reason: string | null;
+	reportedScore: number | null;
+	status: string;
+	verified: boolean;
+	fps: number | null;
+	stability: number | null;
+	graphics: number | null;
+	story: number | null;
+	derivedScore: number | null;
+}
+
+export interface Benchmark {
+	id: number;
+	recordedAt: string;
+	source: string;
+	title: string | null;
+	verdict: string | null;
+	gpu: string | null;
+	cpu: string | null;
+	ram: string | null;
+	resolution: string | null;
+	upscaling: string | null;
+	frameGen: string | null;
+	rayTracing: string | null;
+	consoleProfile: string | null;
+	targetFps: number | null;
+	avgFps: number | null;
+	medianFps: number | null;
+	low1Fps: number | null;
+	low01Fps: number | null;
+	minFps: number | null;
+	maxFps: number | null;
+	totalFrames: number | null;
+	medianMs: number | null;
+	p90Ms: number | null;
+	p95Ms: number | null;
+	p99Ms: number | null;
+	over50Ms: number | null;
+	over100Ms: number | null;
+	longestMs: number | null;
+	duration: string | null;
+	note: string | null;
+	sample: 'full' | 'small' | 'none';
+	referenceRig: boolean;
+	detail: {
+		specs?: Record<string, string>;
+		vramGrowth?: { subtitle?: string; budgetGb?: number; minY?: number; maxY?: number; points: { label: string; gb: number }[] };
+		memory?: Record<string, number | string>;
+		memoryTables?: Record<string, unknown>;
+		performance?: { footerLeft?: string; footerRight?: string };
+		frameTimeSubtitle?: string;
+	} | null;
+}
+
+export interface RepoStat {
+	observedAt: string;
+	stars: number | null;
+	forks: number | null;
+	openIssues: number | null;
+	watchers: number | null;
+	pushedAt: string | null;
+}
+
+export interface BuildDetail extends BuildSummary {
+	details: string;
+	pros: string[];
+	cons: string[];
+	history: Snapshot[];
+	benchmarks: Benchmark[];
+	images: { url: string; caption: string | null }[];
+	repoDetail: (RepoSummary & { owner: string; name: string; lastOkAt: string | null; lastError: string | null }) | null;
+	repoStats: RepoStat[];
+	events: ActivityEvent[];
+}
+
+export interface ActivityPage {
+	events: ActivityEvent[];
+	nextBefore: string | null;
+	repos: { key: string; buildId: string | null; buildName?: string; retired?: boolean; kind: string; host: string; webUrl: string; untrackedReason: string | null; lastOkAt: string | null; lastError: string | null }[];
+	sync: SyncState;
+}
+
+export interface Method {
+	weights: { key: string; label: string; weight: number; how: string }[];
+	targetFps: number;
+	minFramesForPacing: number;
+	referenceGpu: string;
+	confidence: Record<Confidence, string>;
+	minimumCoverage: number;
+	testRigs: { primary: string; lowEnd: string };
+	importedFrom: { repo: string; commit: string; liveSite: string };
+	sync: SyncState;
+}
+
+export class ApiError extends Error {
+	constructor(
+		public status: number,
+		message: string
+	) {
+		super(message);
+	}
+}
+
+export async function api<T>(fetcher: typeof fetch, path: string): Promise<T> {
+	let res: Response;
+	try {
+		res = await fetcher(`/api${path}`);
+	} catch {
+		throw new ApiError(0, "Can't reach the actiVIty server. Check your connection and reload.");
+	}
+	if (!res.ok) {
+		let msg = `The server answered ${res.status}.`;
+		try {
+			msg = (await res.json()).error ?? msg;
+		} catch {
+			/* not JSON */
+		}
+		throw new ApiError(res.status, msg);
+	}
+	return res.json() as Promise<T>;
+}

@@ -1,0 +1,188 @@
+/*
+  ncf-mesh for the web: the base layer and the mesh & grain fills.
+  Values are lifted from NCF's mesh concept (source/docs/reference/mesh-concept.html)
+  and read from the variables in ncf-tokens.css. Load ncf-tokens.css first.
+
+  Colour appears ONLY through the classes in the "mesh" section below:
+  the hero, covers, the app mark, empty states, progress bars and the selected marker.
+  Nothing else on the site gets colour except danger and the focus ring.
+*/
+
+@font-face {
+  font-family: "Mona Sans";
+  src: url("./fonts/mona-sans-vf.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* base ------------------------------------------------------------------ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+  font-optical-sizing: none;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(a, button, input, select, textarea, [tabindex], [role="button"], [role="tab"], [role="switch"], [role="menuitem"]):focus-visible {
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+:where(input, select, textarea):focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* type roles ------------------------------------------------------------ */
+
+.type-hero { font: 700 var(--type-hero-size)/1.1 var(--display); font-stretch: 112%; letter-spacing: -0.035em; text-wrap: balance; }
+.type-title { font: 700 var(--type-title-size)/1.1 var(--display); font-stretch: 115%; letter-spacing: -0.02em; text-wrap: balance; }
+.type-number { font: 700 var(--type-number-size)/1 var(--display); font-stretch: 112%; letter-spacing: -0.04em; }
+.type-tile-title { font: 700 24px/1.2 var(--display); font-stretch: 108%; }
+.type-dialog { font: 700 18px/1.2 var(--display); font-stretch: 108%; }
+.type-section { font: 700 17px/1.2 var(--display); font-stretch: 108%; }
+.type-heading { font: 700 16px/1.2 var(--display); font-stretch: 108%; }
+.type-lane { font: 700 14px/1.2 var(--display); font-stretch: 108%; }
+.type-body { font: 400 14px/1.5 var(--font); }
+.type-label { font: 600 13px/1.3 var(--font); color: var(--text-2); }
+.type-caption { font: 400 12px/1.4 var(--font); color: var(--text-3); }
+.type-eyebrow { font: 600 12px/1.2 var(--font); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); margin: 0; }
+.type-group { font: 600 11px/1.2 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+
+kbd, .kbd {
+  font: 500 11px/1 var(--font);
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--sunken);
+  color: var(--text-2);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+/* icons: 18px line icons, 1.8 stroke, round caps and joins, currentColor */
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic-16 { width: 16px; height: 16px; }
+
+/* grain ------------------------------------------------------------------
+   SVG feTurbulence fractal noise, baseFrequency .85, 3 octaves, stitched,
+   220px tile, mapped to white with alpha 1.4a - .35, overlay blend. */
+
+.grain { position: relative; overflow: hidden; isolation: isolate; }
+.grain > * { position: relative; z-index: 1; }
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* mesh: the only colour --------------------------------------------------- */
+
+/* Hero: a dark mesh in BOTH casts, so its text is always #FAFAFA.
+   Layers bottom to top: m0 base, pink (2%,100%) to 50%, blue (62%,92%) to 55%,
+   violet (82%,18%) to 50%, coral (18%,30%) to 52%, legibility scrim, grain .55. */
+.mesh-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--r-lg);
+  padding: var(--l-hero-pad);
+  min-height: var(--l-hero-min);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  color: #fafafa;
+  background:
+    linear-gradient(90deg, rgba(9, 9, 11, 0.72), rgba(9, 9, 11, 0.25) 55%, transparent),
+    radial-gradient(at 18% 30%, var(--mesh-1) 0, transparent 52%),
+    radial-gradient(at 82% 18%, var(--mesh-2) 0, transparent 50%),
+    radial-gradient(at 62% 92%, var(--mesh-3) 0, transparent 55%),
+    radial-gradient(at 2% 100%, var(--mesh-4) 0, transparent 50%),
+    var(--mesh-0);
+}
+.mesh-hero > * { position: relative; z-index: 1; }
+.mesh-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
+.mesh-hero .hero-eyebrow { color: rgba(250, 250, 250, 0.75); }
+.mesh-hero .hero-body { color: rgba(250, 250, 250, 0.86); margin: 0; }
+.mesh-hero .hero-primary { background: #fafafa; color: #09090b; }
+.mesh-hero .hero-secondary { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.35); color: #fafafa; }
+
+/* Covers, the mark and the empty state take the grain too: add class="grain" beside them. */
+
+/* Covers: 40x52, radius 8, white 700 18px initial, grain on top.
+   Pick one by a stable FNV-1a hash of the item id: coverFor(id) in mesh.ts. */
+.mesh-cover { width: 40px; height: 52px; border-radius: 8px; display: grid; place-items: center; font: 700 18px/1 var(--display); color: #fff; flex: none; }
+.mesh-cover-0 { background: radial-gradient(at 20% 20%, var(--cover-a-1), transparent 60%), radial-gradient(at 80% 80%, var(--cover-b-1), transparent 60%), var(--cover-base-1); }
+.mesh-cover-1 { background: radial-gradient(at 80% 10%, var(--cover-a-2), transparent 60%), radial-gradient(at 10% 90%, var(--cover-b-2), transparent 60%), var(--cover-base-2); }
+.mesh-cover-2 { background: radial-gradient(at 30% 80%, var(--cover-a-3), transparent 60%), radial-gradient(at 90% 10%, var(--cover-b-3), transparent 60%), var(--cover-base-3); }
+
+/* App mark: 22x22, radius 7. Coral (20%,20%), blue (80%,80%), base violet, grain. */
+.mesh-mark { width: var(--l-mark); height: var(--l-mark); border-radius: var(--l-mark-radius); flex: none; background: radial-gradient(at 20% 20%, var(--mark-1), transparent 60%), radial-gradient(at 80% 80%, var(--mark-2), transparent 60%), var(--mark-0); }
+
+/* Empty state: line border, radius 12, padding 26, centred; two soft washes; grain .35. */
+.mesh-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 26px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(60% 80% at 50% 0%, color-mix(in srgb, var(--mesh-2) 22%, transparent), transparent 70%),
+    radial-gradient(40% 60% at 90% 100%, color-mix(in srgb, var(--mesh-1) 18%, transparent), transparent 70%),
+    var(--deep);
+}
+.mesh-empty.grain::after { opacity: 0.35; }
+.mesh-empty-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--signal-soft); color: var(--signal-hi); }
+
+/* Progress: 8px pill on a sunken track; fill is m3 -> m2 -> m4 -> m1. */
+.mesh-bar { height: 8px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.mesh-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--mesh-3), var(--mesh-2), var(--mesh-4), var(--mesh-1)); }
+
+/* Selected marker: number badge of the selected row, 24x24, radius 7, 135deg m1 -> m2, white 700 11px. */
+.mesh-marker { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font: 700 11px/1 var(--font); color: #fff; background: linear-gradient(135deg, var(--mesh-1), var(--mesh-2)); }
+.num-badge { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font: 700 11px/1 var(--font); color: var(--text-2); background: var(--sunken); }
+
+/* spinner: the only looping motion. 14px, 2px line-strong ring, signal top arc, 0.8s linear. */
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--signal); animation: ncf-spin var(--m-spin) linear infinite; flex: none; }
+@keyframes ncf-spin { to { transform: rotate(360deg); } }
+
+@keyframes ncf-toast-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ncf-blink { 50% { opacity: 0; } }

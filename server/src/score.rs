@@ -1,0 +1,204 @@
+//! The actiVIty score: a published, weighted mean of sub-scores.
+//!
+//! BuildWatch typed one 0-100 number by hand. Here every part of the score says where it
+//! came from, parts that were never measured are left out (not guessed), and the share of
+//! the weight that *was* measured is reported as `coverage`.
+
+use serde::Serialize;
+
+/// Frames per second a build must average to count as fully playable.
+pub const TARGET_FPS: f64 = 30.0;
+/// Below this many logged frames a frame-time log is too small to judge pacing.
+pub const MIN_FRAMES_FOR_PACING: i64 = 1000;
+/// The rig most BuildWatch runs used. FPS from other rigs is flagged as not comparable.
+pub const REFERENCE_GPU: &str = "5060 Ti";
+
+#[derive(Serialize, Clone, Copy)]
+pub struct Weight {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub weight: f64,
+    pub how: &'static str,
+}
+
+pub const WEIGHTS: [Weight; 5] = [
+    Weight { key: "performance", label: "Performance", weight: 0.30,
+        how: "Average FPS against a 30 FPS target, capped at 100. From the benchmark log when there is one, otherwise the tester's reported FPS." },
+    Weight { key: "pacing", label: "Frame pacing", weight: 0.15,
+        how: "Share of frames delivered in under 50 ms. Needs a frame-time log with at least 1,000 frames." },
+    Weight { key: "stability", label: "Stability", weight: 0.25,
+        how: "Tester rating of crashes, freezes and hitches over the test run." },
+    Weight { key: "graphics", label: "Graphics", weight: 0.20,
+        how: "Tester rating of visual parity with the console version." },
+    Weight { key: "story", label: "Story progress", weight: 0.10,
+        how: "How much of the story can be played through, as reported." },
+];
+
+#[derive(Default, Clone)]
+pub struct BenchInput {
+    pub avg_fps: Option<f64>,
+    pub total_frames: Option<i64>,
+    pub over50_ms: Option<i64>,
+    pub gpu: Option<String>,
+}
+
+#[derive(Default, Clone)]
+pub struct Inputs {
+    pub fps: Option<f64>,
+    pub stability: Option<f64>,
+    pub graphics: Option<f64>,
+    pub story: Option<f64>,
+    pub verified: bool,
+    pub bench: Option<BenchInput>,
+}
+
+#[derive(Serialize, Clone)]
+pub struct Part {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub weight: f64,
+    /// 0-100, or None when not measured.
+    pub value: Option<f64>,
+    /// measured (from a log) | rated (a tester's judgement) | reported (by the tester or developer)
+    pub basis: Option<&'static str>,
+    pub note: String,
+}
+
+#[derive(Serialize, Clone)]
+pub struct Score {
+    /// None when less than half of the weight could be measured.
+    pub value: Option<i64>,
+    pub coverage: f64,
+    pub confidence: &'static str,
+    pub parts: Vec<Part>,
+}
+
+fn clamp100(v: f64) -> f64 {
+    v.clamp(0.0, 100.0)
+}
+
+pub fn compute(i: &Inputs) -> Score {
+    let mut parts = Vec::with_capacity(5);
+
+    // Performance
+    let (perf, perf_basis, perf_note) = match (&i.bench, i.fps) {
+        (Some(b), _) if b.avg_fps.is_some() => {
+            let fps = b.avg_fps.unwrap();
+            let rig = b.gpu.clone().unwrap_or_default();
+            let note = if rig.is_empty() || rig.contains(REFERENCE_GPU) {
+                format!("{fps:.1} FPS average in the benchmark log.")
+            } else {
+                format!("{fps:.1} FPS average, measured on {rig}, not the reference RTX 5060 Ti rig, so it is not directly comparable.")
+            };
+            (Some(clamp100(fps / TARGET_FPS * 100.0)), Some("measured"), note)
+        }
+        (_, Some(fps)) => (
+            Some(clamp100(fps / TARGET_FPS * 100.0)),
+            Some("reported"),
+            format!("{fps} FPS as reported by the tester. No benchmark log."),
+        ),
+        _ => (None, None, "Not measured.".to_string()),
+    };
+    parts.push((perf, perf_basis, perf_note));
+
+    // Frame pacing
+    let pacing = match &i.bench {
+        Some(BenchInput { total_frames: Some(t), over50_ms: Some(o), .. }) if *t >= MIN_FRAMES_FOR_PACING => (
+            Some(clamp100((1.0 - *o as f64 / *t as f64) * 100.0)),
+            Some("measured"),
+            format!("{} of {} frames took longer than 50 ms.", fmt_int(*o), fmt_int(*t)),
+        ),
+        Some(BenchInput { total_frames: Some(t), .. }) => (
+            None,
+            None,
+            format!("Not measured: the log has {} frames, fewer than {}.", fmt_int(*t), fmt_int(MIN_FRAMES_FOR_PACING)),
+        ),
+        _ => (None, None, "Not measured: no frame-time log.".to_string()),
+    };
+    parts.push(pacing);
+
+    let rated = |v: Option<f64>, what: &str| match v {
+        Some(v) => (Some(clamp100(v)), Some("rated"), format!("{v}% {what}.")),
+        None => (None, None, "Not measured.".to_string()),
+    };
+    parts.push(rated(i.stability, "stability rating from the tester"));
+    parts.push(rated(i.graphics, "visual parity rating from the tester"));
+    parts.push(match i.story {
+        Some(v) => (Some(clamp100(v)), Some("reported"), format!("{v}% of the story reported playable.")),
+        None => (None, None, "Not measured: story progress was not reported.".to_string()),
+    });
+
+    let mut sum = 0.0;
+    let mut wsum = 0.0;
+    let parts: Vec<Part> = parts
+        .into_iter()
+        .zip(WEIGHTS.iter())
+        .map(|((value, basis, note), w)| {
+            if let Some(v) = value {
+                sum += v * w.weight;
+                wsum += w.weight;
+            }
+            Part { key: w.key, label: w.label, weight: w.weight, value: value.map(|v| (v * 10.0).round() / 10.0), basis, note }
+        })
+        .collect();
+
+    let coverage = (wsum * 100.0).round() / 100.0;
+    let value = if wsum >= 0.5 { Some((sum / wsum).round() as i64) } else { None };
+    let pacing_measured = parts[1].value.is_some();
+    let confidence = if i.verified && pacing_measured && coverage >= 0.9 {
+        "high"
+    } else if i.verified && coverage >= 0.65 {
+        "medium"
+    } else {
+        "low"
+    };
+    Score { value, coverage, confidence, parts }
+}
+
+pub fn fmt_int(n: i64) -> String {
+    let s = n.abs().to_string();
+    let mut out = String::new();
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if n < 0 { format!("-{out}") } else { out }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn leaves_out_unmeasured_parts() {
+        let s = compute(&Inputs { fps: Some(15.0), stability: Some(80.0), graphics: Some(90.0), story: None, verified: true, bench: None });
+        // perf 50*.3 + stab 80*.25 + gfx 90*.2 = 15 + 20 + 18 = 53 over .75
+        assert_eq!(s.value, Some(71));
+        assert_eq!(s.coverage, 0.75);
+        assert_eq!(s.confidence, "medium");
+    }
+
+    #[test]
+    fn small_logs_do_not_count_for_pacing() {
+        let s = compute(&Inputs {
+            fps: Some(21.0), stability: Some(80.0), graphics: Some(92.0), story: None, verified: true,
+            bench: Some(BenchInput { avg_fps: Some(21.0), total_frames: Some(8), over50_ms: Some(4), gpu: None }),
+        });
+        assert!(s.parts[1].value.is_none());
+    }
+
+    #[test]
+    fn too_little_data_gives_no_score() {
+        let s = compute(&Inputs { fps: None, stability: Some(50.0), graphics: None, story: Some(10.0), verified: false, bench: None });
+        assert_eq!(s.value, None);
+        assert_eq!(s.confidence, "low");
+    }
+
+    #[test]
+    fn formats_thousands() {
+        assert_eq!(fmt_int(13499), "13,499");
+        assert_eq!(fmt_int(999), "999");
+    }
+}

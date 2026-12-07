@@ -1,5 +1,95 @@
 # actiVIty
 
-A GitHub repository activity tracker. SvelteKit, TypeScript, Tailwind CSS, shadcn-svelte on the front end; Rust + Axum on the back end.
+A tracker for community GTA VI PC port builds: who is ahead, why, and what changed. It is a rebuild of BuildWatch VI with published scoring, kept history and live repo tracking, designed with NCF's Mesh & Grain framework.
 
-- `design/ncf-mesh/`: the design framework (NCF Mesh & Grain) the site follows.
+| Folder | What it is |
+|---|---|
+| `web/` | SvelteKit + TypeScript + Tailwind CSS v4 + shadcn-svelte (bits-ui) front end, animated with Motion and GSAP. Builds to static files. |
+| `server/` | Rust + Axum API, the repo tracker, and the SQLite database. Serves the built front end too, so production is one binary. |
+| `design/ncf-mesh/` | The design rules (`RULES.md`), tokens and web kit the front end follows. |
+| `research/buildwatch/` | The BuildWatch VI data set the database is seeded from. |
+
+## What is different from BuildWatch
+
+- **Scores are worked out, not typed.** Five weighted parts (performance 30%, frame pacing 15%, stability 25%, graphics 20%, story 10%). Parts nobody measured are left out instead of guessed, and every part says whether it was measured from a log, rated by a tester or reported. See `server/src/score.rs` and the site's "How scoring works" page.
+- **Confidence is shown.** High needs a verified build, a frame-time log of at least 1,000 frames and 90% of the weight measured.
+- **Benchmarks are flagged when they are not comparable**: FPS from a card other than the reference RTX 5060 Ti is marked.
+- **History is kept.** Every change is a new row with a time, a source, who made it and why. The 138-commit score history from websiteport is imported, including builds that were renamed or removed.
+- **More sources are tracked.** GitHub and Gitea/Forgejo hosts (git.gtahub.st, git.leonida.now), with ETags, rename following, repo stats over time and a log of every sync. Sources that can't be tracked (Discord, Fluxer invites, private builds) say so.
+- **No theatre.** No countdowns, no fixed release prediction, no fake "AI analysis" in the estimator: it is a formula, shows its factors and gives a range.
+
+## Why SQLite
+
+One server, one writer (the tracker, every few minutes), a few thousand rows a week and read-heavy pages. SQLite in WAL mode handles that with no extra service to run, backs up by copying one file, and the schema is plain SQL in `server/migrations/`, so moving to Postgres later is a driver swap in `sqlx`.
+
+## Run it locally
+
+```sh
+# 1. Front end
+cd web
+pnpm install
+pnpm build            # writes web/build
+
+# 2. Server (seeds the database from research/buildwatch on first start)
+cd ../server
+cargo run --release   # http://127.0.0.1:8080
+```
+
+For front-end work run `pnpm dev` in `web/` (port 5173); it proxies `/api` to the server on 8080.
+
+Useful commands:
+
+```sh
+cargo test                          # scoring and import tests
+cargo run --release -- sync         # run the tracker once and exit
+pnpm check                          # svelte-check + TypeScript
+```
+
+## Configuration
+
+All settings are environment variables; see `server/.env.example`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `BIND` | `127.0.0.1:8080` | Address the server listens on (put nginx in front). |
+| `DATABASE_URL` | `sqlite://activity.db` | SQLite file. Created and migrated on start. |
+| `WEB_DIR` | `../web/build` | Built front end to serve. |
+| `GITHUB_TOKEN` | none | Read-only token. Without it the tracker checks hourly to stay under GitHub's anonymous limit. |
+| `POLL_SECONDS` | 300 with a token, 3600 without | How often the tracker runs. |
+| `TRACKER` | `on` | `off` turns the tracker off. |
+| `EDITOR_TOKEN` | none | Turns on the editor API. |
+
+## API
+
+| Route | What it returns |
+|---|---|
+| `GET /api/overview` | Counts, best verified build per vendor, ranked builds, recent activity, sync state. |
+| `GET /api/builds[?removed=true]` | Ranked build summaries (optionally with retired builds). |
+| `GET /api/builds/{id}` | One build: score breakdown, benchmarks, full history, images, repo stats and events. |
+| `GET /api/activity?build=&kind=&before=&limit=` | Activity feed, newest first, paged by `before`. |
+| `GET /api/method` | Weights, thresholds and test rigs. |
+| `GET /api/estimator` | The hardware estimator model. |
+| `POST /api/editor/builds/{id}/snapshots` | Record a new state for a build. Needs `Authorization: Bearer $EDITOR_TOKEN` and a `reason`. |
+| `POST /api/editor/sync` | Start a tracker run now. Needs the editor token. |
+
+Recording a change:
+
+```sh
+curl -X POST https://your.host/api/editor/builds/darner/snapshots \
+  -H "Authorization: Bearer $EDITOR_TOKEN" -H "Content-Type: application/json" \
+  -d '{"editor":"prise","reason":"New 10-minute run on the reference rig","status":"Playable","verified":true,"fps":19.2,"stability":82,"graphics":85,"story":null}'
+```
+
+## Deploying (Oracle Cloud)
+
+nginx is left for the server set-up. The app needs only:
+
+1. `pnpm build` in `web/` and copy `web/build` to `WEB_DIR`.
+2. `cargo build --release` in `server/` and copy `server/target/release/activity-server`.
+3. Run it under systemd with the environment above, and point nginx at `BIND`.
+
+## Design
+
+Every screen follows `design/ncf-mesh/RULES.md`: monochrome controls, colour only from the mesh (hero, covers, mark, empty states, progress bars), hairlines instead of shadows, Mona Sans with wide display cuts, 100–300 ms ease-out motion with a single 600 ms page-load reveal, and `prefers-reduced-motion` respected. The shadcn-svelte components in `web/src/lib/components/ui/` are restyled once to the Mesh spec (`design/ncf-mesh/knowledge/16-shadcn-svelte-mapping.md`).
+
+Fan-made and unofficial. Not affiliated with Rockstar Games. NCF is © NativeCompute (MIT); Mona Sans is under the SIL OFL 1.1.

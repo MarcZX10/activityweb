@@ -1,0 +1,141 @@
+<script lang="ts">
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Table } from '#lib/components/ui/table/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import Cover from '#lib/components/app/Cover.svelte';
+	import Confidence from '#lib/components/app/Confidence.svelte';
+	import { reveal } from '#lib/components/app/motion.js';
+	import { api, type BuildSummary } from '#lib/api.js';
+	import { ago, osLabel, vendorLabel, num } from '#lib/format.js';
+	import { goto } from '$app/navigation';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	let vendor = $state('all');
+	let q = $state('');
+	let showRetired = $state(false);
+	let retired = $state<BuildSummary[] | null>(null);
+	type SortKey = 'score' | 'reported' | 'fps' | 'stability' | 'graphics' | 'activity' | 'name';
+	let sort = $state<SortKey>('score');
+
+	async function toggleRetired() {
+		showRetired = !showRetired;
+		if (showRetired && !retired) {
+			const all = await api<{ builds: BuildSummary[] }>(fetch, '/builds?removed=true');
+			retired = all.builds.filter((b) => b.removedAt);
+		}
+	}
+
+	const val = (b: BuildSummary, k: SortKey): number | string => {
+		switch (k) {
+			case 'score': return b.score?.value ?? -1;
+			case 'reported': return b.reportedScore ?? -1;
+			case 'fps': return b.benchmark?.avgFps ?? b.metrics?.fps ?? -1;
+			case 'stability': return b.metrics?.stability ?? -1;
+			case 'graphics': return b.metrics?.graphics ?? -1;
+			case 'activity': return b.repo?.lastEventAt ?? '';
+			case 'name': return b.name.toLowerCase();
+		}
+	};
+
+	const rows = $derived.by(() => {
+		let list = [...(data.overview?.builds ?? []), ...(showRetired ? (retired ?? []) : [])];
+		if (vendor !== 'all') list = list.filter((b) => b.vendors.includes(vendor as 'nvidia' | 'amd'));
+		const needle = q.trim().toLowerCase();
+		if (needle) list = list.filter((b) => `${b.name} ${b.author}`.toLowerCase().includes(needle));
+		return list.sort((a, b) => {
+			const x = val(a, sort);
+			const y = val(b, sort);
+			if (sort === 'name') return x < y ? -1 : 1;
+			return x < y ? 1 : x > y ? -1 : 0;
+		});
+	});
+
+	const cols: [SortKey, string][] = [
+		['score', 'Score'],
+		['reported', 'BuildWatch'],
+		['fps', 'FPS'],
+		['stability', 'Stability'],
+		['graphics', 'Graphics'],
+		['activity', 'Last change']
+	];
+</script>
+
+<svelte:head><title>Builds · actiVIty</title></svelte:head>
+
+<div use:reveal class="flex max-w-[1180px] flex-col gap-[18px] p-4 phone:p-7">
+	<PageHeader eyebrow="actiVIty / {data.overview?.counts.builds ?? 0} builds" title="Every build">
+		Ranked by the actiVIty score. The BuildWatch column is the old hand-typed number, kept so you can see where the two disagree.
+	</PageHeader>
+
+	<div class="flex flex-wrap items-center gap-2" data-reveal>
+		<Tabs.Root bind:value={vendor}>
+			<Tabs.List>
+				<Tabs.Trigger value="all" class="h-7 px-[11px]">All</Tabs.Trigger>
+				<Tabs.Trigger value="nvidia" class="h-7 px-[11px]">NVIDIA</Tabs.Trigger>
+				<Tabs.Trigger value="amd" class="h-7 px-[11px]">AMD</Tabs.Trigger>
+			</Tabs.List>
+		</Tabs.Root>
+		<Input bind:value={q} placeholder="Filter by name or author" class="h-[34px] w-[240px]" aria-label="Filter builds" />
+		<Button variant="secondary" size="sm" class="ml-auto" onclick={toggleRetired}>
+			{showRetired ? 'Hide retired builds' : `Show retired builds (${data.overview?.counts.retired ?? 0})`}
+		</Button>
+	</div>
+
+	<Card.Root class="p-2 phone:p-3" data-reveal>
+		<Table>
+			<thead>
+				<tr>
+					<th class="w-10">#</th>
+					<th><button class="font-semibold" onclick={() => (sort = 'name')}>Build{sort === 'name' ? ' ↓' : ''}</button></th>
+					{#each cols as [k, label] (k)}
+						<th class="num whitespace-nowrap">
+							<button class="font-semibold transition-colors hover:text-text {sort === k ? 'text-text' : ''}" onclick={() => (sort = k)} aria-pressed={sort === k}>
+								{label}{sort === k ? ' ↓' : ''}
+							</button>
+						</th>
+					{/each}
+				</tr>
+			</thead>
+			<tbody>
+				{#each rows as b (b.id)}
+					<tr class="cursor-pointer" onclick={() => goto(`/builds/${b.id}`)}>
+						<td class="text-text-3">{b.rank ?? '–'}</td>
+						<td>
+							<a href="/builds/{b.id}" class="flex min-w-[220px] items-center gap-3" onclick={(e) => e.stopPropagation()}>
+								<Cover id={b.id} name={b.name} class="!h-9 !w-7 !rounded-[6px] !text-[13px]" />
+								<span class="flex min-w-0 flex-col">
+									<span class="truncate font-semibold">{b.name}</span>
+									<span class="truncate text-[12px] text-text-3">
+										{vendorLabel(b.vendors)} · {osLabel(b.os)} · {b.removedAt ? 'Retired' : `${b.status} · ${b.verified ? 'Verified' : 'Estimated'}`}
+									</span>
+								</span>
+							</a>
+						</td>
+						<td class="num">
+							<span class="flex flex-col items-end">
+								<b class="tabular-nums">{b.score?.value ?? '–'}</b>
+								<Confidence score={b.score} />
+							</span>
+						</td>
+						<td class="num text-text-2">{b.reportedScore ?? '–'}</td>
+						<td class="num">{num(b.benchmark?.avgFps ?? b.metrics?.fps, 1)}{#if b.benchmark && !b.benchmark.referenceRig}<span class="text-text-3" title="Measured on {b.benchmark.gpu}, not the reference rig">*</span>{/if}</td>
+						<td class="num">{b.metrics?.stability ?? '–'}</td>
+						<td class="num">{b.metrics?.graphics ?? '–'}</td>
+						<td class="num whitespace-nowrap text-text-2">
+							{b.repo?.lastEventAt ? ago(b.repo.lastEventAt) : b.repo?.kind === 'untracked' || !b.repo ? 'Not trackable' : 'None seen'}
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</Table>
+		{#if !rows.length}<p class="m-0 p-4 text-[13px] text-text-3">Nothing matches.</p>{/if}
+	</Card.Root>
+	<p class="m-0 text-[12px] text-text-3" data-reveal>
+		* FPS measured on a different graphics card than the reference RTX 5060 Ti rig, so it is not directly comparable.
+	</p>
+</div>

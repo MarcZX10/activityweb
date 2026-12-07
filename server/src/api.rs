@@ -1,0 +1,533 @@
+//! JSON API under /api. Read endpoints are public; /api/editor/* needs the editor token.
+
+use axum::{
+    extract::{Path, Query, State},
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+    Json, Router,
+};
+use chrono::Utc;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+// Only constant fragments are ever concatenated into SQL; all values are bound.
+use sqlx::{AssertSqlSafe, SqlitePool};
+use std::collections::HashMap;
+
+use crate::score::{self, BenchInput, Inputs};
+use crate::tracker::Tracker;
+
+#[derive(Clone)]
+pub struct AppState {
+    pub pool: SqlitePool,
+    pub tracker: Tracker,
+    pub editor_token: Option<String>,
+    pub poll_secs: u64,
+    pub tracker_enabled: bool,
+}
+
+pub struct ApiError(StatusCode, String);
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        (self.0, Json(json!({ "error": self.1 }))).into_response()
+    }
+}
+
+impl<E: std::fmt::Display> From<E> for ApiError {
+    fn from(e: E) -> Self {
+        tracing::error!("{e}");
+        ApiError(StatusCode::INTERNAL_SERVER_ERROR, "Something went wrong on the server. Try again in a minute.".into())
+    }
+}
+
+type ApiResult<T> = Result<Json<T>, ApiError>;
+
+pub fn router(state: AppState) -> Router {
+    Router::new()
+        .route("/api/health", get(|| async { "ok" }))
+        .route("/api/overview", get(overview))
+        .route("/api/builds", get(list_builds))
+        .route("/api/builds/{id}", get(build_detail))
+        .route("/api/activity", get(activity))
+        .route("/api/method", get(method))
+        .route("/api/estimator", get(estimator))
+        .route("/api/editor/builds/{id}/snapshots", post(add_snapshot))
+        .route("/api/editor/sync", post(sync_now))
+        .with_state(state)
+}
+
+// ---------------------------------------------------------------- rows
+
+#[derive(sqlx::FromRow, Clone)]
+struct BuildRow {
+    id: String,
+    name: String,
+    author: String,
+    avatar_url: Option<String>,
+    vendors: String,
+    os: String,
+    repo_url: Option<String>,
+    releases_url: Option<String>,
+    repo_host: Option<String>,
+    summary: String,
+    details: String,
+    pros: String,
+    cons: String,
+    low_end_score: Option<i64>,
+    low_end_rank: Option<i64>,
+    created_at: String,
+    updated_at: String,
+    removed_at: Option<String>,
+    removed_note: Option<String>,
+}
+
+#[derive(sqlx::FromRow, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SnapRow {
+    id: i64,
+    build_id: String,
+    recorded_at: String,
+    source: String,
+    source_ref: Option<String>,
+    editor: Option<String>,
+    reason: Option<String>,
+    reported_score: Option<i64>,
+    status: String,
+    verified: bool,
+    fps: Option<f64>,
+    stability: Option<f64>,
+    graphics: Option<f64>,
+    story: Option<f64>,
+}
+
+#[derive(sqlx::FromRow, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BenchRow {
+    id: i64,
+    build_id: String,
+    recorded_at: String,
+    source: String,
+    title: Option<String>,
+    verdict: Option<String>,
+    gpu: Option<String>,
+    cpu: Option<String>,
+    ram: Option<String>,
+    resolution: Option<String>,
+    upscaling: Option<String>,
+    frame_gen: Option<String>,
+    ray_tracing: Option<String>,
+    console_profile: Option<String>,
+    target_fps: Option<f64>,
+    avg_fps: Option<f64>,
+    median_fps: Option<f64>,
+    low1_fps: Option<f64>,
+    low01_fps: Option<f64>,
+    min_fps: Option<f64>,
+    max_fps: Option<f64>,
+    total_frames: Option<i64>,
+    median_ms: Option<f64>,
+    p90_ms: Option<f64>,
+    p95_ms: Option<f64>,
+    p99_ms: Option<f64>,
+    over50_ms: Option<i64>,
+    over100_ms: Option<i64>,
+    longest_ms: Option<f64>,
+    duration: Option<String>,
+    note: Option<String>,
+    #[serde(skip)]
+    detail: String,
+}
+
+#[derive(sqlx::FromRow, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RepoRow {
+    key: String,
+    build_id: Option<String>,
+    host: String,
+    kind: String,
+    owner: String,
+    name: String,
+    web_url: String,
+    untracked_reason: Option<String>,
+    last_checked_at: Option<String>,
+    last_ok_at: Option<String>,
+    last_error: Option<String>,
+    unavailable_status: Option<i64>,
+}
+
+#[derive(sqlx::FromRow, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StatRow {
+    repo_key: String,
+    observed_at: String,
+    stars: Option<i64>,
+    forks: Option<i64>,
+    open_issues: Option<i64>,
+    watchers: Option<i64>,
+    pushed_at: Option<String>,
+}
+
+#[derive(sqlx::FromRow, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EventRow {
+    id: String,
+    repo_key: String,
+    kind: String,
+    actor: Option<String>,
+    title: String,
+    body: Option<String>,
+    url: Option<String>,
+    created_at: String,
+    seen_at: String,
+    time_is_estimate: bool,
+    build_id: Option<String>,
+    build_name: Option<String>,
+}
+
+const EVENT_SELECT: &str = "SELECT e.id, e.repo_key, e.kind, e.actor, e.title, e.body, e.url, e.created_at, e.seen_at, e.time_is_estimate,
+    r.build_id, b.name AS build_name FROM events e JOIN repos r ON r.key = e.repo_key LEFT JOIN builds b ON b.id = r.build_id";
+
+// ---------------------------------------------------------------- shaping
+
+fn inputs(s: &SnapRow, b: Option<&BenchRow>) -> Inputs {
+    Inputs {
+        fps: s.fps,
+        stability: s.stability,
+        graphics: s.graphics,
+        story: s.story,
+        verified: s.verified,
+        bench: b.map(|b| BenchInput { avg_fps: b.avg_fps, total_frames: b.total_frames, over50_ms: b.over50_ms, gpu: b.gpu.clone() }),
+    }
+}
+
+fn bench_json(b: &BenchRow) -> Value {
+    let mut v = serde_json::to_value(b).unwrap();
+    v["detail"] = serde_json::from_str(&b.detail).unwrap_or(Value::Null);
+    let frames = b.total_frames.unwrap_or(0);
+    v["sample"] = json!(if frames >= score::MIN_FRAMES_FOR_PACING { "full" } else if frames > 0 { "small" } else { "none" });
+    v["referenceRig"] = json!(b.gpu.as_deref().map(|g| g.contains(score::REFERENCE_GPU)).unwrap_or(false));
+    v
+}
+
+struct World {
+    builds: Vec<BuildRow>,
+    snaps: HashMap<String, Vec<SnapRow>>,
+    bench: HashMap<String, BenchRow>,
+    repos: HashMap<String, RepoRow>,
+    stats: HashMap<String, StatRow>,
+    last_event: HashMap<String, String>,
+    events_7d: HashMap<String, i64>,
+    images: HashMap<String, i64>,
+}
+
+async fn load_world(pool: &SqlitePool) -> Result<World, sqlx::Error> {
+    let builds: Vec<BuildRow> = sqlx::query_as("SELECT * FROM builds").fetch_all(pool).await?;
+    let mut snaps: HashMap<String, Vec<SnapRow>> = HashMap::new();
+    for s in sqlx::query_as::<_, SnapRow>("SELECT * FROM snapshots ORDER BY recorded_at, id").fetch_all(pool).await? {
+        snaps.entry(s.build_id.clone()).or_default().push(s);
+    }
+    let bench = sqlx::query_as::<_, BenchRow>(
+        "SELECT * FROM benchmarks b WHERE id = (SELECT id FROM benchmarks WHERE build_id=b.build_id ORDER BY recorded_at DESC, id DESC LIMIT 1)",
+    ).fetch_all(pool).await?.into_iter().map(|b| (b.build_id.clone(), b)).collect();
+    let repos = sqlx::query_as::<_, RepoRow>("SELECT * FROM repos").fetch_all(pool).await?
+        .into_iter().filter_map(|r| Some((r.build_id.clone()?, r))).collect();
+    let stats = sqlx::query_as::<_, StatRow>(
+        "SELECT repo_key, observed_at, stars, forks, open_issues, watchers, pushed_at FROM repo_stats s
+         WHERE observed_at = (SELECT MAX(observed_at) FROM repo_stats WHERE repo_key = s.repo_key)",
+    ).fetch_all(pool).await?.into_iter().map(|s| (s.repo_key.clone(), s)).collect();
+    let last_event = sqlx::query_as::<_, (String, String)>("SELECT repo_key, MAX(created_at) FROM events WHERE baseline=0 GROUP BY repo_key")
+        .fetch_all(pool).await?.into_iter().collect();
+    let week_ago = (Utc::now() - chrono::Duration::days(7)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let events_7d = sqlx::query_as::<_, (String, i64)>("SELECT repo_key, COUNT(*) FROM events WHERE baseline=0 AND created_at >= ? GROUP BY repo_key")
+        .bind(week_ago).fetch_all(pool).await?.into_iter().collect();
+    let images = sqlx::query_as::<_, (String, i64)>("SELECT build_id, COUNT(*) FROM images GROUP BY build_id")
+        .fetch_all(pool).await?.into_iter().collect();
+    Ok(World { builds, snaps, bench, repos, stats, last_event, events_7d, images })
+}
+
+fn summary(w: &World, b: &BuildRow) -> Value {
+    let hist = w.snaps.get(&b.id).map(|v| v.as_slice()).unwrap_or(&[]);
+    let cur = hist.last();
+    let bench = w.bench.get(&b.id);
+    let sc = cur.map(|s| score::compute(&inputs(s, bench)));
+    // Change in the derived score since the last snapshot that moved it.
+    let mut delta: Option<i64> = None;
+    if let (Some(sc), Some(_)) = (&sc, cur) {
+        for prev in hist.iter().rev().skip(1) {
+            let p = score::compute(&inputs(prev, bench));
+            if p.value != sc.value {
+                delta = match (sc.value, p.value) { (Some(a), Some(b)) => Some(a - b), _ => None };
+                break;
+            }
+        }
+    }
+    let repo = w.repos.get(&b.id);
+    let vendors: Value = serde_json::from_str(&b.vendors).unwrap_or(json!([]));
+    json!({
+        "id": b.id, "name": b.name, "author": b.author, "avatarUrl": b.avatar_url,
+        "vendors": vendors, "os": b.os, "summary": b.summary,
+        "status": cur.map(|s| s.status.clone()), "verified": cur.map(|s| s.verified).unwrap_or(false),
+        "reportedScore": cur.and_then(|s| s.reported_score),
+        "metrics": cur.map(|s| json!({"fps": s.fps, "stability": s.stability, "graphics": s.graphics, "story": s.story})),
+        "score": sc, "scoreDelta": delta,
+        "benchmark": bench.map(|b| json!({"gpu": b.gpu, "avgFps": b.avg_fps, "totalFrames": b.total_frames, "referenceRig": b.gpu.as_deref().map(|g| g.contains(score::REFERENCE_GPU)).unwrap_or(false)})),
+        "lowEnd": b.low_end_rank.map(|r| json!({"rank": r, "score": b.low_end_score})),
+        "repo": repo.map(|r| json!({
+            "key": r.key, "kind": r.kind, "host": r.host, "webUrl": r.web_url, "untrackedReason": r.untracked_reason,
+            "unavailableStatus": r.unavailable_status, "lastCheckedAt": r.last_checked_at,
+            "lastEventAt": w.last_event.get(&r.key), "eventsLast7d": w.events_7d.get(&r.key).copied().unwrap_or(0),
+            "stars": w.stats.get(&r.key).and_then(|s| s.stars), "forks": w.stats.get(&r.key).and_then(|s| s.forks),
+            "pushedAt": w.stats.get(&r.key).and_then(|s| s.pushed_at.clone()),
+        })),
+        "repoUrl": b.repo_url, "releasesUrl": b.releases_url, "repoHost": b.repo_host,
+        "imageCount": w.images.get(&b.id).copied().unwrap_or(0),
+        "updatedAt": b.updated_at, "createdAt": b.created_at, "removedAt": b.removed_at, "removedNote": b.removed_note,
+    })
+}
+
+fn ranked(w: &World, include_removed: bool) -> Vec<Value> {
+    let mut list: Vec<Value> = w.builds.iter().filter(|b| include_removed || b.removed_at.is_none()).map(|b| summary(w, b)).collect();
+    list.sort_by(|a, b| {
+        let key = |v: &Value| (v["removedAt"].is_null(), v["score"]["value"].as_i64().unwrap_or(-1), (v["score"]["coverage"].as_f64().unwrap_or(0.0) * 100.0) as i64);
+        key(b).cmp(&key(a)).then_with(|| a["name"].as_str().cmp(&b["name"].as_str()))
+    });
+    let mut rank = 0;
+    for v in list.iter_mut() {
+        if v["removedAt"].is_null() && v["score"]["value"].is_i64() {
+            rank += 1;
+            v["rank"] = json!(rank);
+        }
+    }
+    list
+}
+
+// ---------------------------------------------------------------- handlers
+
+#[derive(Deserialize)]
+struct ListQuery {
+    #[serde(default)]
+    removed: Option<bool>,
+}
+
+async fn list_builds(State(st): State<AppState>, Query(q): Query<ListQuery>) -> ApiResult<Value> {
+    let w = load_world(&st.pool).await?;
+    Ok(Json(json!({ "builds": ranked(&w, q.removed.unwrap_or(false)) })))
+}
+
+async fn sync_state(pool: &SqlitePool, st: &AppState) -> Result<Value, sqlx::Error> {
+    let last: Option<(String, Option<String>, i64, i64, String)> = sqlx::query_as(
+        "SELECT started_at, finished_at, repos_checked, events_added, errors FROM tracker_runs WHERE finished_at IS NOT NULL ORDER BY id DESC LIMIT 1",
+    ).fetch_optional(pool).await?;
+    let (tracked, untracked): (i64, i64) = sqlx::query_as(
+        "SELECT SUM(kind != 'untracked'), SUM(kind = 'untracked') FROM repos r JOIN builds b ON b.id = r.build_id WHERE b.removed_at IS NULL",
+    ).fetch_one(pool).await?;
+    let seeded: Option<(String,)> = sqlx::query_as("SELECT value FROM meta WHERE key='seeded_from'").fetch_optional(pool).await?;
+    Ok(json!({
+        "enabled": st.tracker_enabled,
+        "intervalSeconds": st.poll_secs,
+        "lastRun": last.map(|(s, f, c, a, e)| json!({"startedAt": s, "finishedAt": f, "reposChecked": c, "eventsAdded": a,
+            "errors": serde_json::from_str::<Value>(&e).unwrap_or(json!([]))})),
+        "trackedRepos": tracked, "untrackedRepos": untracked,
+        "seededFrom": seeded.map(|s| s.0),
+    }))
+}
+
+async fn overview(State(st): State<AppState>) -> ApiResult<Value> {
+    let w = load_world(&st.pool).await?;
+    let builds = ranked(&w, false);
+    let best = |vendor: &str| {
+        builds.iter().filter(|b| b["verified"] == json!(true) && b["vendors"].as_array().map(|a| a.contains(&json!(vendor))).unwrap_or(false))
+            .max_by_key(|b| b["score"]["value"].as_i64().unwrap_or(-1))
+            .map(|b| json!({"id": b["id"], "name": b["name"], "score": b["score"]["value"]}))
+    };
+    let count = |f: &dyn Fn(&Value) -> bool| builds.iter().filter(|b| f(b)).count();
+    let week_ago = (Utc::now() - chrono::Duration::days(7)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let (events_7d,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM events WHERE baseline=0 AND created_at >= ?").bind(&week_ago).fetch_one(&st.pool).await?;
+    let (active_7d,): (i64,) = sqlx::query_as("SELECT COUNT(DISTINCT repo_key) FROM events WHERE baseline=0 AND created_at >= ?").bind(&week_ago).fetch_one(&st.pool).await?;
+    let recent = sqlx::query_as::<_, EventRow>(AssertSqlSafe(format!("{EVENT_SELECT} WHERE e.baseline=0 ORDER BY e.created_at DESC LIMIT 8"))).fetch_all(&st.pool).await?;
+    let (retired,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM builds WHERE removed_at IS NOT NULL").fetch_one(&st.pool).await?;
+    Ok(Json(json!({
+        "counts": {
+            "builds": builds.len(),
+            "verified": count(&|b| b["verified"] == json!(true)),
+            "estimated": count(&|b| b["verified"] == json!(false)),
+            "benchmarked": count(&|b| !b["benchmark"].is_null()),
+            "highConfidence": count(&|b| b["score"]["confidence"] == json!("high")),
+            "retired": retired,
+            "eventsLast7d": events_7d,
+            "reposActiveLast7d": active_7d,
+        },
+        "bestVerified": { "nvidia": best("nvidia"), "amd": best("amd") },
+        "builds": builds,
+        "recentActivity": recent,
+        "sync": sync_state(&st.pool, &st).await?,
+    })))
+}
+
+async fn build_detail(State(st): State<AppState>, Path(id): Path<String>) -> ApiResult<Value> {
+    let w = load_world(&st.pool).await?;
+    let all = ranked(&w, true);
+    let Some(mut s) = all.into_iter().find(|b| b["id"] == json!(id)) else {
+        return Err(ApiError(StatusCode::NOT_FOUND, format!("No build called \"{id}\". Check the link or pick one from the list.")));
+    };
+    let b = w.builds.iter().find(|b| b.id == id).unwrap();
+    let bench = w.bench.get(&id);
+    let history: Vec<Value> = w.snaps.get(&id).into_iter().flatten().map(|sn| {
+        let mut v = serde_json::to_value(sn).unwrap();
+        v["derivedScore"] = json!(score::compute(&inputs(sn, bench)).value);
+        v
+    }).collect();
+    let benchmarks: Vec<BenchRow> = sqlx::query_as("SELECT * FROM benchmarks WHERE build_id=? ORDER BY recorded_at DESC, id DESC").bind(&id).fetch_all(&st.pool).await?;
+    let images: Vec<(String, Option<String>)> = sqlx::query_as("SELECT url, caption FROM images WHERE build_id=? ORDER BY position").bind(&id).fetch_all(&st.pool).await?;
+    let repo_key = w.repos.get(&id).map(|r| r.key.clone());
+    let (repo, stats, events) = if let Some(k) = &repo_key {
+        let stats: Vec<StatRow> = sqlx::query_as("SELECT repo_key, observed_at, stars, forks, open_issues, watchers, pushed_at FROM repo_stats WHERE repo_key=? ORDER BY observed_at").bind(k).fetch_all(&st.pool).await?;
+        let events: Vec<EventRow> = sqlx::query_as(AssertSqlSafe(format!("{EVENT_SELECT} WHERE e.repo_key=? AND e.baseline=0 ORDER BY e.created_at DESC LIMIT 100"))).bind(k).fetch_all(&st.pool).await?;
+        (w.repos.get(&id).cloned(), stats, events)
+    } else { (None, vec![], vec![]) };
+    s["details"] = json!(b.details);
+    s["pros"] = serde_json::from_str(&b.pros).unwrap_or(json!([]));
+    s["cons"] = serde_json::from_str(&b.cons).unwrap_or(json!([]));
+    s["history"] = json!(history);
+    s["benchmarks"] = json!(benchmarks.iter().map(bench_json).collect::<Vec<_>>());
+    s["images"] = json!(images.into_iter().map(|(u, c)| json!({"url": u, "caption": c})).collect::<Vec<_>>());
+    s["repoDetail"] = json!(repo);
+    s["repoStats"] = json!(stats);
+    s["events"] = json!(events);
+    Ok(Json(s))
+}
+
+#[derive(Deserialize)]
+struct ActivityQuery {
+    build: Option<String>,
+    kind: Option<String>,
+    before: Option<String>,
+    limit: Option<i64>,
+}
+
+async fn activity(State(st): State<AppState>, Query(q): Query<ActivityQuery>) -> ApiResult<Value> {
+    let limit = q.limit.unwrap_or(50).clamp(1, 200);
+    let mut sql = format!("{EVENT_SELECT} WHERE e.baseline=0");
+    if q.build.is_some() { sql.push_str(" AND r.build_id = ?"); }
+    if q.kind.is_some() { sql.push_str(" AND e.kind = ?"); }
+    if q.before.is_some() { sql.push_str(" AND e.created_at < ?"); }
+    sql.push_str(" ORDER BY e.created_at DESC LIMIT ?");
+    let mut query = sqlx::query_as::<_, EventRow>(AssertSqlSafe(sql));
+    if let Some(b) = &q.build { query = query.bind(b); }
+    if let Some(k) = &q.kind { query = query.bind(k); }
+    if let Some(b) = &q.before { query = query.bind(b); }
+    let events = query.bind(limit + 1).fetch_all(&st.pool).await?;
+    let more = events.len() as i64 > limit;
+    let events: Vec<EventRow> = events.into_iter().take(limit as usize).collect();
+    let names: HashMap<String, (String, bool)> = sqlx::query_as::<_, (String, String, bool)>("SELECT id, name, removed_at IS NOT NULL FROM builds")
+        .fetch_all(&st.pool).await?.into_iter().map(|(i, n, r)| (i, (n, r))).collect();
+    let mut repos: Vec<Value> = sqlx::query_as::<_, RepoRow>("SELECT r.* FROM repos r JOIN builds b ON b.id = r.build_id ORDER BY b.removed_at IS NOT NULL, LOWER(b.name)")
+        .fetch_all(&st.pool).await?.into_iter().map(|r| serde_json::to_value(r).unwrap()).collect();
+    for r in repos.iter_mut() {
+        if let Some((n, retired)) = r["buildId"].as_str().and_then(|id| names.get(id)) {
+            r["buildName"] = json!(n);
+            r["retired"] = json!(retired);
+        }
+    }
+    Ok(Json(json!({
+        "events": events,
+        "nextBefore": if more { events.last().map(|e| e.created_at.clone()) } else { None },
+        "repos": repos,
+        "sync": sync_state(&st.pool, &st).await?,
+    })))
+}
+
+async fn method(State(st): State<AppState>) -> ApiResult<Value> {
+    let data: Value = serde_json::from_str(crate::seed::BUILDWATCH_JSON)?;
+    Ok(Json(json!({
+        "weights": score::WEIGHTS,
+        "targetFps": score::TARGET_FPS,
+        "minFramesForPacing": score::MIN_FRAMES_FOR_PACING,
+        "referenceGpu": score::REFERENCE_GPU,
+        "confidence": {
+            "high": "Verified by a tester, frame-time log with at least 1,000 frames, and 90% or more of the weight measured.",
+            "medium": "Verified by a tester and at least 65% of the weight measured.",
+            "low": "Estimated, or too little measured to lean on.",
+        },
+        "minimumCoverage": 0.5,
+        "testRigs": { "primary": data["siteConstants"]["testRigPrimary"], "lowEnd": data["siteConstants"]["testRigLowEnd"] },
+        "importedFrom": data["source"],
+        "sync": sync_state(&st.pool, &st).await?,
+    })))
+}
+
+async fn estimator() -> Response {
+    (
+        [(axum::http::header::CONTENT_TYPE, "application/json")],
+        include_str!("../../research/buildwatch/estimator-model.json"),
+    ).into_response()
+}
+
+// ---------------------------------------------------------------- editor
+
+fn check_editor(st: &AppState, h: &HeaderMap) -> Result<(), ApiError> {
+    let Some(token) = &st.editor_token else {
+        return Err(ApiError(StatusCode::FORBIDDEN, "Editing is turned off. Set EDITOR_TOKEN on the server to turn it on.".into()));
+    };
+    let given = h.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer "));
+    if given != Some(token.as_str()) {
+        return Err(ApiError(StatusCode::UNAUTHORIZED, "That editor token is not right. Check it and try again.".into()));
+    }
+    Ok(())
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct NewSnapshot {
+    editor: String,
+    reason: String,
+    status: String,
+    verified: bool,
+    reported_score: Option<i64>,
+    fps: Option<f64>,
+    stability: Option<f64>,
+    graphics: Option<f64>,
+    story: Option<f64>,
+}
+
+const STATUSES: [&str; 6] = ["Playable", "In-Game", "Private", "Boots", "Menus", "Not Booting"];
+
+async fn add_snapshot(State(st): State<AppState>, h: HeaderMap, Path(id): Path<String>, Json(n): Json<NewSnapshot>) -> ApiResult<Value> {
+    check_editor(&st, &h)?;
+    if n.reason.trim().len() < 8 {
+        return Err(ApiError(StatusCode::BAD_REQUEST, "Say why the numbers changed, in a sentence. Every change is shown in the build's history.".into()));
+    }
+    if !STATUSES.contains(&n.status.as_str()) {
+        return Err(ApiError(StatusCode::BAD_REQUEST, format!("Status must be one of: {}.", STATUSES.join(", "))));
+    }
+    for v in [n.stability, n.graphics, n.story].into_iter().flatten() {
+        if !(0.0..=100.0).contains(&v) {
+            return Err(ApiError(StatusCode::BAD_REQUEST, "Stability, graphics and story are percentages from 0 to 100.".into()));
+        }
+    }
+    let exists: Option<(String,)> = sqlx::query_as("SELECT id FROM builds WHERE id=?").bind(&id).fetch_optional(&st.pool).await?;
+    if exists.is_none() {
+        return Err(ApiError(StatusCode::NOT_FOUND, format!("No build called \"{id}\".")));
+    }
+    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let r = sqlx::query(
+        "INSERT INTO snapshots (build_id,recorded_at,source,editor,reason,reported_score,status,verified,fps,stability,graphics,story) VALUES (?,?,'editor',?,?,?,?,?,?,?,?,?)",
+    )
+    .bind(&id).bind(&now).bind(n.editor.trim()).bind(n.reason.trim()).bind(n.reported_score).bind(&n.status).bind(n.verified as i64)
+    .bind(n.fps).bind(n.stability).bind(n.graphics).bind(n.story)
+    .execute(&st.pool).await?;
+    sqlx::query("UPDATE builds SET updated_at=? WHERE id=?").bind(&now).bind(&id).execute(&st.pool).await?;
+    Ok(Json(json!({ "id": r.last_insert_rowid(), "recordedAt": now })))
+}
+
+async fn sync_now(State(st): State<AppState>, h: HeaderMap) -> ApiResult<Value> {
+    check_editor(&st, &h)?;
+    let t = st.tracker.clone();
+    tokio::spawn(async move {
+        if let Err(e) = t.run_once().await {
+            tracing::warn!("manual sync failed: {e:#}");
+        }
+    });
+    Ok(Json(json!({ "started": true })))
+}

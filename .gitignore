@@ -1,0 +1,14 @@
+# Rust
+server/target/
+*.db
+*.db-shm
+*.db-wal
+
+# Web
+web/node_modules/
+web/build/
+web/.svelte-kit/
+.env
+.env.*
+!.env.example
+.DS_Store

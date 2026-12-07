@@ -1,0 +1,72 @@
+//! actiVIty server: JSON API, repo tracker and the static SvelteKit build, in one binary.
+
+mod api;
+mod score;
+mod seed;
+mod tracker;
+
+use anyhow::Result;
+use axum::Router;
+use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
+use std::{env, net::SocketAddr, str::FromStr, time::Duration};
+use tower_http::{
+    compression::CompressionLayer,
+    services::{ServeDir, ServeFile},
+    trace::TraceLayer,
+};
+
+fn var(k: &str) -> Option<String> {
+    env::var(k).ok().filter(|v| !v.trim().is_empty())
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,sqlx=warn".into()))
+        .init();
+
+    let db_url = var("DATABASE_URL").unwrap_or_else(|| "sqlite://activity.db".into());
+    let opts = SqliteConnectOptions::from_str(&db_url)?
+        .create_if_missing(true)
+        .journal_mode(SqliteJournalMode::Wal)
+        .foreign_keys(true)
+        .busy_timeout(Duration::from_secs(5));
+    let pool = SqlitePoolOptions::new().max_connections(8).connect_with(opts).await?;
+    sqlx::migrate!("./migrations").run(&pool).await?;
+    if seed::seed_if_empty(&pool).await? {
+        tracing::info!("seeded the database from the BuildWatch import");
+    }
+
+    let github_token = var("GITHUB_TOKEN");
+    // Without a token GitHub allows 60 requests an hour, so poll far less often.
+    let poll_secs: u64 = var("POLL_SECONDS").and_then(|v| v.parse().ok()).unwrap_or(if github_token.is_some() { 300 } else { 3600 });
+    let tracker_enabled = var("TRACKER").map(|v| v != "off").unwrap_or(true);
+    let tracker = tracker::Tracker::new(pool.clone(), github_token.clone());
+
+    if env::args().nth(1).as_deref() == Some("sync") {
+        tracker.run_once().await?;
+        return Ok(());
+    }
+    if tracker_enabled {
+        if github_token.is_none() {
+            tracing::warn!("GITHUB_TOKEN is not set: polling GitHub every {poll_secs}s within the anonymous rate limit");
+        }
+        tracker.clone().spawn(Duration::from_secs(poll_secs));
+    }
+
+    let state = api::AppState { pool, tracker, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled };
+    let web_dir = var("WEB_DIR").unwrap_or_else(|| "../web/build".into());
+    let spa = ServeDir::new(&web_dir).fallback(ServeFile::new(format!("{web_dir}/index.html")));
+
+    let app = Router::new()
+        .merge(api::router(state))
+        .fallback_service(spa)
+        .layer(CompressionLayer::new())
+        .layer(TraceLayer::new_for_http());
+
+    let addr: SocketAddr = var("BIND").unwrap_or_else(|| "127.0.0.1:8080".into()).parse()?;
+    tracing::info!("listening on http://{addr}");
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    axum::serve(listener, app).await?;
+    Ok(())
+}
