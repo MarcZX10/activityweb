@@ -44,6 +44,9 @@
 /* The VI picks up the progress-bar sunrise gradient. */
 .wordmark-vi {
 	font-weight: 900;
+	font-size: 1.3em;
+	letter-spacing: 0.02em;
+	vertical-align: -0.08em;
 	background: linear-gradient(90deg, var(--mesh-3), var(--mesh-2), var(--mesh-4), var(--mesh-1));
 	-webkit-background-clip: text;
 	background-clip: text;
