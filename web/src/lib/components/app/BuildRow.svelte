@@ -13,50 +13,87 @@
 	const s = $derived(build.score?.value ?? null);
 	const links = $derived(actions ? buildLinks(build) : []);
 	const icon = { download: DownloadIcon, source: CodeIcon, community: UsersIcon };
+	const activity = $derived(
+		build.repo?.lastEventAt
+			? `Last commit or release ${ago(build.repo.lastEventAt)}`
+			: build.repo?.kind === 'untracked' || !build.repo
+				? 'Source activity not trackable'
+				: 'No activity seen yet'
+	);
 	const base =
-		'relative z-10 h-7 items-center gap-1.5 rounded-sm border border-line-strong bg-panel px-2.5 text-[12px] font-semibold text-text transition-colors duration-150 hover:bg-hover [&_svg]:size-3.5';
-	const btn = `${base} inline-flex`;
-	// The whole row already opens the build, so Details and Compare only show where there's room.
-	const wide = `${base} hidden phone:inline-flex`;
+		'relative z-10 h-8 items-center gap-1.5 rounded-sm border px-3 text-[13px] font-semibold transition-colors duration-150 [&_svg]:size-4';
+	const quiet = `${base} border-line-strong bg-panel text-text hover:bg-hover`;
+	const primary = `${base} border-transparent bg-signal text-ink hover:bg-signal-deep`;
 </script>
 
-<div
-	data-reveal
-	class="group relative grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md p-2.5 transition-colors duration-150 hover:bg-hover phone:grid-cols-[auto_auto_minmax(0,1fr)_200px]"
->
-	<a href="/builds/{build.id}" class="absolute inset-0 rounded-md" aria-label="{build.name} details"></a>
-	{#if showRank}
-		<span class="num-badge" aria-label={build.rank ? `Rank ${build.rank}` : 'Not ranked'}>{build.rank ?? '–'}</span>
-	{:else}
-		<span class="w-0"></span>
-	{/if}
-	<Cover id={build.id} name={build.name} icons={buildIcons(build)} />
-	<span class="flex min-w-0 flex-col gap-0.5">
-		<span class="truncate text-[14px] font-semibold text-text">{build.name}</span>
-		<span class="truncate text-[12px] text-text-3">
-			{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
-		</span>
-		<span class="hidden truncate text-[12px] text-text-3 phone:block">
-			{#if build.repo?.lastEventAt}Last commit or release {ago(build.repo.lastEventAt)}{:else if build.repo?.kind === 'untracked' || !build.repo}Source activity not trackable{:else}No activity seen yet{/if}
-		</span>
-		{#if actions}
-			<span class="mt-1.5 flex flex-wrap gap-1.5">
-				{#each links as l (l.href + l.label)}
-					{@const Icon = icon[l.kind]}
-					<a href={l.href} target="_blank" rel="noopener noreferrer" class={btn}><Icon aria-hidden="true" />{l.label}</a>
-				{/each}
-				<a href="/builds/{build.id}" class={wide}><InfoIcon aria-hidden="true" />Details</a>
-				<a href="/compare?a={encodeURIComponent(build.id)}" class={wide}><ScaleIcon aria-hidden="true" />Compare</a>
-			</span>
-		{/if}
-	</span>
-	<span class="flex flex-col items-end gap-1.5 self-start pt-1 phone:items-stretch">
-		<span class="flex items-baseline justify-end gap-1.5">
-			<span class="type-heading text-[20px] tabular-nums">{s ?? '–'}</span>
-			{#if build.scoreDelta}
-				<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
+{#if actions}
+	<!-- Expanded: identity and score on top, the build's links in their own row underneath. -->
+	<div data-reveal class="group relative flex flex-col gap-3 rounded-md px-3 py-4 transition-colors duration-150 hover:bg-hover phone:px-4">
+		<a href="/builds/{build.id}" class="absolute inset-0 rounded-md" aria-label="{build.name} details"></a>
+		<div class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 phone:grid-cols-[auto_auto_minmax(0,1fr)_220px] phone:gap-4">
+			{#if showRank}
+				<span class="num-badge" aria-label={build.rank ? `Rank ${build.rank}` : 'Not ranked'}>{build.rank ?? '–'}</span>
+			{:else}
+				<span class="w-0"></span>
 			{/if}
+			<Cover id={build.id} name={build.name} icons={buildIcons(build)} class="!h-12 !w-12 !rounded-[10px]" />
+			<span class="flex min-w-0 flex-col gap-0.5">
+				<span class="truncate text-[15px] font-semibold text-text">{build.name}</span>
+				<span class="truncate text-[12px] text-text-3">
+					{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
+				</span>
+				<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
+			</span>
+			<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
+				<span class="flex items-baseline justify-end gap-1.5">
+					<span class="type-heading text-[22px] tabular-nums">{s ?? '–'}</span>
+					{#if build.scoreDelta}
+						<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
+					{/if}
+				</span>
+				<ScoreBar value={s} label="actiVIty score for {build.name}" class="hidden phone:block" />
+			</span>
+		</div>
+		<div class="flex flex-wrap items-center gap-2 {showRank ? 'phone:pl-[104px]' : 'phone:pl-20'}">
+			{#each links as l, i (l.href + l.label)}
+				{@const Icon = icon[l.kind]}
+				<a href={l.href} target="_blank" rel="noopener noreferrer" class="{i === 0 ? primary : quiet} inline-flex">
+					<Icon aria-hidden="true" />{l.label}
+				</a>
+			{/each}
+			<span class="ml-auto hidden gap-2 phone:flex">
+				<a href="/builds/{build.id}" class="{quiet} inline-flex"><InfoIcon aria-hidden="true" />Details</a>
+				<a href="/compare?a={encodeURIComponent(build.id)}" class="{quiet} inline-flex"><ScaleIcon aria-hidden="true" />Compare</a>
+			</span>
+		</div>
+	</div>
+{:else}
+	<a
+		href="/builds/{build.id}"
+		data-reveal
+		class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md p-2.5 transition-colors duration-150 hover:bg-hover phone:grid-cols-[auto_auto_minmax(0,1fr)_200px]"
+	>
+		{#if showRank}
+			<span class="num-badge" aria-label={build.rank ? `Rank ${build.rank}` : 'Not ranked'}>{build.rank ?? '–'}</span>
+		{:else}
+			<span class="w-0"></span>
+		{/if}
+		<Cover id={build.id} name={build.name} icons={buildIcons(build)} />
+		<span class="flex min-w-0 flex-col gap-0.5">
+			<span class="truncate text-[14px] font-semibold text-text">{build.name}</span>
+			<span class="truncate text-[12px] text-text-3">
+				{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
+			</span>
+			<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
 		</span>
-		<ScoreBar value={s} label="actiVIty score for {build.name}" class="hidden phone:block" />
-	</span>
-</div>
+		<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
+			<span class="flex items-baseline justify-end gap-1.5">
+				<span class="type-heading text-[20px] tabular-nums">{s ?? '–'}</span>
+				{#if build.scoreDelta}
+					<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
+				{/if}
+			</span>
+			<ScoreBar value={s} label="actiVIty score for {build.name}" class="hidden phone:block" />
+		</span>
+	</a>
+{/if}

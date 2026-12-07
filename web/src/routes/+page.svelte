@@ -15,6 +15,9 @@
 	import ScaleIcon from '@lucide/svelte/icons/scale';
 	import HistoryIcon from '@lucide/svelte/icons/history';
 	import RadarIcon from '@lucide/svelte/icons/radar';
+	import LayoutListIcon from '@lucide/svelte/icons/layout-list';
+	import Rows3Icon from '@lucide/svelte/icons/rows-3';
+	import { prefs } from '#lib/prefs.svelte.js';
 	import type { BuildSummary } from '#lib/api.js';
 	import type { PageProps } from './$types';
 
@@ -22,6 +25,7 @@
 	const o = $derived(data.overview);
 
 	let tab = $state('all');
+	const expanded = $derived(prefs.raceLayout === 'expanded');
 	const lists = $derived.by(() => {
 		const b: BuildSummary[] = o?.builds ?? [];
 		return {
@@ -61,12 +65,17 @@
 		</section>
 
 		<!-- The race: the page's "product picture", lifted over the hero's lower edge -->
-		<Card.Root class="relative z-10 mx-auto -mt-8 w-full max-w-[900px] border-line-strong phone:-mt-24" data-reveal>
+		<Card.Root class="relative z-10 mx-auto -mt-8 w-full {expanded ? 'max-w-[1000px]' : 'max-w-[900px]'} border-line-strong phone:-mt-24" data-reveal>
 			<Tabs.Root bind:value={tab} class="gap-2.5">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<h2 class="type-section m-0">The race</h2>
 					<p class="m-0 text-[13px] text-text-2">Ranked by actiVIty score. Updated {ago(o.builds[0]?.updatedAt)}.</p>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+				<div class="inline-flex rounded-md border border-line bg-sunken p-0.5" role="group" aria-label="List layout">
+					<button type="button" aria-pressed={prefs.raceLayout === 'expanded'} title="Expanded: show download and source buttons" class="inline-flex h-7 w-8 items-center justify-center rounded-[6px] text-text-3 transition-colors hover:text-text aria-pressed:bg-panel aria-pressed:text-text aria-pressed:shadow-sm [&_svg]:size-4" onclick={() => (prefs.raceLayout = 'expanded')}><LayoutListIcon aria-hidden="true" /><span class="sr-only">Expanded</span></button>
+					<button type="button" aria-pressed={prefs.raceLayout === 'compact'} title="Compact: just the ranking" class="inline-flex h-7 w-8 items-center justify-center rounded-[6px] text-text-3 transition-colors hover:text-text aria-pressed:bg-panel aria-pressed:text-text aria-pressed:shadow-sm [&_svg]:size-4" onclick={() => (prefs.raceLayout = 'compact')}><Rows3Icon aria-hidden="true" /><span class="sr-only">Compact</span></button>
 				</div>
 				<Tabs.List>
 						<Tabs.Trigger value="all" class="h-7 px-[11px]">All <span class="text-text-3">{lists.all.length}</span></Tabs.Trigger>
@@ -74,16 +83,17 @@
 						<Tabs.Trigger value="amd" class="h-7 px-[11px]">AMD <span class="text-text-3">{lists.amd.length}</span></Tabs.Trigger>
 						<Tabs.Trigger value="lowend" class="h-7 px-[11px]">Low-end <span class="text-text-3">{lists.lowend.length}</span></Tabs.Trigger>
 					</Tabs.List>
+				</div>
 			</div>
 				{#each Object.entries(lists) as [k, list] (k)}
-					<Tabs.Content value={k} class="flex flex-col gap-1.5">
+					<Tabs.Content value={k} class="flex flex-col {expanded ? 'gap-0 divide-y divide-line' : 'gap-1.5'}">
 						{#if k === 'lowend'}
 							<p class="m-0 px-2.5 text-[12px] text-text-3">
 								Hand-ranked by BuildWatch on an RTX 5050 with 8 GB of VRAM and 16 GB of RAM. Order is BuildWatch's; scores are ours.
 							</p>
 						{/if}
 						{#each list.slice(0, 8) as b (b.id)}
-							<BuildRow build={b} actions />
+							<BuildRow build={b} actions={expanded} />
 						{/each}
 					</Tabs.Content>
 				{/each}

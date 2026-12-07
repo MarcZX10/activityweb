@@ -5,6 +5,7 @@
 	import Facts from '#lib/components/app/Facts.svelte';
 	import { reveal } from '#lib/components/app/motion.js';
 	import { userPrefersMode, setMode } from 'mode-watcher';
+	import { prefs, type RaceLayout } from '#lib/prefs.svelte.js';
 	import { ago, date } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -30,6 +31,18 @@
 					<Tabs.Trigger value="system">System</Tabs.Trigger>
 					<Tabs.Trigger value="light">Light</Tabs.Trigger>
 					<Tabs.Trigger value="dark">Dark</Tabs.Trigger>
+				</Tabs.List>
+			</Tabs.Root>
+		</div>
+		<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+			<div>
+				<p class="m-0 font-semibold">Race listing</p>
+				<p class="m-0 text-[13px] text-text-2">Expanded shows download and source buttons on each build. Compact is just the ranking.</p>
+			</div>
+			<Tabs.Root value={prefs.raceLayout} onValueChange={(v) => (prefs.raceLayout = v as RaceLayout)}>
+				<Tabs.List>
+					<Tabs.Trigger value="expanded">Expanded</Tabs.Trigger>
+					<Tabs.Trigger value="compact">Compact</Tabs.Trigger>
 				</Tabs.List>
 			</Tabs.Root>
 		</div>
