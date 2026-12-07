@@ -1,6 +1,6 @@
 <script lang="ts">
 	// A creator's X profile: their profile picture (loaded through unavatar.io) with the handle, linking to x.com.
-	let { handle }: { handle: string } = $props();
+	let { handle, small = false }: { handle: string; small?: boolean } = $props();
 	let failed = $state(false);
 </script>
 
@@ -8,10 +8,12 @@
 	href="https://x.com/{handle}"
 	target="_blank"
 	rel="noopener noreferrer"
-	class="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-panel py-1 pl-1 pr-3 text-[13px] font-semibold text-text transition-colors duration-150 hover:border-line-strong hover:bg-hover"
+	class="inline-flex items-center rounded-full font-semibold transition-colors duration-150 {small
+		? 'gap-1.5 text-[11.5px] text-text-2 hover:text-text'
+		: 'h-9 gap-2 border border-line bg-panel py-1 pl-1 pr-3 text-[13px] text-text hover:border-line-strong hover:bg-hover'}"
 >
 	{#if failed}
-		<span class="grid size-7 place-items-center rounded-full bg-sunken text-[12px] text-text-2" aria-hidden="true">{handle.charAt(0).toUpperCase()}</span>
+		<span class="grid {small ? 'size-[18px] text-[9px]' : 'size-7 text-[12px]'} place-items-center rounded-full bg-sunken text-text-2" aria-hidden="true">{handle.charAt(0).toUpperCase()}</span>
 	{:else}
 		<img
 			src="https://unavatar.io/x/{handle}?fallback=false"
@@ -20,7 +22,7 @@
 			height="28"
 			loading="lazy"
 			referrerpolicy="no-referrer"
-			class="size-7 rounded-full bg-sunken object-cover"
+			class="{small ? 'size-[18px]' : 'size-7'} rounded-full bg-sunken object-cover"
 			onerror={() => (failed = true)}
 		/>
 	{/if}

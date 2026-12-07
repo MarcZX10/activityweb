@@ -47,6 +47,17 @@
 </script>
 
 <div class="flex min-h-dvh flex-col bg-stage">
+	<!-- Creators strip -->
+	<div class="border-b border-line bg-toolbar-bg">
+		<div class="site-container flex h-8 items-center justify-center gap-2 text-[11.5px] text-text-3">
+			<span>Created by</span>
+			{#each creators as handle, i (handle)}
+				{#if i}<span aria-hidden="true">&amp;</span>{/if}
+				<CreatorChip {handle} small />
+			{/each}
+		</div>
+	</div>
+
 	<!-- Top bar -->
 	<header class="sticky top-0 z-40 border-b border-line bg-titlebar">
 		<div class="site-container flex h-16 items-center gap-4">
@@ -105,12 +116,6 @@
 						<b class="text-text">{overview.counts.eventsLast7d}</b> changes this week
 					</p>
 				{/if}
-				<div class="mt-2 flex flex-col gap-2">
-					<p class="type-group m-0">Created by</p>
-					<div class="flex flex-wrap gap-2">
-						{#each creators as handle (handle)}<CreatorChip {handle} />{/each}
-					</div>
-				</div>
 			</div>
 			{#each footer as col (col.title)}
 				<div class="flex flex-col gap-2.5">
