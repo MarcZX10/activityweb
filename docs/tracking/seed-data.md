@@ -1,0 +1,173 @@
+# Seed data
+
+The BuildWatch VI data set in `research/buildwatch/` and how `server/src/seed.rs` imports it into an empty database.
+
+> Read this when: you need the shape of `builds.json` or `estimator-model.json`, want to re-seed, add a build, or change the importer.
+
+## Key files
+
+| Path | What it does |
+|---|---|
+| `research/buildwatch/README.md` | Research notes on BuildWatch VI (source site, tracking, scoring critique, table of all builds). |
+| `research/buildwatch/builds.json` | Every build, removed/renamed builds, score history, low-end ranking, site constants. Embedded as `seed::BUILDWATCH_JSON`. |
+| `research/buildwatch/estimator-model.json` | Hardware estimator model. Embedded in `api.rs` `estimator()`. |
+| `server/src/seed.rs` | `seed_if_empty`, `seed`, `insert_repo`, `insert_snapshot`, `insert_benchmark`, helpers `to_utc`, `metric`, `slug`, `repo_ref`, `avatar`, `vendors`. |
+| `server/src/main.rs` | Calls `seed::seed_if_empty(&pool)` after migrations on every start. |
+| `server/src/api.rs` `method()` | Also reads `BUILDWATCH_JSON` at request time for `siteConstants.testRigPrimary/testRigLowEnd` and `source`. |
+
+## `builds.json` schema
+
+Extracted read-only from `Traizeryt/websiteport` `builds.js` at commit `ac74f71...` (2026-12-07). Inspect with `python3 -I -c "import json; d=json.load(open('research/buildwatch/builds.json')); print(d.keys())"` rather than printing it (it is large).
+
+### Top level
+
+| Key | Type | Used by seed? |
+|---|---|---|
+| `_about` | string | no |
+| `source` | `{repo, commit, file, extractedAt, liveSite, activityFeed}` | `commit` (first 7 chars) -> snapshot reasons and `meta.seeded_from`; whole object -> `/api/method` `importedFrom` |
+| `siteUpdated` | ISO time | no |
+| `siteConstants` | `{playablePredictionLabel, playableEtaTarget, exeReleasedAt, testRigPrimary, testRigLowEnd, readinessBarRule, readiness, statusValues, mirrorsEnabled}` | not by seed; `testRigPrimary`/`testRigLowEnd` by `/api/method` |
+| `summary` | counts (`totalBuilds`, `verified`, `byVendor`, `offGitHub` ...) | no |
+| `lowEndRanking` | `[{rank, url, score, name}]` (4) | yes, matched to projects by `url` -> `builds.low_end_rank/low_end_score` |
+| `projects` | array (21) | yes |
+| `removedBuilds` | object keyed by old name (10) | yes |
+
+### `projects[]`
+
+| Field | Type | Seed target |
+|---|---|---|
+| `id` | string slug | `builds.id` (required) |
+| `name` | string | `builds.name` (default: id) |
+| `author` | string | `builds.author` |
+| `avatar` | URL or relative path | `builds.avatar_url` via `avatar()` (GitHub `.png` -> `avatars.githubusercontent.com`, relative -> raw websiteport URL) |
+| `score` | int | `snapshots.reported_score` (current record) |
+| `status` | string | `snapshots.status` (default `Playable`) |
+| `vendor` | `"nvidia"`, `"amd"`, `"both"`, `"nvidia+amd"`, or an array | `builds.vendors` (JSON array) via `vendors()` |
+| `os` | `windows` / `linux` | `builds.os` |
+| `verified` | bool | `snapshots.verified` |
+| `url` | URL or `#` | `builds.repo_url` (only if it starts with `http`), and `repos` via `repo_ref()` |
+| `releasesUrl` | URL, optional | `builds.releases_url` |
+| `updated` | ISO time | `builds.updated_at`; time of the current-record snapshot and the benchmark |
+| `desc` | string | `builds.summary` |
+| `details` | string | `builds.details` |
+| `metrics` | `{fps, stability, graphics, story}` as strings (`"85%"`, `"27.3"`, `"N/A"`) | snapshot metrics via `metric()` |
+| `pros`, `cons` | string arrays | `builds.pros/cons` (JSON text) |
+| `images` | `[{src, caption, rawUrl?}]` | `images` rows (`rawUrl` else `src`, only `http...`), `position` = index |
+| `benchmark` | object or null | `benchmarks` row via `insert_benchmark` |
+| `scoreHistory` | `[{at, commit, score, status, verified, fps, stability, graphics, story}]` | `snapshots` rows |
+| `rankOverall`, `rankByVendor`, `derived`, `repoPopup`, `gimzzyPopup` | various | ignored (`derived` holds research-computed values such as `metricsNumeric`, `githubRepo`) |
+
+### `projects[].benchmark`
+
+Three shapes exist; `insert_benchmark` folds them into one `benchmarks` row.
+
+| Part | Fields |
+|---|---|
+| top | `title`, `verdict`, `note`, `specs`, `performance`, `frameTime`, `vramGrowth`, optional `memory` (Darner), `memoryTables` (foxhound, VIctory-MA) |
+| `specs` | `gpu`, `cpu` or `cpuRam`, `ram`, `resolution`, `upscaling`, `frameGen`, `rayTracing`, `consoleProfile`, `runtime` |
+| `performance` | Either `bars: [{label, value}]` (labels: Average, Median, 1% Low, 0.1% Low, Max FPS / Highest Sample / Peak, Min FPS / Lowest Sample / Low / Min Equiv) or flat `avgFps`, `medianFps`, `maxFps`, `minFps`; plus `targetFps`, `footerLeft`, `footerRight`, `duration`, `activeReadings` |
+| `frameTime` | `totalFrames`, `medianMs`, `p90Ms`, `p95Ms`, `p99Ms`, `over50Ms`, `over100Ms`, `longestMs`, `subtitle`, `windows` |
+
+Mapping notes: `duration` = `performance.duration` else `footerRight`. `detail` (JSON) keeps `performance`, `vramGrowth`, `memory`, `memoryTables`, `frameTimeSubtitle`, `specs`. `source` is set to `'buildwatch'`. `recorded_at` = the project's `updated` (not the real run date).
+
+### `removedBuilds.{oldName}`
+
+| Field | Meaning |
+|---|---|
+| `lastSeenCommit`, `lastSeenAt` | Last websiteport commit/time the build was present |
+| `record` | Last full project record (same fields as `projects[]`, minus ranks/derived/history) |
+| `scoreHistory` | As in projects |
+| `renamedTo` | New name, or null if removed |
+| `note` | Optional explanation (e.g. the `larp` repo rename) |
+
+See [history-and-events.md](history-and-events.md) for how renames and removals are stored.
+
+## `estimator-model.json` schema
+
+| Key | Shape |
+|---|---|
+| `_about` | string |
+| `gpus` | 42 x `{id, name, vendor: "nvidia"|"amd", perf (RTX 5060 Ti = 1.0), defaultVram (GB)}` |
+| `cpus` | 57 x `{id, name, group, perf}` |
+| `buildBaselines` | `{buildId: {avg, low, peak, gpuPerf, cpuPerf, cpuW, gpuW, vramNeed, ramNeed, amdPenalty, nvPenalty, baseStab}}` for 9 builds |
+| `measuredRtOffMedianFpsByGpu` | `{buildId: {gpuId: fps}}` for 6 builds |
+| `fallbackBaseline` | string (BuildWatch's rule for builds without a baseline; not implemented) |
+| `formula` | object of strings documenting BuildWatch's formula (`measuredPath`, `modelPath`, `sub4060Penalty`, `cpuAdj`, `ramPenalty`, `vramPenalty`, `rtMult`, `softCap`, `low`, `peak`, `low01`, `medianFrameMs`, `stability`, `verdict`, `bottleneck`, `stutterRisk`, `uiTheatre`) |
+
+Not imported into SQLite. Served as is by `/api/estimator`. See [estimator.md](estimator.md).
+
+## How the import runs
+
+`seed_if_empty(pool)`: `SELECT COUNT(*) FROM builds`; if 0, `seed(pool, BUILDWATCH_JSON)` and log "seeded the database from the BuildWatch import".
+
+`seed()` in one transaction:
+
+1. Parse JSON; `source_commit` = first 7 chars of `source.commit`.
+2. Collect `inherited` history: for each removed build with `renamedTo`, its `scoreHistory` under the new name.
+3. Build the low-end map by URL.
+4. For each project: insert `builds` (`origin='buildwatch-import'`, `created_at` = first history time or `updated`); insert history snapshots (inherited + own, sorted), plus the current record if it differs; insert benchmark; insert images; insert repo (`INSERT OR IGNORE`).
+5. For each removed build without `renamedTo`: insert a retired build (`id = slug(name)`, `removed_at`, `removed_note`), its snapshots, benchmark and repo.
+6. `INSERT OR REPLACE INTO meta`: `seeded_from = "Traizeryt/websiteport@{sha7}"`, `seeded_at = now`.
+7. Commit.
+
+Result with the current file: 28 builds (21 current, 7 retired), 313 imported history entries (plus current-record rows where they differ), 13 benchmarks (retired builds without a rename have none), 774 images (images of retired builds are not imported), 27 repos (19 `github`, 4 `gitea`, 4 `untracked`).
+
+### Idempotency
+
+- The guard is only "is `builds` empty". If any build exists, nothing is imported, even if `builds.json` changed.
+- `seed()` itself is not idempotent: `builds`, `snapshots`, `benchmarks`, `images` use plain `INSERT` (a second run fails on the `builds` primary key and the transaction rolls back). Only `repos` uses `INSERT OR IGNORE` and `meta` `INSERT OR REPLACE`.
+- Because everything is in one transaction, a failed seed leaves the DB empty and it is retried on the next start.
+
+## Common tasks
+
+### Re-seed from scratch
+
+1. Stop the server.
+2. Delete the SQLite file (`DATABASE_URL`, default `sqlite://activity.db` relative to where the server runs; also delete `-wal` and `-shm` files).
+3. Rebuild if `builds.json` changed (`cargo build --release`), since it is compiled in.
+4. Start the server. All tracker data (`events`, `repo_stats`, `tracker_runs`, `http_cache`) and editor snapshots are lost; the tracker repopulates events on its next runs.
+
+### Add a build to a running site (keeps history)
+
+There is no API to create builds. Use SQL, then the editor API for its state:
+
+```sql
+INSERT INTO builds (id, name, author, vendors, os, repo_url, repo_host, summary, created_at, updated_at, origin)
+VALUES ('newbuild', 'NewBuild', 'someone', '["nvidia"]', 'windows', 'https://github.com/o/r', 'github.com', 'One line.', '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z', 'manual');
+INSERT INTO repos (key, build_id, host, kind, owner, name, web_url)
+VALUES ('github.com/o/r', 'newbuild', 'github.com', 'github', 'o', 'r', 'https://github.com/o/r');
+```
+
+Then `POST /api/editor/builds/newbuild/snapshots` with status, verified and metrics. Until a snapshot exists the build has no status and no score. Benchmarks and images also need SQL (`benchmarks`, `images`).
+
+### Add a build to the seed file (fresh databases only)
+
+Add an entry to `projects` in `builds.json` with at least `id`, `name`, `author`, `vendor`, `os`, `status`, `verified`, `metrics`, `updated`, `url`; rebuild; re-seed. Existing databases ignore it.
+
+### Change the importer
+
+Edit `server/src/seed.rs`, add a test next to `parses_metrics` / `classifies_hosts`, run `cargo test`, then re-seed a scratch DB (`DATABASE_URL=sqlite:///tmp/t.db TRACKER=off cargo run`) and check `/api/builds?removed=true`.
+
+## Tests in `seed.rs`
+
+| Test | Checks |
+|---|---|
+| `parses_metrics` | `"85%"` -> 85, `"N/A"` -> None, `"27.3"` -> 27.3 |
+| `classifies_hosts` | github URL -> `github`; `git.leonida.now/leonida/mandy/releases` -> key `git.leonida.now/leonida/mandy`; `discord.gg` -> `untracked`; `slug("KLBF Lab") == "klbf-lab"` |
+
+## Gotchas / known inconsistencies
+
+- **JAXE loses AMD.** In `builds.json`, JAXE's `vendor` is the array `["nvidia", "amd"]`. `seed()` reads `p["vendor"].as_str()`, which is `None` for an array, so it falls back to `"nvidia"`. JAXE is seeded as NVIDIA-only and drops out of AMD filters and the AMD progress bar. `vendors()` only handles the strings `"both"` and `"nvidia+amd"`.
+- `benchmarks.source` is written as `'buildwatch'`, but the schema comment lists `lab | developer | community`.
+- `benchmarks.recorded_at` is the project's `updated` time, not when the benchmark was run.
+- Whiplash's URL is `#`, so it gets `repo_url` NULL and no `repos` row (not even `untracked`).
+- `oceanport.site/SpaYco/OceanDrive` is classified as `gitea` by `repo_ref`'s catch-all (see [tracker.md](tracker.md)).
+- If `pros`/`cons` were missing, `p["pros"].to_string()` would store the text `null` rather than `[]` (all current projects have them).
+- Two names for the same source: code strings say "actiVIty v1", research and `README.md` say "BuildWatch VI".
+- The research README says history was "rebuilt from 138 git commits"; the file contains 313 entries from 88 distinct commits (the rest of the 138 changed nothing score-related, presumably).
+
+## Related
+
+- [README.md](README.md), [history-and-events.md](history-and-events.md), [tracker.md](tracker.md), [estimator.md](estimator.md), [scoring.md](scoring.md)
+- [../backend/database.md](../backend/database.md), [../backend/config.md](../backend/config.md)
+- [../ops/local-dev.md](../ops/local-dev.md)

@@ -1,0 +1,187 @@
+# Scoring
+
+The actiVIty score: a weighted mean of five parts, with unmeasured parts dropped, a coverage figure, a confidence level and a label on every part saying where it came from.
+
+> Read this when: you change `server/src/score.rs`, change what the method page says, or need to explain why a build has the score (or no score) it has.
+
+## Key files
+
+| Path | What it does |
+|---|---|
+| `server/src/score.rs` | `WEIGHTS`, `TARGET_FPS`, `MIN_FRAMES_FOR_PACING`, `REFERENCE_GPU`, `Inputs`, `BenchInput`, `Part`, `Score`, `compute()`, `fmt_int()`, tests. |
+| `server/src/api.rs` | `inputs()` builds `Inputs` from a `SnapRow` + `BenchRow`; `summary()`, `ranked()`, `build_detail()` call `score::compute`; `method()` publishes the constants and hard-coded confidence texts; `bench_json()` adds `sample` and `referenceRig`. |
+| `web/src/lib/api.ts` | `Score`, `ScorePart`, `Basis`, `Confidence` types. |
+| `web/src/lib/format.ts` | `basisLabel()` (measured -> "Measured", rated -> "Tester rating", reported -> "Reported", null -> "Not measured"), `confidenceLabel()`. |
+| `web/src/lib/components/app/ScoreBreakdown.svelte`, `Confidence.svelte` | Render `score.parts` and `score.confidence`. |
+| `web/src/routes/method/+page.svelte` | "How scoring works" page, fed by `GET /api/method`. |
+
+## Where the inputs come from
+
+`api.rs` `inputs(snapshot, bench)`:
+
+| `Inputs` field | Source |
+|---|---|
+| `fps`, `stability`, `graphics`, `story` | newest `snapshots` row for the build (`fps` etc. are `REAL`, `NULL` = not measured) |
+| `verified` | `snapshots.verified` (1 = tested, 0 = estimated) |
+| `bench` | newest `benchmarks` row for the build (`ORDER BY recorded_at DESC, id DESC`): `avg_fps`, `total_frames`, `over50_ms`, `gpu` |
+
+The score is computed on every API request and never stored.
+
+## Constants
+
+```rust
+pub const TARGET_FPS: f64 = 30.0;
+pub const MIN_FRAMES_FOR_PACING: i64 = 1000;
+pub const REFERENCE_GPU: &str = "5060 Ti";
+```
+
+## The five parts
+
+| # | `key` | Label | Weight | Value (0-100, clamped) | `basis` | When `None` (not measured) |
+|---|---|---|---|---|---|---|
+| 1 | `performance` | Performance | 0.30 | `bench.avg_fps / 30 * 100` if a benchmark with `avg_fps` exists; else `fps / 30 * 100` | `measured` (benchmark) or `reported` (snapshot fps) | no benchmark `avg_fps` and no snapshot `fps` |
+| 2 | `pacing` | Frame pacing | 0.15 | `(1 - over50_ms / total_frames) * 100` | `measured` | no benchmark, `total_frames` or `over50_ms` missing, or `total_frames < 1000` |
+| 3 | `stability` | Stability | 0.25 | `stability` | `rated` | `stability` is NULL |
+| 4 | `graphics` | Graphics | 0.20 | `graphics` | `rated` | `graphics` is NULL |
+| 5 | `story` | Story progress | 0.10 | `story` | `reported` | `story` is NULL (BuildWatch "N/A") |
+
+Details:
+
+- Performance prefers the benchmark. If a benchmark row has `avg_fps`, the snapshot's `fps` is ignored for scoring.
+- Performance is capped at 100, so any build averaging 30 FPS or more scores 100 on this part. `benchmarks.target_fps` (often 60 in the data) is not used; the target is always `TARGET_FPS`.
+- Every part value is passed through `clamp100` (0..=100).
+- Each part also carries a human `note` string, e.g. `"640 of 13,499 frames took longer than 50 ms."` or `"Not measured: the log has 8 frames, fewer than 1,000."`. `fmt_int` adds thousands separators.
+
+### Provenance labels (`Part.basis`)
+
+| `basis` | Meaning | Used for | UI label (`basisLabel`) |
+|---|---|---|---|
+| `measured` | Read from a benchmark log | performance (from benchmark), pacing | Measured |
+| `rated` | A tester's judgement, 0-100 | stability, graphics | Tester rating |
+| `reported` | Stated by the tester or developer | performance (snapshot fps), story | Reported |
+| `null` | Not measured, left out | any part with no value | Not measured |
+
+## Combining: drop unmeasured parts, renormalise
+
+```rust
+sum  = Σ value_i * weight_i   over measured parts (unrounded values)
+wsum = Σ weight_i             over measured parts
+coverage = round(wsum * 100) / 100          // 2 decimals
+value    = if wsum >= 0.5 { Some(round(sum / wsum)) } else { None }
+```
+
+- Dividing by `wsum` renormalises: the measured parts share the missing weight in proportion to their own weights.
+- If less than half the weight is measured, `value` is `None` (no score). The 0.5 is a literal in `compute()`; `api.rs` `method()` publishes it separately as `minimumCoverage: 0.5`.
+- `coverage` is the share of weight measured (0.0 to 1.0).
+
+### Rounding
+
+| What | Rounding |
+|---|---|
+| `Score.value` | `f64::round` (half away from zero) to an integer, `i64` |
+| `Part.value` | 1 decimal: `(v * 10).round() / 10` (display only; the sum uses unrounded values) |
+| `Score.coverage` | 2 decimals |
+| `ScoreBreakdown.svelte` | shows `Math.round(p.value)%` |
+
+## Confidence
+
+```rust
+let pacing_measured = parts[1].value.is_some();
+if verified && pacing_measured && coverage >= 0.9 { "high" }
+else if verified && coverage >= 0.65             { "medium" }
+else                                             { "low" }
+```
+
+| Level | Needs |
+|---|---|
+| `high` | `verified`, pacing measured (benchmark with >= 1,000 frames and `over50_ms`), coverage >= 0.90 |
+| `medium` | `verified`, coverage >= 0.65 |
+| `low` | everything else (estimated builds always land here) |
+
+Coverage is compared after rounding to 2 decimals. This matters: the float sum of 0.30 + 0.15 + 0.25 + 0.20 is `0.8999999999999999`, which rounds to `0.9` and passes. If you compare unrounded `wsum`, all-but-story builds would drop to medium.
+
+Confidence is independent of `value`: a build can be `medium` or `low` with a score, and `low` with no score.
+
+## Benchmark comparability and the reference GPU
+
+- `REFERENCE_GPU = "5060 Ti"`. The reference rig is "NVIDIA RTX 5060 Ti 16GB, AMD Ryzen 5 7600X, 32 GB RAM, Xbox Series X profile" (`builds.json` `siteConstants.testRigPrimary`, published by `/api/method` as `testRigs.primary`).
+- In `compute()`: if `bench.gpu` is empty/NULL **or** contains `"5060 Ti"`, the performance note is `"{fps} FPS average in the benchmark log."`; otherwise the note says it was measured on another card and "is not directly comparable". This only changes the note. The score still uses the FPS.
+- In `api.rs` (`bench_json`, `summary`): `referenceRig = gpu.contains("5060 Ti")`, and `false` when `gpu` is NULL. The build page uses this flag.
+- `bench_json` also adds `sample`: `"full"` if `total_frames >= 1000`, `"small"` if > 0, else `"none"`.
+- The match is a case-sensitive substring test.
+
+## Worked example: larpcity (seed data)
+
+Inputs (newest snapshot + benchmark from `builds.json`): `fps 28`, `stability 85`, `graphics 90`, `story NULL` ("N/A"), `verified true`; benchmark `avg_fps 28.0`, `total_frames 13499`, `over50_ms 640`, `gpu "NVIDIA RTX 5060 Ti 16GB"`.
+
+| Part | Value | Basis | Weight | value x weight |
+|---|---|---|---|---|
+| performance | 28.0 / 30 x 100 = 93.333 (shown 93.3) | measured | 0.30 | 28.000 |
+| pacing | (1 - 640/13499) x 100 = 95.259 (shown 95.3) | measured | 0.15 | 14.289 |
+| stability | 85 | rated | 0.25 | 21.250 |
+| graphics | 90 | rated | 0.20 | 18.000 |
+| story | not measured | null | (0.10 dropped) | - |
+
+- `sum = 81.539`, `wsum = 0.9` -> `81.539 / 0.9 = 90.60` -> **value 91**.
+- `coverage = 0.9`.
+- verified, pacing measured, coverage >= 0.9 -> **confidence high**.
+- BuildWatch's hand-typed score for the same build was 93 (`reportedScore`).
+
+## Ranking (api.rs `ranked`)
+
+Builds are sorted by: not retired first, then `score.value` descending (no score sorts as -1), then `coverage` descending, then `name` ascending. `rank` (1, 2, ...) is assigned only to non-retired builds with a score.
+
+`scoreDelta` in `summary()`: walking history backwards, the difference between the current derived score and the first earlier snapshot whose derived score differs (or `null` if either is `None`).
+
+## Tests in `score.rs`
+
+Run with `cargo test` in `server/`.
+
+| Test | Checks |
+|---|---|
+| `leaves_out_unmeasured_parts` | fps 15, stability 80, graphics 90, no story, verified, no bench -> value 71, coverage 0.75, confidence medium. |
+| `small_logs_do_not_count_for_pacing` | benchmark with 8 frames -> pacing part `value` is `None`. |
+| `too_little_data_gives_no_score` | only stability + story (0.35 weight), not verified -> value `None`, confidence low. |
+| `formats_thousands` | `fmt_int(13499) == "13,499"`, `fmt_int(999) == "999"`. |
+
+## How to change the scoring
+
+1. Edit `WEIGHTS` (key, label, weight, `how` text) or the constants in `server/src/score.rs`. Keep weights summing to 1.0, or coverage stops meaning "share of weight".
+2. If you add or reorder parts, `compute()` zips the parts vector with `WEIGHTS` by position, and confidence reads `parts[1]` as pacing. Update both. Also update the `ScorePart.key` union in `web/src/lib/api.ts`.
+3. Update the hard-coded texts in `api.rs` `method()` (`confidence.high/medium/low`, `minimumCoverage`). They are not derived from `score.rs`.
+4. Update `README.md` ("Five weighted parts (performance 30% ...)").
+5. Add or adjust tests in `score.rs`, run `cargo test`.
+6. Check `/method` and a build page in the browser. Remember every historical `derivedScore` changes too.
+
+## Method page vs `score.rs`
+
+Checked `web/src/routes/method/+page.svelte` (and the texts `api.rs` `method()` feeds it) against `score.rs`:
+
+| Method page says | Code does | Verdict |
+|---|---|---|
+| Weights and "how" text per part | Rendered straight from `score::WEIGHTS` | Matches |
+| "If a build has no frame-time log, frame pacing is left out and the other four parts share its weight." | Pacing is also left out when the log has fewer than 1,000 frames or no `over50_ms`. | Incomplete, not wrong (the footer line does mention the 1,000-frame minimum) |
+| "If less than 50% of the weight is measured, the build gets no score" | `wsum >= 0.5` in `compute()`; 50% comes from `api.rs` `minimumCoverage` literal | Matches, but two separate literals |
+| High: "Verified by a tester, frame-time log with at least 1,000 frames, and 90% or more of the weight measured." | Same, using coverage rounded to 2 decimals | Matches |
+| Medium: "Verified by a tester and at least 65% of the weight measured." | Same | Matches |
+| Low: "Estimated, or too little measured to lean on." | Same | Matches |
+| "FPS from any card other than the 5060 Ti reference rig is marked" | `compute()` treats a benchmark with no GPU recorded as comparable (no mark in the note), while `api.rs` `referenceRig` is `false` for it | Inconsistent between score.rs and api.rs for NULL GPU |
+| Labels Measured / Tester rating / Reported / Not measured | `basis` values `measured` / `rated` / `reported` / `null` | Matches |
+| "Commits, releases, tags and forks come straight from the GitHub and Gitea APIs. They are shown, never scored." | Never scored: true. Tags are only fetched from GitHub, not Gitea. | Minor mismatch (tracker, not score) |
+| "What we dropped: the release-date countdown and the 'playable by' prediction" | Home page still renders `PlayablePrediction.svelte` with both countdowns | Disagrees (front end, not score) |
+
+## Gotchas / known inconsistencies
+
+- **Editor FPS is ignored when a benchmark exists.** Performance uses `bench.avg_fps` if present, and there is no API to add benchmarks, so `POST /api/editor/builds/{id}/snapshots` with a new `fps` does not move performance for benchmarked builds. The `README.md` example (`darner`, `fps: 19.2`) is exactly this case: Darner's score keeps using the benchmark's 17.1.
+- **Historical derived scores use today's benchmark.** `build_detail` and `summary` compute every history row with the build's newest benchmark, not the benchmark that existed at that time.
+- `fps` from the editor API is not range-checked (stability/graphics/story are checked 0-100); clamping keeps the part in 0-100 anyway.
+- `TARGET_FPS = 30` caps performance at 100, so builds above 30 FPS are not separated by performance.
+- `benchmarks.target_fps` is stored but unused by scoring.
+- `snapshots.status` is not an input to the score.
+
+## Related
+
+- [README.md](README.md), [history-and-events.md](history-and-events.md), [seed-data.md](seed-data.md), [estimator.md](estimator.md)
+- [../backend/api.md](../backend/api.md), [../backend/database.md](../backend/database.md)
+- [../frontend/routes.md](../frontend/routes.md), [../frontend/components.md](../frontend/components.md)
+- [../glossary.md](../glossary.md)

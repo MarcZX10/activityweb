@@ -1,0 +1,230 @@
+# Database
+
+The SQLite schema in `server/migrations/0001_init.sql`, table by table, with which code writes and reads each table.
+
+> Read this when: you query or change the schema, add a migration, debug data on a live server, or set up backups.
+
+## Key files
+
+| Path | What it does |
+|---|---|
+| `server/migrations/0001_init.sql` | The only migration: all 10 tables and 4 indexes. |
+| `server/src/main.rs` | Opens the DB (WAL, foreign keys, busy timeout) and runs `sqlx::migrate!`. |
+| `server/src/seed.rs` | Fills `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `meta` on first start. |
+| `server/src/tracker.rs` | Writes `repos` status, `repo_stats`, `events`, `http_cache`, `tracker_runs`. |
+| `server/src/api.rs` | Reads everything; the editor API inserts `snapshots` and bumps `builds.updated_at`. |
+
+## Engine settings
+
+Set in `main.rs` on every connection: `create_if_missing(true)`, `journal_mode = WAL`, `foreign_keys = ON`, `busy_timeout = 5s`, pool of 8. The file is `DATABASE_URL` (default `sqlite://activity.db` in the working directory). WAL creates `activity.db-wal` and `activity.db-shm` next to it.
+
+Types: SQLite has no date type. All times are `TEXT` in UTC RFC 3339 (`2026-12-07T17:39:00Z`), written by `seed::to_utc` or `Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true)`, so string comparison and `ORDER BY` sort chronologically. Booleans are `INTEGER` 0/1. JSON is stored as `TEXT`.
+
+## Relationships
+
+```mermaid
+erDiagram
+    builds ||--o{ snapshots : "build_id"
+    builds ||--o{ benchmarks : "build_id"
+    builds ||--o{ images : "build_id"
+    builds |o--o| repos : "repos.build_id (nullable)"
+    repos ||--o{ repo_stats : "repo_key"
+    repos ||--o{ events : "repo_key"
+```
+
+`http_cache`, `tracker_runs` and `meta` stand alone. No foreign key has `ON DELETE`; nothing in the code deletes rows.
+
+## Tables
+
+### `builds`
+
+One row per build (community PC port). Primary key is a stable slug.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | TEXT PK | Slug, e.g. `larpcity`. From BuildWatch `id`, or `seed::slug(name)` for removed builds. |
+| `name`, `author` | TEXT NOT NULL | |
+| `avatar_url` | TEXT | Normalised by `seed::avatar`. |
+| `vendors` | TEXT NOT NULL | JSON array, `["nvidia"]`, `["amd"]` or `["nvidia","amd"]`. |
+| `os` | TEXT NOT NULL | `windows` or `linux`. |
+| `repo_url`, `releases_url`, `repo_host` | TEXT | `repo_url` NULL when private. |
+| `summary`, `details` | TEXT NOT NULL DEFAULT `''` | |
+| `pros`, `cons` | TEXT NOT NULL DEFAULT `'[]'` | JSON arrays of strings. |
+| `low_end_score`, `low_end_rank` | INTEGER | BuildWatch's hand-ranked low-end list. |
+| `origin` | TEXT NOT NULL DEFAULT `'buildwatch-import'` | Only value used today. |
+| `created_at` | TEXT NOT NULL | Time of the oldest history entry. |
+| `updated_at` | TEXT NOT NULL | Last change to the build's own data; bumped by the editor API. |
+| `removed_at`, `removed_note` | TEXT | Set = retired. Builds are never deleted. |
+
+Writes: `seed::seed` (INSERT, active and retired), `api::add_snapshot` (UPDATE `updated_at`). Reads: `api::load_world` (`SELECT *` into `BuildRow`), `overview` (retired count), `activity` (names), `sync_state` (join), `add_snapshot` (existence).
+
+### `snapshots`
+
+Every change to a build's reported state. The newest row (by `recorded_at, id`) is the current state. Append-only.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | |
+| `build_id` | TEXT NOT NULL FK `builds(id)` | |
+| `recorded_at` | TEXT NOT NULL | |
+| `source` | TEXT NOT NULL | `buildwatch-import` (seed) or `editor` (API). Schema comment also lists `benchmark`, not used by code. |
+| `source_ref` | TEXT | websiteport commit sha for imported history. |
+| `editor`, `reason` | TEXT | Who and why. Editor API requires both; import sets `reason` to "Imported from actiVIty v1 ..." text. |
+| `reported_score` | INTEGER | BuildWatch's hand-typed score, reference only (not used in `score::compute`). |
+| `status` | TEXT NOT NULL | `Playable`, `In-Game`, `Boots`, `Menus`, `Not Booting`, `Private`. |
+| `verified` | INTEGER NOT NULL | 1 = tested by the lab, 0 = estimated. |
+| `fps`, `stability`, `graphics`, `story` | REAL | NULL = not measured. Score inputs. |
+
+Index: `snapshots_build (build_id, recorded_at)`.
+Writes: `seed::insert_snapshot`, `api::add_snapshot`. Reads: `api::load_world` (all rows).
+
+### `benchmarks`
+
+One normalised schema for all benchmark runs; raw extra structure in `detail`. The newest row per build feeds the score.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | |
+| `build_id` | TEXT NOT NULL FK | |
+| `recorded_at` | TEXT NOT NULL | |
+| `source` | TEXT NOT NULL | Seed writes `buildwatch`. Schema comment says `lab | developer | community`. |
+| `title`, `verdict` | TEXT | |
+| `gpu`, `cpu`, `ram`, `resolution`, `upscaling`, `frame_gen`, `ray_tracing`, `console_profile` | TEXT | Rig and settings. `gpu` containing `5060 Ti` = reference rig. |
+| `target_fps`, `avg_fps`, `median_fps`, `low1_fps`, `low01_fps`, `min_fps`, `max_fps` | REAL | FPS figures. |
+| `total_frames` | INTEGER | Frame-time log size; >= 1000 needed for pacing. |
+| `median_ms`, `p90_ms`, `p95_ms`, `p99_ms`, `longest_ms` | REAL | Frame times. |
+| `over50_ms`, `over100_ms` | INTEGER | Frame counts over the threshold. |
+| `duration`, `note` | TEXT | |
+| `detail` | TEXT NOT NULL DEFAULT `'{}'` | JSON: `performance`, `vramGrowth`, `memory`, `memoryTables`, `frameTimeSubtitle`, `specs`. |
+
+Index: `benchmarks_build (build_id, recorded_at)`.
+Writes: `seed::insert_benchmark` only (no API writes benchmarks). Reads: `api::load_world` (latest per build), `api::build_detail` (all).
+
+### `images`
+
+| Column | Type | Notes |
+|---|---|---|
+| `build_id` | TEXT NOT NULL FK | PK part 1 |
+| `position` | INTEGER NOT NULL | PK part 2, display order |
+| `url` | TEXT NOT NULL | Only `http...` URLs are imported. |
+| `caption` | TEXT | |
+
+Writes: seed. Reads: `load_world` (count), `build_detail` (list).
+
+### `repos`
+
+Source repositories the tracker watches. At most one per build (the API assumes this).
+
+| Column | Type | Notes |
+|---|---|---|
+| `key` | TEXT PK | `host/owner/name`, e.g. `github.com/owner/name`. For untracked hosts, `host/<rest of path>`. Not changed when the repo is renamed. |
+| `build_id` | TEXT FK, nullable | |
+| `host` | TEXT NOT NULL | |
+| `kind` | TEXT NOT NULL | `github`, `gitea` (any other host with owner/name, includes Forgejo) or `untracked`. |
+| `owner`, `name`, `web_url` | TEXT NOT NULL | Updated by the tracker when GitHub reports a rename. |
+| `untracked_reason` | TEXT | Shown to users for `untracked`. |
+| `last_checked_at`, `last_ok_at`, `last_error` | TEXT | Per tracker run. `last_ok_at` NULL = never synced (first run marks tags as baseline). |
+| `unavailable_status` | INTEGER | 404 / 451 when the repo went away; reset to NULL when it answers again. |
+
+Writes: `seed::insert_repo` (INSERT OR IGNORE, so a second build pointing at the same repo gets none), `tracker` (UPDATEs). Reads: `tracker::run_once` (`kind != 'untracked'`), `api::load_world`, `activity`, `sync_state`.
+
+### `repo_stats`
+
+Point-in-time repo numbers. A row is only added when stars/forks/issues/watchers/pushed_at differ from the previous row.
+
+| Column | Type | Notes |
+|---|---|---|
+| `repo_key` | TEXT NOT NULL FK `repos(key)` | PK part 1 |
+| `observed_at` | TEXT NOT NULL | PK part 2 |
+| `stars`, `forks`, `open_issues`, `watchers` | INTEGER | |
+| `size_kb` | INTEGER | Written, never read by the API. |
+| `default_branch` | TEXT | Written, never read by the API. |
+| `pushed_at` | TEXT | GitHub `pushed_at`, or Gitea `updated_at`. |
+
+Writes: `tracker::record_stats` (INSERT OR IGNORE). Reads: `load_world` (latest), `build_detail` (all).
+
+### `events`
+
+Repo activity: commits, releases, tags, forks. Insert-only, de-duplicated by `id`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | TEXT PK | Stable per source: `<repo_key>:commit:<sha>`, `:release:<id>`, `:tag:<name>:<sha>`, `:fork:<id>`. |
+| `repo_key` | TEXT NOT NULL FK | |
+| `kind` | TEXT NOT NULL | `commit`, `release`, `tag`, `fork`. |
+| `actor`, `title`, `body`, `url` | TEXT | `title` NOT NULL. `body` capped at 600 chars. |
+| `created_at` | TEXT NOT NULL | When it happened at the source. For tags: first-seen time. |
+| `seen_at` | TEXT NOT NULL | When the tracker first saw it. |
+| `time_is_estimate` | INTEGER NOT NULL DEFAULT 0 | 1 for tags (no date available). |
+| `baseline` | INTEGER NOT NULL DEFAULT 0 | 1 = existed before tracking began; kept but every API query filters `baseline=0`. Only tags found on a repo's first run are marked. |
+
+Indexes: `events_created (created_at DESC)`, `events_repo (repo_key, created_at DESC)`.
+Writes: `tracker::insert_events` (INSERT OR IGNORE). Reads: `api::load_world`, `overview`, `build_detail`, `activity`. Details: [../tracking/history-and-events.md](../tracking/history-and-events.md).
+
+### `http_cache`
+
+| Column | Type | Notes |
+|---|---|---|
+| `url` | TEXT PK | Full request URL. |
+| `etag` | TEXT | Sent back as `If-None-Match`. |
+| `updated_at` | TEXT NOT NULL | |
+
+Writes/reads: `tracker::Tracker::get` only. Safe to empty: the next run refetches everything.
+
+### `tracker_runs`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | |
+| `started_at` | TEXT NOT NULL | Inserted at run start. |
+| `finished_at` | TEXT | NULL while running (or if the run crashed). |
+| `repos_checked`, `events_added` | INTEGER NOT NULL DEFAULT 0 | |
+| `errors` | TEXT NOT NULL DEFAULT `'[]'` | JSON array of `"<repo_key>: <message>"`. |
+
+Writes: `tracker::run_once`. Reads: `api::sync_state` (newest finished row).
+
+### `meta`
+
+Key/value. Keys in use: `seeded_from` (`Traizeryt/websiteport@<7-char sha>`), `seeded_at`. Written by `seed::seed`; `seeded_from` read by `sync_state`.
+
+## Append-only conventions
+
+- History tables are `snapshots`, `benchmarks`, `repo_stats`, `events`, `tracker_runs`. Code only INSERTs into them (plus `tracker_runs` finishing its own row). A change to a build is a new `snapshots` row with `source`, `editor`, `reason`, never an UPDATE.
+- Builds are retired (`removed_at`, `removed_note`), never deleted. No code currently retires a build after the seed; do it with a manual SQL UPDATE or add an editor endpoint.
+- Scores are derived on read (`score::compute`), never stored, so changing the formula re-scores all history.
+- `INSERT OR IGNORE` + stable ids make tracker runs idempotent.
+- Mutable state lives only in `builds` (descriptive fields, `updated_at`), `repos` (sync status, rename), `http_cache`, `meta`.
+
+## Backup and inspection
+
+- WAL mode: the live data may sit in `activity.db-wal` until a checkpoint. Copying only `activity.db` while the server runs can miss recent writes or catch a torn file. Use one of:
+  - `sqlite3 /var/lib/activity/activity.db ".backup '/backups/activity-$(date +%F).db'"`
+  - `sqlite3 /var/lib/activity/activity.db "VACUUM INTO '/backups/activity.db'"`
+  - or stop the service, then copy `activity.db` (plus `-wal`/`-shm` if present).
+- Restoring: stop the server, replace the file, remove stale `-wal`/`-shm`, start. Migrations run on start.
+- Reset to a fresh seed: stop the server, delete the DB file(s), start. `seed_if_empty` reimports `builds.json`. Tracker history (events, stats) is lost.
+- Inspect: `sqlite3 activity.db` then e.g. `SELECT * FROM tracker_runs ORDER BY id DESC LIMIT 5;`.
+
+## How to change the schema
+
+1. Add `server/migrations/0002_<name>.sql`. Do not edit `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
+2. Backfill existing rows inside the migration if needed; the seed only runs on an empty `builds` table.
+3. Update the writers (`seed.rs`, `tracker.rs`, `api.rs`) and the row structs in `api.rs` if the API should expose the column.
+4. `cargo build && cargo run` against a copy of a real DB to check the migration applies; `cargo test`.
+5. Update this file and [api.md](api.md).
+
+## Gotchas / known inconsistencies
+
+- `benchmarks.source` comment says `lab | developer | community`; the seed writes `buildwatch`.
+- `snapshots.source` comment lists `benchmark`; nothing writes it.
+- `README.md` says SQLite "backs up by copying one file". With WAL that is only safe after a checkpoint or with the server stopped; prefer `.backup`.
+- `repos.key` keeps the original owner/name after a GitHub rename, while `owner`/`name`/`web_url` change.
+- Tag events get `created_at = now()` at first sight, so on a repo's later runs a newly seen old tag appears as fresh activity (flagged with `time_is_estimate=1`).
+
+## Related
+
+- [README.md](README.md) - server overview and adding a migration
+- [api.md](api.md) - which endpoint reads which table
+- [config.md](config.md) - `DATABASE_URL`
+- [../tracking/tracker.md](../tracking/tracker.md), [../tracking/history-and-events.md](../tracking/history-and-events.md), [../tracking/seed-data.md](../tracking/seed-data.md), [../tracking/scoring.md](../tracking/scoring.md)
+- [../ops/deploy.md](../ops/deploy.md)

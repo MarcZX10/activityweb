@@ -1,0 +1,74 @@
+# actiVIty: agent entry map
+
+actiVIty tracks community GTA VI PC port builds: who is ahead, why, and what changed. It is a rebuild of BuildWatch VI ("actiVIty v1" in some code) with worked-out scores, kept history and live repo tracking, styled with NCF's Mesh & Grain design system.
+
+Start here, then open the one doc for the area you are touching. Full index: [`docs/README.md`](docs/README.md).
+
+## The repo in one table
+
+| Path | What it is | Docs |
+|---|---|---|
+| `web/` | SvelteKit (Svelte 5 runes) + TypeScript + Tailwind v4 + shadcn-svelte/bits-ui. Client-only static app (`ssr = false`), built to `web/build`. Motion + GSAP for animation. | [`docs/frontend/`](docs/frontend/README.md) |
+| `web/src/lib/ncf-mesh/`, `web/src/app.css` | The site's copy of the design tokens, mesh classes, Tailwind theme, fonts. | [`docs/design/`](docs/design/README.md) |
+| `design/ncf-mesh/` | Vendored NCF Mesh & Grain reference (`RULES.md`, `knowledge/`, `index/`). **Read only.** | [`docs/design/ncf-mesh-reference.md`](docs/design/ncf-mesh-reference.md) |
+| `server/` | Rust + Axum + sqlx + SQLite (WAL). One binary: API, tracker, X/Discord pollers, and serves `web/build`. | [`docs/backend/`](docs/backend/README.md) |
+| `server/src/score.rs`, `tracker.rs`, `seed.rs`, `news.rs`, `discord.rs` | Scoring formula, GitHub/Gitea tracker, seed import, X feed, Discord banner. | [`docs/tracking/`](docs/tracking/README.md) |
+| `research/buildwatch/` | Seed data (`builds.json`) and estimator model (`estimator-model.json`). Compiled into the binary. | [`docs/tracking/seed-data.md`](docs/tracking/seed-data.md) |
+| `brand/` | Discord icon (SVG/PNG). | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
+| `web/scripts/build-preview.sh` | Fully static preview build with snapshot data. | [`docs/ops/preview-build.md`](docs/ops/preview-build.md) |
+
+## Where to look for...
+
+| Task | Read |
+|---|---|
+| Add or change a page | [`docs/frontend/routes.md`](docs/frontend/routes.md), [`docs/frontend/README.md`](docs/frontend/README.md) |
+| Add or change a component | [`docs/frontend/components.md`](docs/frontend/components.md), [`docs/design/ui-patterns.md`](docs/design/ui-patterns.md) |
+| Colours, type, spacing, dark/light | [`docs/design/tokens-and-theming.md`](docs/design/tokens-and-theming.md) |
+| UI copy / wording | [`docs/design/ui-patterns.md`](docs/design/ui-patterns.md) (writing rules) |
+| Animation | [`docs/frontend/motion.md`](docs/frontend/motion.md) |
+| API types / fetching | [`docs/frontend/data-and-state.md`](docs/frontend/data-and-state.md), [`docs/backend/api.md`](docs/backend/api.md) |
+| Add an endpoint | [`docs/backend/README.md`](docs/backend/README.md), [`docs/backend/api.md`](docs/backend/api.md) |
+| Database schema / migration | [`docs/backend/database.md`](docs/backend/database.md) |
+| Env vars | [`docs/backend/config.md`](docs/backend/config.md) |
+| How scores are computed | [`docs/tracking/scoring.md`](docs/tracking/scoring.md) |
+| Repo tracking (GitHub/Gitea) | [`docs/tracking/tracker.md`](docs/tracking/tracker.md) |
+| History, activity feed | [`docs/tracking/history-and-events.md`](docs/tracking/history-and-events.md) |
+| Hardware estimator, countdown | [`docs/tracking/estimator.md`](docs/tracking/estimator.md) |
+| X posts / Discord banner | [`docs/tracking/x-feed.md`](docs/tracking/x-feed.md), [`docs/tracking/discord-banner.md`](docs/tracking/discord-banner.md) |
+| Run locally, checks before pushing | [`docs/ops/local-dev.md`](docs/ops/local-dev.md) |
+| Deploy (OCI + nginx, planned) | [`docs/ops/deploy.md`](docs/ops/deploy.md) |
+| Name, logo, icons, OG images | [`docs/ops/brand-assets.md`](docs/ops/brand-assets.md) |
+| Known bugs and doc/code mismatches | [`docs/known-issues.md`](docs/known-issues.md) |
+| Terms (snapshot, coverage, baseline...) | [`docs/glossary.md`](docs/glossary.md) |
+| How the pieces fit together | [`docs/architecture.md`](docs/architecture.md) |
+
+## Rules that bite if you skip them
+
+- **The name is `actiVIty`**, capital VI, everywhere visible. The wordmark is live text in `LogoMark.svelte`, not an image.
+- **Never edit `design/ncf-mesh/`**. It is a vendored snapshot. Token values in `web/src/lib/ncf-mesh/` are generated upstream; don't hand-edit them either.
+- **Colours only from tokens/utilities** (`bg-panel`, `text-text-2`, `border-line`, mesh classes). No hex, no Tailwind palette colours, no home-made gradients. Cards are flat with a 1px line border. Sentence case. Motion 100-300 ms, ease-out, respects reduced motion. Details: [`docs/design/README.md`](docs/design/README.md).
+- **Svelte 5 runes only** (`$props`, `$state`, `$derived`, `$effect`, snippets, `onclick=`). Imports use the `#lib/...` alias with `.js` extensions on `.ts` files, not `$lib`.
+- **Navigate with `navigate()` from `#lib/nav.js`, never `goto()`**, or the hash-routed preview build breaks. All fetches go through `api()` in `web/src/lib/api.ts`.
+- **Scores are never stored.** `api.rs` calls `score::compute` on every request from the newest snapshot + newest benchmark. Changing `score.rs` changes every current and historical score. Keep `/method` page text in step with `score.rs`.
+- **History is append-only.** Insert new `snapshots`/`events`/`repo_stats` rows; never update or delete. Retire builds via `removed_at`.
+- **Never edit `server/migrations/0001_init.sql`.** Add `0002_*.sql`; sqlx checksums applied migrations.
+- **`builds.json` and `estimator-model.json` are compiled in** (`include_str!`). Edits need a rebuild, and the seed only runs on an empty `builds` table.
+- **No `.env` loading.** Set env vars in the shell / systemd unit. `TRACKER=off` also stops the X and Discord pollers.
+
+## Commands
+
+```sh
+cd web && pnpm install && pnpm dev     # 5173, proxies /api to 8080
+cd web && pnpm check && pnpm build     # svelte-check + TS; writes web/build
+cd server && TRACKER=off cargo run     # API + serves web/build on 127.0.0.1:8080
+cd server && cargo test                # score.rs and seed.rs unit tests
+cd server && cargo run --release -- sync   # one tracker run, then exit
+```
+
+There is no CI. Run `pnpm check`, `pnpm build` and `cargo test` before pushing.
+
+## Working in this repo
+
+- Direct pushes to `main` are allowed for this project.
+- Several agent sessions may edit `web/` at once: pull before you start, keep diffs focused.
+- When you change behaviour covered by a doc in `docs/`, update that doc in the same commit. Describe code by path and symbol name, not line numbers.

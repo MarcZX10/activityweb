@@ -1,0 +1,87 @@
+# Operations overview
+
+How actiVIty is built, run, previewed and deployed, plus where the brand assets live.
+
+> Read this when: you need to build or run the app, ship it to a server, produce the static preview, or touch the logo, favicon or social images.
+
+## Key files
+
+| Path | What it does |
+|---|---|
+| `README.md` | Top-level run/config/API notes, including a short "Deploying (Oracle Cloud)" section. |
+| `web/package.json` | Front-end scripts: `dev`, `build`, `preview`, `check`, `check:watch`. |
+| `web/vite.config.ts` | SvelteKit + adapter-static config, `PREVIEW=1` switch, dev proxy `/api -> http://127.0.0.1:8080`. There is no `svelte.config.*`; all SvelteKit options live here. |
+| `web/scripts/build-preview.sh` | Builds the self-contained static preview into `web/build-preview/`. |
+| `web/src/lib/page-options.ts` / `page-options.preview.ts` | Page options for the normal build (`ssr = false`, `prerender = false`) and the empty stand-in used by the preview build. |
+| `server/src/main.rs` | Server entry: reads env vars, opens/migrates/seeds SQLite, starts tracker/news/discord loops, serves `/api` and the SPA from `WEB_DIR`, binds `BIND`. |
+| `server/.env.example` | Example production environment. |
+| `server/Cargo.toml` | Crate `activity-server`, edition 2024. Binary: `server/target/release/activity-server`. |
+| `server/migrations/0001_init.sql` | Schema, embedded in the binary by `sqlx::migrate!`. |
+| `research/buildwatch/builds.json` | Seed data, embedded in the binary by `include_str!` in `server/src/seed.rs`. |
+| `brand/` | Discord server icon (`discord-icon.svg`, `discord-icon.png`). |
+| `web/static/` | `favicon.svg`, `robots.txt` (allow all). |
+| `.gitignore` | Ignores `server/target/`, `*.db`, `*.db-shm`, `*.db-wal`, `web/build/`, `web/build-preview/`, `.env*` (except `.env.example`). |
+
+## Shape of the system
+
+```
+browser ──> (nginx, planned) ──> activity-server (127.0.0.1:8080)
+                                   ├── /api/*         JSON API (server/src/api.rs)
+                                   ├── everything else  static files from WEB_DIR, falling back to index.html
+                                   ├── tracker loop     GitHub/Gitea polling every POLL_SECONDS
+                                   ├── news loop        X API every X_POLL_SECONDS (only with X_BEARER_TOKEN)
+                                   ├── discord loop     public invite endpoint every 1800 s
+                                   └── SQLite file      DATABASE_URL, WAL mode
+```
+
+- Production is **one Rust binary plus one folder of static files** (`web/build`) plus **one SQLite file** (and its `-wal`/`-shm` siblings).
+- Migrations and seed data are compiled into the binary, so the server host does not need the repo checkout.
+- The front end is a client-only SPA (`ssr = false`, adapter-static with `fallback: 'index.html'`). There is no Node process in production.
+- The preview build is a second, fully static variant: hash routing plus a JSON snapshot of the API. See [preview-build.md](preview-build.md).
+
+## Build and run, in one screen
+
+```sh
+cd web && pnpm install && pnpm build          # -> web/build
+cd ../server && cargo run --release           # -> http://127.0.0.1:8080, seeds activity.db on first start
+cargo run --release -- sync                   # one tracker run, then exit
+```
+
+Front-end work: `pnpm dev` in `web/` (port 5173) with the server running on 8080. Details in [local-dev.md](local-dev.md).
+
+## Files in this folder
+
+| File | Covers |
+|---|---|
+| [local-dev.md](local-dev.md) | Toolchain, first run, dev loop and proxy, pre-push checks, common failures. |
+| [preview-build.md](preview-build.md) | `build-preview.sh`, how the preview differs, hosting it, screenshots. |
+| [deploy.md](deploy.md) | Production shape, env vars, the planned OCI VM + nginx + systemd setup, backups, upgrades. |
+| [brand-assets.md](brand-assets.md) | The actiVIty name and wordmark, the AV mark, favicon, Discord icon, OG images, NCF brand assets and licences. |
+
+## Assets outside the repo
+
+The project's shared folder `/mnt/project-files/` (network mount, read only for agents) holds assets that are **not** in git:
+
+- `/mnt/project-files/brand/og/og-*.png`: Open Graph images, 1200x630, one per page (`og-home`, `og-builds`, `og-build-detail`, `og-activity`, `og-compare`, `og-estimate`, `og-method`, `og-error`). Nothing in the repo references them yet.
+- `/mnt/project-files/brand/discord-icon.{svg,png}`: copies of `brand/`.
+- `/mnt/project-files/activity/screenshots/`: `overview-dark.png`, `build-detail-light.png` (2880x2000).
+
+See [brand-assets.md](brand-assets.md).
+
+## Gotchas / known inconsistencies
+
+- The binary does **not** load a `.env` file (no `dotenv` crate). `server/.env.example` says "Copy to .env ... or set these in the systemd unit"; only the second works unless you export the variables yourself (or use systemd `EnvironmentFile=`).
+- `server/.env.example` lists only `BIND`, `DATABASE_URL`, `WEB_DIR`, `GITHUB_TOKEN`, `POLL_SECONDS`, `EDITOR_TOKEN`, `TRACKER`, `RUST_LOG`. The server also reads `X_BEARER_TOKEN`, `X_HANDLES`, `X_POLL_SECONDS` and `DISCORD_INVITE` (documented in the top-level `README.md`).
+- `TRACKER=off` disables all three background loops (tracker, X news, Discord), not only the repo tracker (`tracker_enabled` gates all of them in `server/src/main.rs`).
+- nginx/OCI deployment is described in prose only; no nginx config, systemd unit or deploy script is in the repo.
+
+## Related
+
+- [local-dev.md](local-dev.md)
+- [preview-build.md](preview-build.md)
+- [deploy.md](deploy.md)
+- [brand-assets.md](brand-assets.md)
+- [../README.md](../README.md)
+- [../architecture.md](../architecture.md)
+- [../backend/config.md](../backend/config.md)
+- [../frontend/README.md](../frontend/README.md)
