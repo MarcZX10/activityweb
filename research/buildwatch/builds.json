@@ -10203,407 +10203,408 @@
       "id": "luna",
       "name": "Luna",
       "author": "",
-      "score": 47,
+      "score": 67,
       "status": "Playable",
       "vendor": "nvidia",
       "os": "windows",
       "verified": true,
       "url": "#",
-      "updated": "2026-12-08T04:30:00Z",
-      "desc": "Luna v2026.12.08 on the 8 Dec bench: 12.4 FPS on Series S with ray tracing on; it lost the GPU in 3 of 6 runs.",
-      "details": "Luna v2026.12.08 benched on 8 Dec on a RTX 5050 Laptop GPU 8 GB, Ryzen 7 260, 31 GB RAM, under the new rules: hardware ray tracing on, Series S and Series X, plus a ray-tracing-off pass. Series S: prologue crashed after 65 s at about 1 FPS (GPU device removed), open world 14.4 FPS; ray tracing off 17.2 FPS. Series X: crashed in the prologue (13 s) and the open world (231 s, 8.3 FPS); ray tracing off 11.1 FPS. Every crash was with ray tracing on. The score uses Series S.",
+      "updated": "2026-12-08T05:10:00Z",
+      "desc": "Luna v2026.12.08: 17.2 FPS on Series S with ray tracing off and no crashes; with hardware ray tracing on it lost the GPU in 3 of 6 runs.",
+      "details": "Luna v2026.12.08 benched on 8 Dec on a RTX 5050 Laptop GPU 8 GB, Ryzen 7 260, 31 GB RAM, on Series S and Series X. The score uses the Series S open world with ray tracing off (17.2 FPS, no freezes or crashes; Series X 11.1 FPS). With hardware ray tracing on, Series S ran 14.4 FPS in the open world but the prologue crashed after 65 s, and Series X crashed twice. Every crash was with ray tracing on.",
       "metrics": {
         "story": "N/A",
-        "stability": "45%",
-        "graphics": "80%",
-        "fps": "12.4"
+        "stability": "92%",
+        "graphics": "90%",
+        "fps": "17.2"
       },
       "pros": [
-        "With ray tracing off it runs without crashes: 17.2 FPS open world on Series S, 11.1 on Series X",
-        "Open world on Series S held the full 300 s with ray tracing on"
+        "No crashes with ray tracing off: 17.2 FPS open world on Series S, 11.1 on Series X",
+        "Clean, detailed picture with ray tracing off, best at Series X's 1440p",
+        "Hardware ray tracing switch (VICTORY_HW_RT)"
       ],
       "cons": [
-        "Lost the GPU (0x887A0005) in 3 of 6 measured runs, all with hardware ray tracing on",
-        "Prologue on Series S ran about 1 FPS before crashing",
-        "Slower than v2026.12.06.09 (17.9 FPS on 7 Dec, ray tracing as shipped)",
-        "Free RAM fell to about 1 GB during the open world"
+        "With hardware ray tracing on it lost the GPU (0x887A0005) in 3 of 6 runs; the score is from the ray-tracing-off run",
+        "Ray tracing on smears parts of some frames",
+        "The shader compiler box stays on screen on Series S",
+        "Free RAM fell to about 1 GB in the open world"
       ],
       "images": [],
       "benchmark": {
-        "title": "Luna v2026.12.08 · actiVIty bench, 8 Dec 2026 (Series S)",
+        "title": "Luna v2026.12.08 · actiVIty bench, 8 Dec 2026 (Series S, ray tracing off)",
+        "verdict": "Scored with ray tracing off; unstable with it on",
         "specs": {
           "consoleProfile": "Xbox Series S",
           "gpu": "NVIDIA RTX 5050 Laptop 8 GB",
           "resolution": "Author's settings file (1440p output)",
           "upscaling": "Off (author's settings)",
           "frameGen": "Off",
-          "rayTracing": "On (hardware RT, VICTORY_HW_RT=1)"
+          "rayTracing": "Off for the scored run (VICTORY_HW_RT=0); on in the comparison"
         },
         "performance": {
           "targetFps": 30,
-          "avgFps": 12.4,
+          "avgFps": 17.2,
           "bars": [
             {
               "label": "Average",
-              "value": 12.4
+              "value": 17.2
             },
             {
               "label": "Median",
-              "value": 15.0
+              "value": 17.0
             },
             {
               "label": "1% low",
-              "value": 0.0
+              "value": 5.0
             },
             {
               "label": "Lowest sample",
-              "value": 0.0
+              "value": 4.0
             },
             {
               "label": "Highest sample",
               "value": 21.0
             }
           ],
-          "footerLeft": "295 seconds in the world, prologue and open world",
-          "duration": "prologue 65 s (crashed), open world 300 s"
+          "footerLeft": "273 seconds in the open world, ray tracing off",
+          "duration": "300 s"
         },
         "frameTime": {
-          "totalFrames": 3670,
-          "medianMs": 66.7,
-          "p90Ms": 1000.0,
-          "p95Ms": 1000.0,
-          "p99Ms": 1000.0,
-          "over50Ms": 3100,
-          "over100Ms": 70,
-          "longestMs": 1000.0,
-          "subtitle": "Estimated from 295 per-second FPS samples (prologue and open world, 300 s each); this run has no per-frame log. Frames in seconds averaging under 20 FPS count as over 50 ms."
+          "totalFrames": 4684,
+          "medianMs": 58.8,
+          "p90Ms": 62.5,
+          "p95Ms": 66.7,
+          "p99Ms": 142.9,
+          "over50Ms": 4101,
+          "over100Ms": 33,
+          "longestMs": 250.0,
+          "subtitle": "Estimated from 273 per-second FPS samples (open world, ray tracing off, 300 s); this run has no per-frame log. Frames in seconds averaging under 20 FPS count as over 50 ms."
         },
         "memory": {
-          "peakVramMb": 5349,
-          "avgVramMb": 5234,
+          "peakVramMb": 4982,
+          "avgVramMb": 4848,
           "budgetVramMb": 8151,
-          "peakRamMb": 19887,
-          "avgRamMb": 19181,
-          "privateRamMb": 21456,
-          "commitPeakMb": 46309,
-          "minFreeRamMb": 1023,
-          "note": "Open-world run. Game memory is the game process's working set."
+          "peakRamMb": 19526,
+          "avgRamMb": 18533,
+          "privateRamMb": 20698,
+          "commitPeakMb": 44764,
+          "minFreeRamMb": 1972,
+          "note": "Open-world run with ray tracing off. Game memory is the game process's working set."
         },
         "memoryTimeline": {
-          "subtitle": "Video memory and the game's RAM (working set) every 5 s of the open-world run.",
+          "subtitle": "Video memory and the game's RAM (working set) every 5 s of the open-world run, ray tracing off.",
           "budgetGb": 8.0,
           "points": [
             {
               "label": "0:01",
-              "vramGb": 4.85,
-              "ramGb": 16.73
+              "vramGb": 4.61,
+              "ramGb": 15.97
             },
             {
               "label": "0:05",
-              "vramGb": 4.95,
-              "ramGb": 17.35
+              "vramGb": 4.65,
+              "ramGb": 16.65
             },
             {
               "label": "0:10",
-              "vramGb": 4.99,
-              "ramGb": 17.64
+              "vramGb": 4.85,
+              "ramGb": 17.14
             },
             {
               "label": "0:16",
-              "vramGb": 4.99,
-              "ramGb": 17.65
+              "vramGb": 4.87,
+              "ramGb": 17.32
             },
             {
-              "label": "0:21",
-              "vramGb": 4.95,
-              "ramGb": 17.48
+              "label": "0:20",
+              "vramGb": 4.84,
+              "ramGb": 17.15
             },
             {
-              "label": "0:25",
-              "vramGb": 5.01,
-              "ramGb": 17.13
+              "label": "0:26",
+              "vramGb": 4.84,
+              "ramGb": 17.28
             },
             {
               "label": "0:31",
-              "vramGb": 5.03,
+              "vramGb": 4.84,
+              "ramGb": 17.29
+            },
+            {
+              "label": "0:35",
+              "vramGb": 4.82,
+              "ramGb": 17.42
+            },
+            {
+              "label": "0:41",
+              "vramGb": 4.79,
+              "ramGb": 17.49
+            },
+            {
+              "label": "0:45",
+              "vramGb": 4.78,
               "ramGb": 17.52
             },
             {
-              "label": "0:36",
-              "vramGb": 5.09,
-              "ramGb": 18.15
+              "label": "0:51",
+              "vramGb": 4.76,
+              "ramGb": 17.41
             },
             {
-              "label": "0:40",
-              "vramGb": 5.09,
-              "ramGb": 18.36
+              "label": "0:55",
+              "vramGb": 4.7,
+              "ramGb": 17.43
             },
             {
-              "label": "0:46",
-              "vramGb": 5.14,
-              "ramGb": 18.39
-            },
-            {
-              "label": "0:50",
-              "vramGb": 5.14,
-              "ramGb": 18.62
-            },
-            {
-              "label": "0:56",
-              "vramGb": 5.16,
-              "ramGb": 17.96
-            },
-            {
-              "label": "1:00",
-              "vramGb": 5.16,
-              "ramGb": 18.15
+              "label": "1:01",
+              "vramGb": 4.7,
+              "ramGb": 17.47
             },
             {
               "label": "1:06",
-              "vramGb": 5.15,
-              "ramGb": 18.09
+              "vramGb": 4.67,
+              "ramGb": 17.69
             },
             {
               "label": "1:10",
-              "vramGb": 5.14,
-              "ramGb": 18.21
+              "vramGb": 4.65,
+              "ramGb": 17.83
             },
             {
               "label": "1:16",
-              "vramGb": 5.14,
-              "ramGb": 18.39
+              "vramGb": 4.66,
+              "ramGb": 17.94
             },
             {
               "label": "1:20",
-              "vramGb": 5.15,
-              "ramGb": 18.7
+              "vramGb": 4.67,
+              "ramGb": 17.86
             },
             {
               "label": "1:26",
-              "vramGb": 5.09,
-              "ramGb": 18.79
+              "vramGb": 4.66,
+              "ramGb": 17.83
             },
             {
-              "label": "1:30",
-              "vramGb": 5.05,
-              "ramGb": 18.67
+              "label": "1:31",
+              "vramGb": 4.66,
+              "ramGb": 17.75
             },
             {
-              "label": "1:36",
-              "vramGb": 5.04,
-              "ramGb": 19.12
+              "label": "1:35",
+              "vramGb": 4.68,
+              "ramGb": 17.95
             },
             {
               "label": "1:41",
-              "vramGb": 5.03,
-              "ramGb": 19.07
+              "vramGb": 4.68,
+              "ramGb": 18.12
             },
             {
               "label": "1:45",
-              "vramGb": 5.03,
-              "ramGb": 19.07
+              "vramGb": 4.66,
+              "ramGb": 18.23
             },
             {
               "label": "1:51",
-              "vramGb": 5.04,
-              "ramGb": 18.96
+              "vramGb": 4.68,
+              "ramGb": 18.38
             },
             {
-              "label": "1:55",
-              "vramGb": 5.02,
-              "ramGb": 19.14
+              "label": "1:56",
+              "vramGb": 4.66,
+              "ramGb": 18.1
             },
             {
-              "label": "2:01",
-              "vramGb": 5.04,
-              "ramGb": 19.06
+              "label": "2:00",
+              "vramGb": 4.66,
+              "ramGb": 18.1
             },
             {
               "label": "2:06",
-              "vramGb": 5.06,
-              "ramGb": 19.25
+              "vramGb": 4.68,
+              "ramGb": 18.26
             },
             {
               "label": "2:10",
-              "vramGb": 5.03,
-              "ramGb": 19.2
+              "vramGb": 4.73,
+              "ramGb": 18.52
             },
             {
               "label": "2:16",
-              "vramGb": 5.08,
-              "ramGb": 19.23
+              "vramGb": 4.71,
+              "ramGb": 18.24
             },
             {
               "label": "2:21",
-              "vramGb": 5.08,
-              "ramGb": 19.19
+              "vramGb": 4.68,
+              "ramGb": 18.4
             },
             {
               "label": "2:25",
-              "vramGb": 5.08,
-              "ramGb": 19.07
+              "vramGb": 4.68,
+              "ramGb": 18.41
             },
             {
               "label": "2:31",
-              "vramGb": 5.09,
-              "ramGb": 18.95
+              "vramGb": 4.69,
+              "ramGb": 18.35
             },
             {
-              "label": "2:35",
-              "vramGb": 5.08,
-              "ramGb": 19.22
+              "label": "2:36",
+              "vramGb": 4.74,
+              "ramGb": 18.36
             },
             {
-              "label": "2:41",
-              "vramGb": 5.12,
-              "ramGb": 19.42
+              "label": "2:40",
+              "vramGb": 4.75,
+              "ramGb": 18.34
             },
             {
-              "label": "2:45",
-              "vramGb": 5.13,
-              "ramGb": 19.41
+              "label": "2:46",
+              "vramGb": 4.76,
+              "ramGb": 18.15
             },
             {
-              "label": "2:51",
-              "vramGb": 5.11,
-              "ramGb": 19.22
+              "label": "2:50",
+              "vramGb": 4.73,
+              "ramGb": 18.06
             },
             {
-              "label": "2:55",
-              "vramGb": 5.13,
-              "ramGb": 19.26
+              "label": "2:56",
+              "vramGb": 4.73,
+              "ramGb": 18.05
             },
             {
               "label": "3:01",
-              "vramGb": 5.13,
-              "ramGb": 19.1
+              "vramGb": 4.74,
+              "ramGb": 17.98
             },
             {
               "label": "3:05",
-              "vramGb": 5.13,
-              "ramGb": 19.16
+              "vramGb": 4.74,
+              "ramGb": 17.95
             },
             {
               "label": "3:11",
-              "vramGb": 5.15,
-              "ramGb": 19.16
+              "vramGb": 4.75,
+              "ramGb": 17.95
             },
             {
-              "label": "3:15",
-              "vramGb": 5.15,
-              "ramGb": 19.25
+              "label": "3:16",
+              "vramGb": 4.75,
+              "ramGb": 18.0
             },
             {
-              "label": "3:21",
-              "vramGb": 5.15,
-              "ramGb": 19.34
+              "label": "3:20",
+              "vramGb": 4.75,
+              "ramGb": 18.17
             },
             {
-              "label": "3:25",
-              "vramGb": 5.15,
-              "ramGb": 19.2
+              "label": "3:26",
+              "vramGb": 4.75,
+              "ramGb": 18.22
             },
             {
-              "label": "3:31",
-              "vramGb": 5.15,
-              "ramGb": 19.21
+              "label": "3:30",
+              "vramGb": 4.75,
+              "ramGb": 18.07
             },
             {
-              "label": "3:35",
-              "vramGb": 5.15,
-              "ramGb": 19.26
+              "label": "3:36",
+              "vramGb": 4.74,
+              "ramGb": 18.18
             },
             {
               "label": "3:41",
-              "vramGb": 5.16,
-              "ramGb": 19.35
+              "vramGb": 4.76,
+              "ramGb": 18.23
             },
             {
               "label": "3:45",
-              "vramGb": 5.16,
-              "ramGb": 19.11
+              "vramGb": 4.75,
+              "ramGb": 18.36
             },
             {
               "label": "3:51",
-              "vramGb": 5.16,
-              "ramGb": 19.05
+              "vramGb": 4.75,
+              "ramGb": 18.63
             },
             {
               "label": "3:55",
-              "vramGb": 5.18,
-              "ramGb": 19.04
+              "vramGb": 4.75,
+              "ramGb": 18.54
             },
             {
               "label": "4:01",
-              "vramGb": 5.2,
-              "ramGb": 19.17
+              "vramGb": 4.75,
+              "ramGb": 18.5
             },
             {
               "label": "4:06",
-              "vramGb": 5.14,
-              "ramGb": 19.1
-            },
-            {
-              "label": "4:10",
-              "vramGb": 5.2,
-              "ramGb": 19.08
-            },
-            {
-              "label": "4:16",
-              "vramGb": 5.18,
-              "ramGb": 18.93
-            },
-            {
-              "label": "4:20",
-              "vramGb": 5.2,
+              "vramGb": 4.75,
               "ramGb": 18.75
             },
             {
-              "label": "4:26",
-              "vramGb": 5.22,
-              "ramGb": 18.82
+              "label": "4:10",
+              "vramGb": 4.75,
+              "ramGb": 18.84
             },
             {
-              "label": "4:30",
-              "vramGb": 5.21,
-              "ramGb": 18.8
+              "label": "4:16",
+              "vramGb": 4.77,
+              "ramGb": 18.91
+            },
+            {
+              "label": "4:21",
+              "vramGb": 4.77,
+              "ramGb": 19.03
+            },
+            {
+              "label": "4:25",
+              "vramGb": 4.75,
+              "ramGb": 18.98
+            },
+            {
+              "label": "4:31",
+              "vramGb": 4.76,
+              "ramGb": 18.98
             },
             {
               "label": "4:36",
-              "vramGb": 5.19,
-              "ramGb": 18.68
+              "vramGb": 4.77,
+              "ramGb": 19.04
             },
             {
               "label": "4:40",
-              "vramGb": 5.21,
-              "ramGb": 18.65
+              "vramGb": 4.76,
+              "ramGb": 19.06
             },
             {
               "label": "4:46",
-              "vramGb": 5.22,
-              "ramGb": 18.68
+              "vramGb": 4.76,
+              "ramGb": 19.07
             },
             {
               "label": "4:50",
-              "vramGb": 5.22,
-              "ramGb": 18.59
+              "vramGb": 4.77,
+              "ramGb": 19.05
             },
             {
               "label": "4:56",
-              "vramGb": 5.22,
-              "ramGb": 18.64
+              "vramGb": 4.78,
+              "ramGb": 18.99
             }
           ]
         },
         "rayTracing": {
-          "mode": "Hardware ray tracing (VICTORY_HW_RT=1 vs 0), open world",
+          "mode": "On: on; off: off",
           "onFps": 14.4,
           "offFps": 17.2,
           "onVramMb": 5349,
           "offVramMb": 4982
         },
-        "verdict": "Unstable with ray tracing on",
-        "note": "Our bench on 8 Dec 2026 (v2026.12.08, built from the release source zip): 180 s warm-up, then 300 s measured on the prologue save and 300 s on the open-world save, plus 300 s in the open world with ray tracing off. Series S with the author's settings file, frame generation off, hardware ray tracing on. The prologue lost the GPU after 65 s at about 1 FPS (0x887A0005, device removed); the open world held 300 s at 14.4 FPS. With ray tracing off the open world ran 17.2 FPS with no freezes. Series X: prologue lost the GPU after 13 s, open world after 231 s (8.3 FPS); with ray tracing off 11.1 FPS and no crash. This update changes how shaders are built, so the shader cache was rebuilt during the warm-ups. FPS and memory are measured on our PC; frame times are estimated from the per-second samples (no per-frame log)."
+        "note": "Scored on the ray-tracing-off run at the user's call: with hardware ray tracing on, this version lost the GPU in 3 of 6 runs. Our bench on 8 Dec 2026 (v2026.12.08, built from the release source zip), Series S with the author's settings file, frame generation off, 180 s warm-up. Ray tracing on: the prologue lost the GPU after 65 s at about 1 FPS (0x887A0005), the open world held 300 s at 14.4 FPS. Ray tracing off: open world 17.2 FPS, no freezes. Series X: with ray tracing on it crashed at 13 s (prologue) and 231 s (open world, 8.3 FPS); off, 11.1 FPS with no crash. FPS and memory are measured on our PC; frame times are estimated from the per-second samples (no per-frame log)."
       },
       "scoreHistory": []
     }
