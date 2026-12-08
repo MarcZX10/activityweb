@@ -256,7 +256,7 @@
 				{/if}
 				<span class="flex flex-col leading-tight">
 					<span class="text-[14px] font-semibold text-text">{NOTE_AUTHOR}</span>
-					<span class="text-[12px] text-text-3">@{NOTE_AUTHOR} · Co-creator of actiVIty</span>
+					<span class="text-[12px] text-text-3">@{NOTE_AUTHOR} · Creator of actiVIty</span>
 				</span>
 			</a>
 		</Dialog.Header>
