@@ -5018,7 +5018,7 @@
       "name": "JAXE",
       "author": "MrEikka",
       "avatar": "https://git.gtahub.st/avatars/2a657c3820581547e1edb5d9f180ddef1cec90d0fd7fbbf25a9d3414366e81ab",
-      "score": 72,
+      "score": 80,
       "status": "Playable",
       "vendor": [
         "nvidia",
@@ -5027,25 +5027,25 @@
       "os": "windows",
       "verified": true,
       "url": "https://git.gtahub.st/MrEikka/jaxe",
-      "updated": "2026-12-07T17:39:00Z",
-      "desc": "Playable multi-vendor build; additional testing remains.",
-      "details": "Further tests to be made.",
+      "updated": "2026-12-08T03:20:00Z",
+      "desc": "The strongest VIctory-based build we have tested: playable on Series S settings, NVIDIA and AMD.",
+      "details": "Benched by us on 3 Dec 2026 (v2026.12.03.1): 23.4 FPS average across prologue and open world at 1080p DLSS Quality, no crashes.",
       "metrics": {
         "story": "N/A",
-        "stability": "60%",
+        "stability": "76%",
         "graphics": "80%",
-        "fps": "13"
+        "fps": "23"
       },
       "pros": [
-        "Successfully loads and reaches the open world.",
-        "No crashes or recorded freezes in either benchmark.",
-        "Prologue maintains about 27–30 FPS for much of the benchmark.",
-        "DLSS support is operational."
+        "Fastest VIctory-based build in our bench: 23.4 FPS average, 26.9 in the prologue.",
+        "No crashes or freezes in our bench or in the earlier report.",
+        "Runs on NVIDIA and AMD; DLSS works.",
+        "Hardware ray tracing switch (JAXE_HW_RT) for later RT tests."
       ],
       "cons": [
-        "Severe frame-time consistency issues, including a 1.7 FPS open-world 1% low.",
-        "High VRAM and RAM requirements.",
-        "Not consistently playable; further hardware and longer-session testing is needed."
+        "Open world drops to about 20 FPS, with stutters down to a 1.8 FPS 1% low.",
+        "Heavy on memory: about 6.9 GB VRAM and 19.5 GB game RAM at peak.",
+        "Not yet tested with ray tracing on or on Series X settings."
       ],
       "images": [
         {
@@ -5400,79 +5400,373 @@
         }
       ],
       "benchmark": {
-        "title": "JAXE – GTA VI 10-Minute Benchmark",
-        "verdict": "Experimental – CPU-Bound",
+        "title": "JAXE v2026.12.03.1 · actiVIty bench, 3 Dec 2026 (Series S)",
         "specs": {
-          "consoleProfile": "Xbox Series X",
-          "gpu": "NVIDIA RTX 5070 Ti",
-          "resolution": "2560 × 1440 output",
+          "consoleProfile": "Xbox Series S",
+          "gpu": "NVIDIA RTX 5050 Laptop 8 GB",
+          "resolution": "1920 × 1080 output, 1280 × 720 render",
           "upscaling": "DLSS Quality",
-          "frameGen": "Disabled",
-          "rayTracing": "Off"
+          "frameGen": "Off",
+          "rayTracing": "Off (default)"
         },
         "performance": {
           "targetFps": 30,
+          "avgFps": 23.4,
           "bars": [
             {
               "label": "Average",
-              "value": 13.2
+              "value": 23.4
             },
             {
-              "label": "1% Low",
-              "value": 4.3
+              "label": "Median",
+              "value": 24.0
             },
             {
-              "label": "0.1% Low",
-              "value": 2.8
+              "label": "1% low",
+              "value": 1.8
             },
             {
-              "label": "Min Equiv",
-              "value": 1.5
+              "label": "Lowest sample",
+              "value": 1.0
+            },
+            {
+              "label": "Highest sample",
+              "value": 37.0
             }
           ],
-          "footerLeft": "7,889 total frames · Max 25 FPS",
-          "footerRight": "10 minutes (599.8s)"
+          "footerLeft": "501 seconds in the world, prologue and open world",
+          "duration": "2 × 300 s"
         },
         "frameTime": {
-          "totalFrames": 7889,
-          "subtitle": "7,889 frames · 600s",
-          "medianMs": 70.72,
-          "p90Ms": 97.27,
-          "p95Ms": 122.52,
-          "p99Ms": 181.16,
-          "over50Ms": 7653,
-          "over100Ms": 708,
-          "longestMs": 655.05
+          "totalFrames": 11720,
+          "medianMs": 41.7,
+          "p90Ms": 66.7,
+          "p95Ms": 111.1,
+          "p99Ms": 500.0,
+          "over50Ms": 996,
+          "over100Ms": 142,
+          "longestMs": 1000.0,
+          "subtitle": "Estimated from 501 per-second FPS samples (prologue and open world, 300 s each); this run has no per-frame log. Frames in seconds averaging under 20 FPS count as over 50 ms."
         },
-        "vramGrowth": {
-          "subtitle": "Dedicated VRAM over the 10-minute capture (15.92 GB total).",
-          "minY": 10,
-          "maxY": 16,
-          "budgetGb": 15.92,
+        "memory": {
+          "peakVramMb": 7051,
+          "avgVramMb": 6641,
+          "budgetVramMb": 8151,
+          "peakRamMb": 19534,
+          "avgRamMb": 18162,
+          "privateRamMb": 21515,
+          "commitPeakMb": 43271,
+          "minFreeRamMb": 4919,
+          "note": "Open-world run. Game memory is the game process's working set."
+        },
+        "memoryTimeline": {
+          "subtitle": "Video memory and the game's RAM (working set) every 5 s of the open-world run.",
+          "budgetGb": 8.0,
           "points": [
             {
-              "label": "Start",
-              "gb": 11.28
+              "label": "0:01",
+              "vramGb": 5.97,
+              "ramGb": 15.55
             },
             {
-              "label": "2 min",
-              "gb": 12.13
+              "label": "0:05",
+              "vramGb": 6.25,
+              "ramGb": 15.73
             },
             {
-              "label": "4 min",
-              "gb": 12.29
+              "label": "0:10",
+              "vramGb": 6.44,
+              "ramGb": 16.09
             },
             {
-              "label": "Peak",
-              "gb": 12.93
+              "label": "0:16",
+              "vramGb": 6.82,
+              "ramGb": 16.24
             },
             {
-              "label": "Final",
-              "gb": 12.85
+              "label": "0:20",
+              "vramGb": 6.8,
+              "ramGb": 16.28
+            },
+            {
+              "label": "0:26",
+              "vramGb": 6.62,
+              "ramGb": 16.05
+            },
+            {
+              "label": "0:30",
+              "vramGb": 6.14,
+              "ramGb": 16.16
+            },
+            {
+              "label": "0:36",
+              "vramGb": 6.77,
+              "ramGb": 16.33
+            },
+            {
+              "label": "0:41",
+              "vramGb": 6.15,
+              "ramGb": 16.4
+            },
+            {
+              "label": "0:46",
+              "vramGb": 6.15,
+              "ramGb": 16.55
+            },
+            {
+              "label": "0:51",
+              "vramGb": 6.79,
+              "ramGb": 16.85
+            },
+            {
+              "label": "0:56",
+              "vramGb": 6.18,
+              "ramGb": 16.91
+            },
+            {
+              "label": "1:00",
+              "vramGb": 6.8,
+              "ramGb": 17.02
+            },
+            {
+              "label": "1:05",
+              "vramGb": 6.87,
+              "ramGb": 17.26
+            },
+            {
+              "label": "1:11",
+              "vramGb": 6.89,
+              "ramGb": 17.59
+            },
+            {
+              "label": "1:15",
+              "vramGb": 6.89,
+              "ramGb": 17.96
+            },
+            {
+              "label": "1:21",
+              "vramGb": 6.33,
+              "ramGb": 18.0
+            },
+            {
+              "label": "1:25",
+              "vramGb": 6.35,
+              "ramGb": 17.97
+            },
+            {
+              "label": "1:31",
+              "vramGb": 6.35,
+              "ramGb": 18.11
+            },
+            {
+              "label": "1:35",
+              "vramGb": 6.36,
+              "ramGb": 17.82
+            },
+            {
+              "label": "1:40",
+              "vramGb": 6.37,
+              "ramGb": 17.82
+            },
+            {
+              "label": "1:46",
+              "vramGb": 6.37,
+              "ramGb": 18.06
+            },
+            {
+              "label": "1:50",
+              "vramGb": 6.39,
+              "ramGb": 17.99
+            },
+            {
+              "label": "1:56",
+              "vramGb": 6.39,
+              "ramGb": 17.96
+            },
+            {
+              "label": "2:00",
+              "vramGb": 6.39,
+              "ramGb": 17.51
+            },
+            {
+              "label": "2:06",
+              "vramGb": 6.39,
+              "ramGb": 17.42
+            },
+            {
+              "label": "2:10",
+              "vramGb": 6.4,
+              "ramGb": 17.77
+            },
+            {
+              "label": "2:15",
+              "vramGb": 6.4,
+              "ramGb": 18.11
+            },
+            {
+              "label": "2:21",
+              "vramGb": 6.4,
+              "ramGb": 17.98
+            },
+            {
+              "label": "2:25",
+              "vramGb": 6.4,
+              "ramGb": 17.4
+            },
+            {
+              "label": "2:31",
+              "vramGb": 6.41,
+              "ramGb": 17.43
+            },
+            {
+              "label": "2:35",
+              "vramGb": 6.41,
+              "ramGb": 17.45
+            },
+            {
+              "label": "2:41",
+              "vramGb": 6.41,
+              "ramGb": 17.56
+            },
+            {
+              "label": "2:45",
+              "vramGb": 6.42,
+              "ramGb": 17.59
+            },
+            {
+              "label": "2:50",
+              "vramGb": 6.42,
+              "ramGb": 17.8
+            },
+            {
+              "label": "2:56",
+              "vramGb": 6.42,
+              "ramGb": 17.83
+            },
+            {
+              "label": "3:00",
+              "vramGb": 6.42,
+              "ramGb": 17.85
+            },
+            {
+              "label": "3:06",
+              "vramGb": 6.42,
+              "ramGb": 18.01
+            },
+            {
+              "label": "3:10",
+              "vramGb": 6.48,
+              "ramGb": 18.08
+            },
+            {
+              "label": "3:16",
+              "vramGb": 6.5,
+              "ramGb": 18.19
+            },
+            {
+              "label": "3:20",
+              "vramGb": 6.5,
+              "ramGb": 18.27
+            },
+            {
+              "label": "3:26",
+              "vramGb": 6.5,
+              "ramGb": 18.26
+            },
+            {
+              "label": "3:31",
+              "vramGb": 6.5,
+              "ramGb": 18.19
+            },
+            {
+              "label": "3:36",
+              "vramGb": 6.5,
+              "ramGb": 18.27
+            },
+            {
+              "label": "3:40",
+              "vramGb": 6.51,
+              "ramGb": 18.35
+            },
+            {
+              "label": "3:46",
+              "vramGb": 6.51,
+              "ramGb": 18.33
+            },
+            {
+              "label": "3:50",
+              "vramGb": 6.51,
+              "ramGb": 18.5
+            },
+            {
+              "label": "3:56",
+              "vramGb": 6.51,
+              "ramGb": 18.51
+            },
+            {
+              "label": "4:01",
+              "vramGb": 6.51,
+              "ramGb": 18.52
+            },
+            {
+              "label": "4:06",
+              "vramGb": 6.52,
+              "ramGb": 18.47
+            },
+            {
+              "label": "4:10",
+              "vramGb": 6.52,
+              "ramGb": 18.7
+            },
+            {
+              "label": "4:16",
+              "vramGb": 6.58,
+              "ramGb": 18.75
+            },
+            {
+              "label": "4:21",
+              "vramGb": 6.6,
+              "ramGb": 18.83
+            },
+            {
+              "label": "4:26",
+              "vramGb": 6.6,
+              "ramGb": 18.37
+            },
+            {
+              "label": "4:30",
+              "vramGb": 6.6,
+              "ramGb": 18.39
+            },
+            {
+              "label": "4:36",
+              "vramGb": 6.6,
+              "ramGb": 18.83
+            },
+            {
+              "label": "4:41",
+              "vramGb": 6.6,
+              "ramGb": 18.86
+            },
+            {
+              "label": "4:46",
+              "vramGb": 6.6,
+              "ramGb": 18.95
+            },
+            {
+              "label": "4:50",
+              "vramGb": 6.6,
+              "ramGb": 19.07
+            },
+            {
+              "label": "4:55",
+              "vramGb": 6.6,
+              "ramGb": 19.08
             }
           ]
         },
-        "note": "Test system: i7-11700K, 47.8 GB RAM, Windows 11 Pro (26300), jaxe.exe. CPU busy averaged 75.49 ms vs 33.13 ms GPU busy (42.8% avg GPU util), indicating a strong CPU translation bottleneck."
+        "verdict": "Best VIctory-based build in our tests",
+        "note": "Our bench on 3 Dec 2026: 180 s warm-up, then 300 s measured on the prologue save and 300 s on the open-world save. Series S, 1080p output with DLSS Quality (1280 × 720 render), frame generation off, ray tracing at the build's default (off). Prologue averaged 26.9 FPS and the open world 20.3 FPS, with no crashes or freezes. FPS and memory are measured on our PC; frame times are estimated from the per-second samples (no per-frame log that night). The earlier report on this page came from another tester's RTX 5070 Ti at 1440p."
       },
       "derived": {
         "vendors": [
