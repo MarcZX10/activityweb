@@ -1118,7 +1118,8 @@
           "graphics": "92%",
           "story": "N/A"
         }
-      ]
+      ],
+      "renderRes": "540p"
     },
     {
       "id": "oceandrive",
@@ -1565,7 +1566,8 @@
           "graphics": "85%",
           "story": "N/A"
         }
-      ]
+      ],
+      "renderRes": "540p"
     },
     {
       "id": "gimzzy-3-0-update",
@@ -1744,7 +1746,8 @@
           "graphics": "92%",
           "story": "N/A"
         }
-      ]
+      ],
+      "renderRes": "540p"
     },
     {
       "id": "victory-xmem",

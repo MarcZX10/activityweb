@@ -58,6 +58,8 @@ export interface BuildSummary {
 	scoreDelta: number | null;
 	benchmark: { gpu: string | null; avgFps: number | null; totalFrames: number | null; referenceRig: boolean } | null;
 	lowEnd: { rank: number; score: number | null } | null;
+	/** Internal render size by default when below the game's own ("540p"); null otherwise. */
+	renderRes: string | null;
 	repo: RepoSummary | null;
 	repoUrl: string | null;
 	releasesUrl: string | null;

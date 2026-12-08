@@ -28,6 +28,7 @@ Extracted read-only from `Traizeryt/websiteport` `builds.js` at commit `ac74f71.
 | `siteUpdated` | ISO time | no |
 | `siteConstants` | `{playablePredictionLabel, playableEtaTarget, exeReleasedAt, testRigPrimary, testRigLowEnd, readinessBarRule, readiness, statusValues, mirrorsEnabled}` | not by seed; `testRigPrimary`/`testRigLowEnd` by `/api/method` |
 | `summary` | counts (`totalBuilds`, `verified`, `byVendor`, `offGitHub` ...) | no |
+| `projects[].renderRes` | string, optional (`"540p"`) | yes -> `builds.render_res`, synced like the other descriptive fields |
 | `lowEndRanking` | `[{rank, url, score, name}]` (4) | yes, matched to projects by `url` -> `builds.low_end_rank/low_end_score` |
 | `projects` | array (21) | yes |
 | `removedBuilds` | object keyed by old name (10) | yes |
@@ -127,7 +128,7 @@ For each `projects[]` entry:
 | Case | What `sync` does |
 |---|---|
 | No build with that `id` | `insert_project`, exactly as `seed` would (history, current record, benchmark, images, repo). |
-| Descriptive fields differ (name, author, avatar, vendors, os, links, desc, details, pros, cons, low-end score/rank) | `UPDATE builds` (these are mutable, not history). |
+| Descriptive fields differ (name, author, avatar, vendors, os, links, desc, details, pros, cons, low-end score/rank, render size) | `UPDATE builds` (these are mutable, not history). |
 | Record (score, status, verified, fps, stability, graphics, story) differs from the build's newest `source='buildwatch-import'` snapshot | Appends a snapshot at the project's `updated` (never earlier than that snapshot), reason "Updated from the actiVIty data file (builds.json) at ...". Editor snapshots are not compared, so an unchanged record never overrides an editor's change. |
 | `benchmark` present and different from the newest non-retired benchmark (title, note, total frames, `detail`) | Appends a benchmark. |
 | `benchmark` missing or null | Retires the build's non-retired `source='buildwatch'` benchmarks (`benchmark_retirements`). The rows stay; scores and build pages stop using them, as if the build had been seeded without one. |

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { BuildSummary } from '#lib/api.js';
-	import { ago, osLabel, vendorLabel, buildIcons, buildLinks } from '#lib/format.js';
+	import { ago, osLabel, vendorLabel, buildIcons, buildLinks, renderPenalty } from '#lib/format.js';
 	import Cover from './Cover.svelte';
 	import ScoreBar from './ScoreBar.svelte';
 	import DownloadIcon from '@lucide/svelte/icons/download';
@@ -12,6 +12,7 @@
 	let { build, showRank = true, actions = false }: { build: BuildSummary; showRank?: boolean; actions?: boolean } = $props();
 	const s = $derived(build.score?.value ?? null);
 	const links = $derived(actions ? buildLinks(build) : []);
+	const penalty = $derived(renderPenalty(build.renderRes));
 	const icon = { download: DownloadIcon, source: CodeIcon, community: UsersIcon };
 	const activity = $derived(
 		build.repo?.lastEventAt
@@ -43,6 +44,7 @@
 					{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
 				</span>
 				<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
+				{#if penalty}<span class="truncate border-b-2 border-warn pb-0.5 text-[12px] font-medium text-warn" title={penalty}>{penalty}</span>{/if}
 			</span>
 			<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
 				<span class="flex items-baseline justify-end gap-1.5">
@@ -85,6 +87,7 @@
 				{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
 			</span>
 			<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
+			{#if penalty}<span class="truncate border-b-2 border-warn pb-0.5 text-[12px] font-medium text-warn" title={penalty}>{penalty}</span>{/if}
 		</span>
 		<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
 			<span class="flex items-baseline justify-end gap-1.5">

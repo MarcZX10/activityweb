@@ -140,6 +140,7 @@ struct BuildRow {
     cons: String,
     low_end_score: Option<i64>,
     low_end_rank: Option<i64>,
+    render_res: Option<String>,
     created_at: String,
     updated_at: String,
     removed_at: Option<String>,
@@ -339,6 +340,7 @@ fn summary(w: &World, b: &BuildRow) -> Value {
         "score": sc, "scoreDelta": delta,
         "benchmark": bench.map(|b| json!({"gpu": b.gpu, "avgFps": b.avg_fps, "totalFrames": b.total_frames, "referenceRig": b.gpu.as_deref().map(|g| g.contains(score::REFERENCE_GPU)).unwrap_or(false)})),
         "lowEnd": b.low_end_rank.map(|r| json!({"rank": r, "score": b.low_end_score})),
+        "renderRes": b.render_res,
         "repo": repo.map(|r| json!({
             "key": r.key, "kind": r.kind, "host": r.host, "webUrl": r.web_url, "untrackedReason": r.untracked_reason,
             "unavailableStatus": r.unavailable_status, "lastCheckedAt": r.last_checked_at,

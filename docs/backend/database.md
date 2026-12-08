@@ -53,6 +53,7 @@ One row per build (community PC port). Primary key is a stable slug.
 | `summary`, `details` | TEXT NOT NULL DEFAULT `''` | |
 | `pros`, `cons` | TEXT NOT NULL DEFAULT `'[]'` | JSON arrays of strings. |
 | `low_end_score`, `low_end_rank` | INTEGER | BuildWatch's hand-ranked low-end list. |
+| `render_res` | TEXT | Internal render size by default when below the game's own, e.g. `540p` (migration 0004). From `builds.json` `renderRes`; shown as a graphics penalty note. |
 | `origin` | TEXT NOT NULL DEFAULT `'buildwatch-import'` | Only value used today. |
 | `created_at` | TEXT NOT NULL | Time of the oldest history entry. |
 | `updated_at` | TEXT NOT NULL | Last change to the build's own data; bumped by the editor API. |

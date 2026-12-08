@@ -82,6 +82,21 @@ export interface BuildLink {
 	kind: 'download' | 'source' | 'community';
 }
 
+/** A source archive (a .zip on a file host, gofile): a download of the code, not a repository page. */
+export function isArchive(url: string): boolean {
+	try {
+		const u = new URL(url);
+		return u.hostname === 'gofile.io' || u.hostname.endsWith('fluxerusercontent.com') || /\.(zip|7z|rar|tar\.gz|tgz)$/i.test(u.pathname);
+	} catch {
+		return false;
+	}
+}
+
+/** The graphics penalty note for builds whose "native" is an upscaled low internal resolution (renderRes). */
+export function renderPenalty(renderRes: string | null | undefined): string | null {
+	return renderRes ? `Graphics penalty: "native" is upscaled ${renderRes} instead of native` : null;
+}
+
 /** Outbound links for a build, from real data only. Hosts with a releases page get Download + Source. */
 export function buildLinks(b: {
 	repoUrl?: string | null;
@@ -97,6 +112,7 @@ export function buildLinks(b: {
 		const host = repo?.host ?? new URL(b.repoUrl).host;
 		const community: Record<string, string> = { 'discord.gg': 'Discord', 'discord.com': 'Discord', 'fluxer.gg': 'Fluxer' };
 		if (community[host]) links.push({ label: community[host], href: b.repoUrl, kind: 'community' });
+		else if (isArchive(b.repoUrl)) links.push({ label: 'Source', href: b.repoUrl, kind: 'source' });
 		else links.push({ label: 'Download', href: b.repoUrl, kind: 'download' });
 	}
 	return links;

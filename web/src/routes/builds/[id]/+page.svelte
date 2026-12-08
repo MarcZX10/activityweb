@@ -15,7 +15,7 @@
 	import FpsBars from '#lib/components/app/FpsBars.svelte';
 	import LineChart from '#lib/components/app/LineChart.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
-	import { ago, date, num, osLabel, vendorLabel, pct, fps, oldReportsText } from '#lib/format.js';
+	import { isArchive, renderPenalty, ago, date, num, osLabel, vendorLabel, pct, fps, oldReportsText } from '#lib/format.js';
 	import ExternalIcon from '@lucide/svelte/icons/external-link';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
@@ -30,15 +30,6 @@
 	let imageIndex = $state(0);
 
 	const sourceUrl = $derived(b.repo?.webUrl ?? b.repoUrl);
-	// A source archive (a .zip on a file host, gofile) is a download, not a page to open.
-	const isArchive = (url: string) => {
-		try {
-			const u = new URL(url);
-			return u.hostname === 'gofile.io' || u.hostname.endsWith('fluxerusercontent.com') || /\.(zip|7z|rar|tar\.gz|tgz)$/i.test(u.pathname);
-		} catch {
-			return false;
-		}
-	};
 	const sourceLabel = $derived(
 		!sourceUrl
 			? null
@@ -130,6 +121,9 @@
 				<p class="m-0">Retired on {date(b.removedAt)}. {oldReportsText(b.removedNote)}</p>
 			{:else}
 				<p class="m-0"><Metrics text={b.summary} /></p>
+			{/if}
+			{#if renderPenalty(b.renderRes)}
+				<p class="m-0 w-fit border-b-2 border-warn pb-0.5 text-[13px] font-medium text-warn">{renderPenalty(b.renderRes)}</p>
 			{/if}
 			{#snippet actions()}
 				{#if sourceUrl}

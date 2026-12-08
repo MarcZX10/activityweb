@@ -56,6 +56,11 @@ pub struct RepoRef {
 }
 
 /// Work out where a build's source lives and whether we can follow it.
+/// `renderRes` ("540p"): the internal render size a build uses by default when it is below the game's own.
+fn render_res(p: &Value) -> Option<String> {
+    p["renderRes"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from)
+}
+
 /// File hosts and archive links: the build's source as a download, not a repository with an API.
 pub fn is_archive(host: &str, rest: &str) -> bool {
     let path = rest.split(['?', '#']).next().unwrap_or("").to_lowercase();
@@ -308,10 +313,10 @@ pub async fn sync(pool: &SqlitePool, json: &str) -> Result<SyncReport> {
         // Descriptive fields: only touched when one of them differs (`IS NOT` also compares NULLs).
         let fields = sqlx::query(
             "UPDATE builds SET name=?1, author=?2, avatar_url=?3, vendors=?4, os=?5, repo_url=?6, releases_url=?7, repo_host=?8,
-                summary=?9, details=?10, pros=?11, cons=?12, low_end_score=?13, low_end_rank=?14
+                summary=?9, details=?10, pros=?11, cons=?12, low_end_score=?13, low_end_rank=?14, render_res=?16
              WHERE id=?15 AND (name IS NOT ?1 OR author IS NOT ?2 OR avatar_url IS NOT ?3 OR vendors IS NOT ?4 OR os IS NOT ?5
                 OR repo_url IS NOT ?6 OR releases_url IS NOT ?7 OR repo_host IS NOT ?8 OR summary IS NOT ?9 OR details IS NOT ?10
-                OR pros IS NOT ?11 OR cons IS NOT ?12 OR low_end_score IS NOT ?13 OR low_end_rank IS NOT ?14)",
+                OR pros IS NOT ?11 OR cons IS NOT ?12 OR low_end_score IS NOT ?13 OR low_end_rank IS NOT ?14 OR render_res IS NOT ?16)",
         )
         .bind(&name).bind(p["author"].as_str().unwrap_or(""))
         .bind(avatar(p["avatar"].as_str()))
@@ -323,6 +328,7 @@ pub async fn sync(pool: &SqlitePool, json: &str) -> Result<SyncReport> {
         .bind(p["pros"].to_string()).bind(p["cons"].to_string())
         .bind(les).bind(ler)
         .bind(&id)
+        .bind(render_res(p))
         .execute(&mut *tx).await?;
         changed |= fields.rows_affected() > 0;
 
@@ -465,8 +471,8 @@ async fn insert_project(tx: &mut sqlx::SqliteConnection, p: &Value, ctx: &Ctx) -
     let first_at = history.first().map(|s| s.at.clone()).unwrap_or_else(|| updated.clone());
 
     sqlx::query(
-        "INSERT INTO builds (id,name,author,avatar_url,vendors,os,repo_url,releases_url,repo_host,summary,details,pros,cons,low_end_score,low_end_rank,origin,created_at,updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'buildwatch-import',?,?)",
+        "INSERT INTO builds (id,name,author,avatar_url,vendors,os,repo_url,releases_url,repo_host,summary,details,pros,cons,low_end_score,low_end_rank,origin,created_at,updated_at,render_res)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'buildwatch-import',?,?,?)",
     )
     .bind(&id).bind(&name).bind(p["author"].as_str().unwrap_or(""))
     .bind(avatar(p["avatar"].as_str()))
@@ -476,7 +482,7 @@ async fn insert_project(tx: &mut sqlx::SqliteConnection, p: &Value, ctx: &Ctx) -
     .bind(repo.as_ref().map(|r| r.host.clone()))
     .bind(p["desc"].as_str().unwrap_or("")).bind(p["details"].as_str().unwrap_or(""))
     .bind(p["pros"].to_string()).bind(p["cons"].to_string())
-    .bind(les).bind(ler).bind(&first_at).bind(&updated)
+    .bind(les).bind(ler).bind(&first_at).bind(&updated).bind(render_res(p))
     .execute(&mut *tx).await?;
 
     // History, then the current state if the last history row doesn't already match it.
