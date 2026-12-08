@@ -363,18 +363,24 @@ pub async fn sync(pool: &SqlitePool, json: &str) -> Result<SyncReport> {
             }
         }
 
-        // Images only for builds that have none yet (positions are a primary key).
-        let (img_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM images WHERE build_id=?").bind(&id).fetch_one(&mut *tx).await?;
-        if img_count == 0 {
-            for (i, img) in p["images"].as_array().into_iter().flatten().enumerate() {
+        // Images mirror the file: they come only from builds.json (no editor adds any) and are not history,
+        // so a changed list replaces the build's rows (a picture taken out of the file leaves the site).
+        let wanted: Vec<(i64, String, Option<String>)> = p["images"].as_array().into_iter().flatten().enumerate()
+            .filter_map(|(i, img)| {
                 let src = img["rawUrl"].as_str().or(img["src"].as_str()).unwrap_or_default();
-                if src.starts_with("http") {
-                    sqlx::query("INSERT INTO images (build_id,position,url,caption) VALUES (?,?,?,?)")
-                        .bind(&id).bind(i as i64).bind(src).bind(img["caption"].as_str())
-                        .execute(&mut *tx).await?;
-                    changed = true;
-                }
+                src.starts_with("http").then(|| (i as i64, src.to_string(), img["caption"].as_str().map(String::from)))
+            })
+            .collect();
+        let have: Vec<(i64, String, Option<String>)> = sqlx::query_as("SELECT position, url, caption FROM images WHERE build_id=? ORDER BY position")
+            .bind(&id).fetch_all(&mut *tx).await?;
+        if have != wanted {
+            sqlx::query("DELETE FROM images WHERE build_id=?").bind(&id).execute(&mut *tx).await?;
+            for (pos, url, caption) in &wanted {
+                sqlx::query("INSERT INTO images (build_id,position,url,caption) VALUES (?,?,?,?)")
+                    .bind(&id).bind(pos).bind(url).bind(caption)
+                    .execute(&mut *tx).await?;
             }
+            changed = true;
         }
 
         if let Some(r) = repo {
@@ -510,7 +516,7 @@ async fn insert_snapshot(tx: &mut sqlx::SqliteConnection, build_id: &str, s: &Sn
 /// Keys come out sorted, so the same benchmark always gives the same text (`sync` compares it).
 fn bench_detail(b: &Value) -> String {
     let mut detail = serde_json::Map::new();
-    for k in ["performance", "vramGrowth", "memory", "memoryTables"] {
+    for k in ["performance", "vramGrowth", "memory", "memoryTables", "rayTracing"] {
         if let Some(v) = b.get(k) {
             detail.insert(k.into(), v.clone());
         }
@@ -651,6 +657,25 @@ mod tests {
         seed(&pool, BUILDWATCH_JSON).await.unwrap();
         let r = sync(&pool, BUILDWATCH_JSON).await.unwrap();
         assert!(r.added.is_empty() && r.updated.is_empty() && r.retired_benchmarks == 0, "{r:?}");
+    }
+
+    #[tokio::test]
+    async fn sync_mirrors_the_image_list() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
+        sqlx::migrate!("./migrations").run(&pool).await.unwrap();
+        let mut a = project("alpha", "nvidia".into(), "28", None);
+        a["images"] = serde_json::json!([{"src": "https://i.postimg.cc/x.png"}, {"src": "https://raw.githubusercontent.com/o/r/main/a.webp", "caption": "ours"}]);
+        seed(&pool, &file(vec![a.clone()])).await.unwrap();
+        assert_eq!(count(&pool, "SELECT COUNT(*) FROM images").await, 2);
+
+        a["images"] = serde_json::json!([{"src": "https://raw.githubusercontent.com/o/r/main/a.webp", "caption": "ours"}]);
+        let r = sync(&pool, &file(vec![a.clone()])).await.unwrap();
+        assert_eq!(r.updated, vec!["alpha"]);
+        assert_eq!(count(&pool, "SELECT COUNT(*) FROM images WHERE url LIKE '%postimg%'").await, 0);
+        assert_eq!(count(&pool, "SELECT COUNT(*) FROM images WHERE caption='ours'").await, 1);
+
+        let again = sync(&pool, &file(vec![a])).await.unwrap();
+        assert!(again.updated.is_empty(), "{again:?}");
     }
 
     #[test]

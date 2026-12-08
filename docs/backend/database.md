@@ -34,7 +34,7 @@ erDiagram
     repos ||--o{ events : "repo_key"
 ```
 
-`http_cache`, `tracker_runs`, `meta` and `news_pins` stand alone. No foreign key has `ON DELETE`; the only DELETE in the code is `unpin_post` on `news_pins`.
+`http_cache`, `tracker_runs`, `meta` and `news_pins` stand alone. No foreign key has `ON DELETE`; the only DELETEs in the code are `unpin_post` on `news_pins` and `seed::sync` replacing a build's `images` rows when the file's list changes (images are display content from `builds.json`, not history).
 
 ## Tables
 
@@ -97,7 +97,7 @@ One normalised schema for all benchmark runs; raw extra structure in `detail`. T
 | `median_ms`, `p90_ms`, `p95_ms`, `p99_ms`, `longest_ms` | REAL | Frame times. |
 | `over50_ms`, `over100_ms` | INTEGER | Frame counts over the threshold. |
 | `duration`, `note` | TEXT | |
-| `detail` | TEXT NOT NULL DEFAULT `'{}'` | JSON: `performance`, `vramGrowth`, `memory`, `memoryTables`, `frameTimeSubtitle`, `specs`. |
+| `detail` | TEXT NOT NULL DEFAULT `'{}'` | JSON: `performance`, `vramGrowth`, `memory`, `memoryTables`, `rayTracing`, `frameTimeSubtitle`, `specs`. |
 
 Index: `benchmarks_build (build_id, recorded_at)`.
 Writes: `seed::insert_benchmark` only (no API writes benchmarks). Reads: `api::load_world` (latest per build), `api::build_detail` (all). Both skip benchmarks listed in `benchmark_retirements`.
@@ -111,7 +111,7 @@ Writes: `seed::insert_benchmark` only (no API writes benchmarks). Reads: `api::l
 | `url` | TEXT NOT NULL | Only `http...` URLs are imported. |
 | `caption` | TEXT | |
 
-Writes: seed. Reads: `load_world` (count), `build_detail` (list).
+Writes: `seed`, and `seed::sync`, which replaces a build's rows when the file's list changes. Reads: `load_world` (count), `build_detail` (list).
 
 ### `repos`
 

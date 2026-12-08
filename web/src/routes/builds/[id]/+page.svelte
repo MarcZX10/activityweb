@@ -62,6 +62,18 @@
 		return Array.from({ length: 5 }, (_, i) => Math.round((lo + i * step) * 10) / 10);
 	});
 
+	const rt = $derived(bench?.detail?.rayTracing ?? null);
+	const mem = $derived(bench?.detail?.memory ?? null);
+	const rtCost = $derived(
+		rt?.onFps && rt?.offFps ? `${Math.round((1 - rt.onFps / rt.offFps) * 100)}% fewer frames with it on` : null
+	);
+	/** "12 MB" from a number or numeric string; undefined hides the row in `Facts`. */
+	const mb = (v: number | string | undefined) => (v === undefined || v === '' ? undefined : `${num(Number(v))} MB`);
+	const pair = (on: number | undefined, off: number | undefined, unit: string) => {
+		const d = unit === 'ms' ? 1 : 0;
+		return on === undefined && off === undefined ? undefined : `${num(on, d)} / ${num(off, d)} ${unit}`;
+	};
+
 	const sourceNames: Record<string, string> = {
 		'buildwatch-import': 'actiVIty v1 import',
 		editor: 'Editor',
@@ -288,23 +300,57 @@
 								]}
 							/>
 						</Card.Root>
-						{#if bench.note || bench.detail?.memory}
+						{#if bench.note}
 							<Card.Root data-reveal>
 								<Card.Title>Notes</Card.Title>
-								{#if bench.note}<p class="m-0 text-text-2">{bench.note}</p>{/if}
-								{#if bench.detail?.memory}
-									{@const m = bench.detail.memory}
-									<Facts
-										items={[
-											['Peak video memory', m.peakVramMb ? `${num(Number(m.peakVramMb))} MB` : undefined],
-											['Video memory budget', m.budgetVramMb ? `${num(Number(m.budgetVramMb))} MB` : undefined],
-											['Lowest free system memory', m.minFreeRamMb ? `${num(Number(m.minFreeRamMb))} MB` : undefined]
-										]}
-									/>
-									{#if m.note}<p class="m-0 text-[12px] text-text-3">{m.note}</p>{/if}
-								{/if}
+								<p class="m-0 text-text-2">{bench.note}</p>
 							</Card.Root>
 						{/if}
+					</div>
+					<div class="grid grid-cols-1 gap-[18px] xl:grid-cols-2">
+						<Card.Root data-reveal>
+							<Card.Header>
+								<Card.Title>Ray tracing</Card.Title>
+								{#if rt?.mode}<span class="text-[13px] text-text-2">{rt.mode}</span>{/if}
+							</Card.Header>
+							{#if rt}
+								<Facts
+									items={[
+										['Average FPS, ray tracing on', rt.onFps !== undefined ? fps(rt.onFps) : null],
+										['Average FPS, ray tracing off', rt.offFps !== undefined ? fps(rt.offFps) : null],
+										['Cost of ray tracing', rtCost],
+										['Median frame, on / off', pair(rt.onMedianMs, rt.offMedianMs, 'ms')],
+										['99th percentile, on / off', pair(rt.onP99Ms, rt.offP99Ms, 'ms')],
+										['Peak video memory, on / off', pair(rt.onVramMb, rt.offVramMb, 'MB')]
+									]}
+								/>
+								{#if rt.note}<p class="m-0 text-[12px] text-text-3">{rt.note}</p>{/if}
+							{:else}
+								<p class="m-0 text-[13px] text-text-3">
+									No on/off comparison in this run. Ray tracing setting: {bench.rayTracing ?? 'not recorded'}.
+								</p>
+							{/if}
+						</Card.Root>
+						<Card.Root data-reveal>
+							<Card.Title>Memory use</Card.Title>
+							{#if mem}
+								<Facts
+									items={[
+										['Peak video memory', mb(mem.peakVramMb)],
+										['Average video memory', mb(mem.avgVramMb)],
+										['Video memory budget', mb(mem.budgetVramMb)],
+										['Peak game memory (working set)', mb(mem.peakRamMb)],
+										['Average game memory (working set)', mb(mem.avgRamMb)],
+										['Peak private memory', mb(mem.privateRamMb)],
+										['Peak system commit', mb(mem.commitPeakMb)],
+										['Lowest free system memory', mb(mem.minFreeRamMb)]
+									]}
+								/>
+								{#if mem.note}<p class="m-0 text-[12px] text-text-3">{mem.note}</p>{/if}
+							{:else}
+								<p class="m-0 text-[13px] text-text-3">Not measured in this run.</p>
+							{/if}
+						</Card.Root>
 					</div>
 				{:else}
 					<EmptyState

@@ -169,7 +169,30 @@ export interface Benchmark {
 	detail: {
 		specs?: Record<string, string>;
 		vramGrowth?: { subtitle?: string; budgetGb?: number; minY?: number; maxY?: number; points: { label: string; gb: number }[] };
-		memory?: Record<string, number | string>;
+		memory?: {
+			peakVramMb?: number | string;
+			avgVramMb?: number | string;
+			budgetVramMb?: number | string;
+			peakRamMb?: number | string;
+			avgRamMb?: number | string;
+			privateRamMb?: number | string;
+			commitPeakMb?: number | string;
+			minFreeRamMb?: number | string;
+			note?: string;
+		};
+		/** The same scene run with ray tracing on and off. */
+		rayTracing?: {
+			mode?: string;
+			onFps?: number;
+			offFps?: number;
+			onMedianMs?: number;
+			offMedianMs?: number;
+			onP99Ms?: number;
+			offP99Ms?: number;
+			onVramMb?: number;
+			offVramMb?: number;
+			note?: string;
+		};
 		memoryTables?: Record<string, unknown>;
 		performance?: { footerLeft?: string; footerRight?: string };
 		frameTimeSubtitle?: string;

@@ -140,136 +140,7 @@
       "cons": [
         "Occasional presentation spikes (longest 2,425.2 ms) during heavy pipeline compilation."
       ],
-      "images": [
-        {
-          "src": "https://i.postimg.cc/26Htxxrf/cnf-Screenshot-2026-12-07-20-41-51-90.png",
-          "caption": "1.2.4 — 2560 × 1440 DLSS (RT On, Frame Gen Off) · shader & bug fixes"
-        },
-        {
-          "src": "https://i.postimg.cc/mZ5qzVmB/cnf-Screenshot-2026-12-07-20-41-58-77.png",
-          "caption": "1.2.4 — cleaner lighting & fixed shader rendering"
-        },
-        {
-          "src": "https://i.postimg.cc/NGzV9bdg/cnf-Screenshot-2026-12-07-20-42-20-64.png",
-          "caption": "1.2.4 — improved KB+M camera & driving controls"
-        },
-        {
-          "src": "https://i.postimg.cc/kMpZ6wTC/cnf-Screenshot-2026-12-07-20-42-29-21.png",
-          "caption": "1.2.4 — 28.0 Avg FPS gameplay run (RTX 5060 Ti 16GB)"
-        },
-        {
-          "src": "https://i.postimg.cc/fWrFt58Z/cnf-Screenshot-2026-12-07-20-42-44-62.png",
-          "caption": "1.2.4 — crisp reflections & world detail"
-        },
-        {
-          "src": "https://i.postimg.cc/SNYPW8PP/cnf-Screenshot-2026-12-07-20-43-02-73.png",
-          "caption": "1.2.4 — Vice City street view · 34.8 ms median frame time"
-        },
-        {
-          "src": "https://i.postimg.cc/J4HFbJFf/cnf-Screenshot-2026-12-07-20-44-01-35.png",
-          "caption": "1.2.4 — fixed shader issues in open-world driving"
-        },
-        {
-          "src": "https://i.postimg.cc/nc9Wv758/cnf-Screenshot-2026-12-07-20-44-14-82.png",
-          "caption": "1.2.4 — 7.4 → 9.4 GB VRAM usage across 8m session"
-        },
-        {
-          "src": "https://i.postimg.cc/9FwkGTSj/cnf-Screenshot-2026-12-07-20-44-28-24.png",
-          "caption": "1.2.4 — ray-traced lighting & shadows"
-        },
-        {
-          "src": "https://i.postimg.cc/13pYdSsz/cnf-Screenshot-2026-12-07-20-44-31-62.png",
-          "caption": "1.2.4 — open-world driving capture"
-        },
-        {
-          "src": "https://i.postimg.cc/YC1yP7Mv/cnf-Screenshot-2026-12-07-20-44-38-17.png",
-          "caption": "1.2.4 — visual parity & stability test"
-        },
-        {
-          "src": "https://i.postimg.cc/dV8SfFwC/cnf-Screenshot-2026-12-07-20-44-45-73.png",
-          "caption": "1.2.4 — cleaner shaders & fewer bugs"
-        },
-        {
-          "src": "https://i.postimg.cc/YC1yP7Mm/cnf-Screenshot-2026-12-07-20-45-00-79.png",
-          "caption": "1.2.4 — city intersection · RT On"
-        },
-        {
-          "src": "https://i.postimg.cc/cJ05yzL2/cnf-Screenshot-2026-12-07-20-45-32-18.png",
-          "caption": "1.2.4 — highway & skyline rendering"
-        },
-        {
-          "src": "https://i.postimg.cc/TPfHMs3N/cnf-Screenshot-2026-12-07-20-46-14-20.png",
-          "caption": "1.2.4 — late-session gameplay · 9.4 GB VRAM"
-        },
-        {
-          "src": "https://i.postimg.cc/MG53WYck/cnf-Screenshot-2026-12-07-20-46-19-73.png",
-          "caption": "1.2.4 — smooth 26.9 Median FPS pacing"
-        },
-        {
-          "src": "https://i.postimg.cc/pdCc2Bmg/cnf-Screenshot-2026-12-07-20-46-27-92.png",
-          "caption": "1.2.4 — DLSS Preset M at 2560 × 1440"
-        },
-        {
-          "src": "https://i.postimg.cc/PqyVtMLt/cnf-Screenshot-2026-12-07-20-46-49-20.png",
-          "caption": "1.2.4 — end of 8m 06s benchmark run"
-        },
-        {
-          "src": "https://i.postimg.cc/yNtMByrS/cnf-Screenshot-2026-12-06-22-22-08-81.png",
-          "caption": "Update 1.2.3 — major graphical fixes & improved performance"
-        },
-        {
-          "src": "https://i.postimg.cc/SRpHYNhw/cnf-Screenshot-2026-12-06-22-22-16-79.png",
-          "caption": "Update 1.2.3 — cleaner lighting & world rendering"
-        },
-        {
-          "src": "https://i.postimg.cc/Gt16ThCW/cnf-Screenshot-2026-12-06-22-22-28-13.png",
-          "caption": "Update 1.2.3 — open-world driving performance capture"
-        },
-        {
-          "src": "https://i.postimg.cc/76zpLJFw/cnf-Screenshot-2026-12-06-22-23-01-95.png",
-          "caption": "Update 1.1.12 — extended-session gameplay capture"
-        },
-        {
-          "src": "https://i.postimg.cc/Qt7RMK2s/cnf-Screenshot-2026-12-06-22-23-10-81.png",
-          "caption": "Update 1.2.3 — late-session shader corruption after extended play"
-        },
-        {
-          "src": "https://i.postimg.cc/brj4SNPy/cnf-Screenshot-2026-12-06-22-23-53-26.png",
-          "caption": "Update 1.1.12 — extended-session gameplay capture"
-        },
-        {
-          "src": "https://i.postimg.cc/jjJzDjmJ/cnf-build-Screenshot-2026-12-06-18-45-45-53.png",
-          "caption": "Update 1.1.12 — extended-session gameplay capture"
-        },
-        {
-          "src": "https://i.postimg.cc/PxWYMRdF/cnf-build-Screenshot-2026-12-06-18-45-50-36.png",
-          "caption": "Open world lighting & reflections — clean shader rendering"
-        },
-        {
-          "src": "https://i.postimg.cc/KzPB5Hm6/cnf-build-Screenshot-2026-12-06-18-45-58-06.png",
-          "caption": "Ray-traced shadows & world detail at 1440p"
-        },
-        {
-          "src": "https://i.postimg.cc/JnNZQ2RS/cnf-build-Screenshot-2026-12-06-18-46-39-23.png",
-          "caption": "Update 1.1.12 — extended-session gameplay capture"
-        },
-        {
-          "src": "https://i.postimg.cc/ZRt6pShm/cnf-build-Screenshot-2026-12-06-18-51-27-08.png",
-          "caption": "Active gameplay — RTX 5060 Ti 16GB + Ryzen 5 7600X"
-        },
-        {
-          "src": "https://i.postimg.cc/Y96Yxspk/cnf-build-Screenshot-2026-12-06-18-51-31-15.png",
-          "caption": "Scene detail & lighting parity with CNF"
-        },
-        {
-          "src": "https://i.postimg.cc/XJfdgzV7/cnf-build-Screenshot-2026-12-06-18-51-37-35.png",
-          "caption": "Environment shading & reflections — RT ON"
-        },
-        {
-          "src": "https://i.postimg.cc/4d6V1SJx/cnf-build-Screenshot-2026-12-06-18-51-42-21.png",
-          "caption": "End-of-run capture — 2560 × 1440 native output"
-        }
-      ],
+      "images": [],
       "benchmark": null,
       "derived": {
         "vendors": [
@@ -361,64 +232,7 @@
         "Join the Fluxer Discord server for the download link."
       ],
       "benchmark": null,
-      "images": [
-        {
-          "src": "https://i.postimg.cc/2ybTTRwk/cnf-build-Screenshot-2026-12-05-11-41-28-10.png",
-          "caption": "Visual Parity showcase — dusk lighting, reflections & anti-aliasing"
-        },
-        {
-          "src": "https://i.postimg.cc/rsBjPnnJ/cnf-build-Screenshot-2026-12-05-11-42-55-30.png",
-          "caption": "Open world driving at dusk — 4K DLSS Quality"
-        },
-        {
-          "src": "https://i.postimg.cc/2ysGKccF/cnf-build-Screenshot-2026-12-05-11-43-13-80.png",
-          "caption": "Highway dusk — crisp signage, powerlines & sky gradients"
-        },
-        {
-          "src": "https://i.postimg.cc/906bn88Y/cnf-build-Screenshot-2026-12-05-11-43-28-68.png",
-          "caption": "Intersection at sunset — traffic & ray-traced lighting"
-        },
-        {
-          "src": "https://i.postimg.cc/6qkcmjjV/cnf-build-Screenshot-2026-12-05-11-44-37-18.png",
-          "caption": "Open world driving — 17 fps (58.7 ms) with telemetry overlay"
-        },
-        {
-          "src": "https://i.postimg.cc/qBNdWNDc/cnf-build-Screenshot-2026-12-05-11-44-52-90.png",
-          "caption": "Suburban road at dusk — 15 fps (65.9 ms) with telemetry overlay"
-        },
-        {
-          "src": "https://i.postimg.cc/44YTjY2z/cnf-build-Screenshot-2026-12-05-11-45-33-52.png",
-          "caption": "Commercial strip at dusk — 17 fps (57.8 ms) with telemetry overlay"
-        },
-        {
-          "src": "https://i.postimg.cc/gcxP1xts/cnf-build-Screenshot-2026-12-05-11-46-07-52.png",
-          "caption": "Night street & headlight shadows — 16 fps (61.1 ms)"
-        },
-        {
-          "src": "https://i.postimg.cc/y6Dz2Dpy/cnf-build-Screenshot-2026-12-05-11-46-19-01.png",
-          "caption": "Neighborhood at night — 16 fps (64.4 ms)"
-        },
-        {
-          "src": "https://i.postimg.cc/9Xsj2cv3/cnf-build-Screenshot-2026-12-05-11-46-49-83.png",
-          "caption": "Close-up interior/doorway shadows & lighting — 23 fps (43.1 ms)"
-        },
-        {
-          "src": "https://i.postimg.cc/t4jQ12qJ/cnf-build-Screenshot-2026-12-05-11-47-25-52.png",
-          "caption": "Gameplay capture — 4K DLSS Quality & ray tracing"
-        },
-        {
-          "src": "https://i.postimg.cc/Mpmk1VHY/cnf-build-Screenshot-2026-12-05-11-47-46-11.png",
-          "caption": "Gameplay capture — crisp anti-aliasing & lighting"
-        },
-        {
-          "src": "https://i.postimg.cc/CxgTZmhH/cnf-build-Screenshot-2026-12-05-11-48-07-65.png",
-          "caption": "Gameplay capture — Visual Parity test run"
-        },
-        {
-          "src": "https://i.postimg.cc/zfzs7vRX/cnf-build-Screenshot-2026-12-05-11-48-20-75.png",
-          "caption": "Gameplay capture — end of 9-minute session"
-        }
-      ],
+      "images": [],
       "derived": {
         "vendors": [
           "nvidia"
@@ -607,72 +421,7 @@
         "Black shaders flicker frequently during gameplay.",
         "Visuals are solid, though not on CNF's level."
       ],
-      "images": [
-        {
-          "src": "https://i.postimg.cc/T20RbjnN/The-Culling-Screenshot-2026-12-07-19-03-25-14.png",
-          "caption": "OceanDrive 0.9.14 — 2560 × 1440 DLSS Balanced (RT On)"
-        },
-        {
-          "src": "https://i.postimg.cc/3w2hx2K8/The-Culling-Screenshot-2026-12-07-19-03-28-72.png",
-          "caption": "Solid visuals & lighting — stable frame pacing"
-        },
-        {
-          "src": "https://i.postimg.cc/q72rv2kg/The-Culling-Screenshot-2026-12-07-19-03-35-19.png",
-          "caption": "Open-world capture — steady FPS"
-        },
-        {
-          "src": "https://i.postimg.cc/nLqxhqHh/The-Culling-Screenshot-2026-12-07-19-03-42-36.png",
-          "caption": "Vice City area — FPS holds steady with minimal drop"
-        },
-        {
-          "src": "https://i.postimg.cc/vZJMy0dT/The-Culling-Screenshot-2026-12-07-19-03-44-72.png",
-          "caption": "Vice City street view — 27.3 Avg FPS session"
-        },
-        {
-          "src": "https://i.postimg.cc/Bbnfpy2L/The-Culling-Screenshot-2026-12-07-19-03-58-41.png",
-          "caption": "Frequent black shader flickering observed"
-        },
-        {
-          "src": "https://i.postimg.cc/prLMC7KY/The-Culling-Screenshot-2026-12-07-19-04-45-07.png",
-          "caption": "Driving through Vice City — stable frametimes"
-        },
-        {
-          "src": "https://i.postimg.cc/XqY6Lh9w/The-Culling-Screenshot-2026-12-07-19-05-08-36.png",
-          "caption": "Shader flicker artifacting during movement"
-        },
-        {
-          "src": "https://i.postimg.cc/GtmnKNvz/The-Culling-Screenshot-2026-12-07-19-06-15-90.png",
-          "caption": "Mid-session gameplay — 2560 × 1440 output"
-        },
-        {
-          "src": "https://i.postimg.cc/Y2dH0rw6/The-Culling-Screenshot-2026-12-07-19-06-22-86.png",
-          "caption": "Dense city geometry — minimal FPS drop"
-        },
-        {
-          "src": "https://i.postimg.cc/L4xp59MJ/The-Culling-Screenshot-2026-12-07-19-06-36-37.png",
-          "caption": "Lighting & reflections — solid graphics quality"
-        },
-        {
-          "src": "https://i.postimg.cc/G3XCtL1G/The-Culling-Screenshot-2026-12-07-19-06-48-70.png",
-          "caption": "Black shader flicker capture"
-        },
-        {
-          "src": "https://i.postimg.cc/G3XCtL1z/The-Culling-Screenshot-2026-12-07-19-07-28-82.png",
-          "caption": "Late-session driving — 37.3 ms median frame time"
-        },
-        {
-          "src": "https://i.postimg.cc/hPhq7kDW/The-Culling-Screenshot-2026-12-07-19-07-56-20.png",
-          "caption": "Vice City skyline — steady performance"
-        },
-        {
-          "src": "https://i.postimg.cc/ZK0hyGbR/The-Culling-Screenshot-2026-12-07-19-08-10-72.png",
-          "caption": "Gameplay capture — RTX 5060 Ti 16GB + Ryzen 5 7600X"
-        },
-        {
-          "src": "https://i.postimg.cc/YqVBNd02/The-Culling-Screenshot-2026-12-07-19-08-17-28.png",
-          "caption": "End-of-run capture — OceanDrive 0.9.14"
-        }
-      ],
+      "images": [],
       "benchmark": null,
       "derived": {
         "vendors": [
@@ -752,112 +501,7 @@
         "Lower FPS (21 Avg FPS) — visual and RT improvements in 3.0 come at the cost of performance.",
         "Shaders often flicker."
       ],
-      "images": [
-        {
-          "src": "https://i.postimg.cc/g2cKMd5y/cnf-Screenshot-2026-12-06-02-21-16-54.png",
-          "caption": "02:21:16 — 35 FPS (28.7 ms) · GPU 91% · RAM 8.3 GB · VRAM 7.7 / 14.9 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/tgYNjk9R/cnf-Screenshot-2026-12-06-02-21-38-96.png",
-          "caption": "02:21:38 — 24 FPS (42.0 ms) · 1% low 7 FPS · GPU 99% · RAM 8.8 GB · VRAM 8.2 / 14.9 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/ZqCxSH4w/cnf-Screenshot-2026-12-06-02-26-04-87.png",
-          "caption": "02:26:04 — 22 FPS (45.7 ms) · 1% low 12 FPS · GPU 96% · RAM 9.4 GB · VRAM 11.8 / 14.2 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/rpKNkjqT/cnf-Screenshot-2026-12-06-19-18-31-34.png",
-          "caption": "19:18:31 (GIMZZY 3.0 update) — 22 FPS (46.0 ms) · 1% low 14 FPS · GPU 93% · RAM 9.4 GB · VRAM 10.0 / 14.9 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/yNkyHj7V/cnf-Screenshot-2026-12-06-19-19-30-25.png",
-          "caption": "19:19:30 (GIMZZY 3.0 update) — 22 FPS (46.1 ms) · 1% low 14 FPS · GPU 98% · RAM 9.7 GB · VRAM 11.0 / 14.2 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/3wVCJGwF/cnf-Screenshot-2026-12-06-19-19-46-47.png",
-          "caption": "19:19:46 (GIMZZY 3.0 update) — 25 FPS (39.8 ms) · 1% low 15 FPS · GPU 100% · RAM 9.5 GB · VRAM 11.3 / 14.2 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/vBn71m1v/cnf-Screenshot-2026-12-06-19-20-12-40.png",
-          "caption": "19:20:12 (GIMZZY 3.0 update) — 26 FPS (38.0 ms) · 1% low 16 FPS · GPU 100% · RAM 8.8 GB · VRAM 11.9 / 14.2 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/XJ5KZvZQ/cnf-Screenshot-2026-12-06-19-20-16-48.png",
-          "caption": "19:20:16 (GIMZZY 3.0 update) — 24 FPS (41.1 ms) · 1% low 16 FPS · GPU 99% · RAM 9.1 GB · VRAM 12.0 / 14.2 GB"
-        },
-        {
-          "src": "https://i.postimg.cc/SK8D1ydV/cnf-build-Screenshot-2026-12-05-20-58-20-01.png",
-          "caption": "GIMZZY RT ON benchmark — scene 1"
-        },
-        {
-          "src": "https://i.postimg.cc/DZT5ttYg/cnf-build-Screenshot-2026-12-05-20-58-39-22.png",
-          "caption": "GIMZZY RT ON benchmark — scene 2"
-        },
-        {
-          "src": "https://i.postimg.cc/XJbxTTDc/cnf-build-Screenshot-2026-12-05-20-58-49-91.png",
-          "caption": "GIMZZY RT ON benchmark — scene 3"
-        },
-        {
-          "src": "https://i.postimg.cc/d1YnzzSC/cnf-build-Screenshot-2026-12-05-20-58-53-77.png",
-          "caption": "GIMZZY RT ON benchmark — scene 4"
-        },
-        {
-          "src": "https://i.postimg.cc/RFBGjjb7/cnf-build-Screenshot-2026-12-05-20-59-26-18.png",
-          "caption": "GIMZZY RT ON benchmark — scene 5"
-        },
-        {
-          "src": "https://i.postimg.cc/MHZ5G1SC/cnf-build-Screenshot-2026-12-05-20-59-43-01.png",
-          "caption": "GIMZZY RT ON benchmark — scene 6"
-        },
-        {
-          "src": "https://i.postimg.cc/QC6bKVNH/cnf-build-Screenshot-2026-12-05-21-00-02-88.png",
-          "caption": "GIMZZY RT ON benchmark — scene 7"
-        },
-        {
-          "src": "https://i.postimg.cc/gjcs03pL/cnf-build-Screenshot-2026-12-05-21-00-09-99.png",
-          "caption": "GIMZZY RT ON benchmark — scene 8"
-        },
-        {
-          "src": "https://i.postimg.cc/Y0X3Lj23/cnf-build-Screenshot-2026-12-05-21-00-12-05.png",
-          "caption": "GIMZZY RT ON benchmark — scene 9"
-        },
-        {
-          "src": "https://i.postimg.cc/sDNmVBNd/cnf-build-Screenshot-2026-12-05-21-00-17-85.png",
-          "caption": "GIMZZY RT ON benchmark — scene 10"
-        },
-        {
-          "src": "https://i.postimg.cc/SNvdyXvm/cnf-build-Screenshot-2026-12-05-21-00-45-52.png",
-          "caption": "GIMZZY RT ON benchmark — scene 11"
-        },
-        {
-          "src": "https://i.postimg.cc/gkTsYwB5/cnf-build-Screenshot-2026-12-05-21-00-51-84.png",
-          "caption": "GIMZZY RT ON benchmark — scene 12"
-        },
-        {
-          "src": "https://i.postimg.cc/Gh5KcB5n/cnf-build-Screenshot-2026-12-05-21-00-58-44.png",
-          "caption": "GIMZZY RT ON benchmark — scene 13"
-        },
-        {
-          "src": "https://i.postimg.cc/XvMgCRWR/cnf-build-Screenshot-2026-12-05-21-01-09-54.png",
-          "caption": "GIMZZY RT ON benchmark — scene 14"
-        },
-        {
-          "src": "https://i.postimg.cc/1tscWDf8/cnf-build-Screenshot-2026-12-05-21-01-37-42.png",
-          "caption": "GIMZZY RT ON benchmark — scene 15"
-        },
-        {
-          "src": "https://i.postimg.cc/pTRY0Kp9/cnf-build-Screenshot-2026-12-05-21-01-43-61.png",
-          "caption": "GIMZZY RT ON benchmark — scene 16"
-        },
-        {
-          "src": "https://i.postimg.cc/V6mB7Xd9/cnf-build-Screenshot-2026-12-05-21-01-48-63.png",
-          "caption": "GIMZZY RT ON benchmark — scene 17"
-        },
-        {
-          "src": "https://i.postimg.cc/Kzf7C4MQ/cnf-build-Screenshot-2026-12-05-21-01-53-38.png",
-          "caption": "GIMZZY RT ON benchmark — scene 18"
-        }
-      ],
+      "images": [],
       "benchmark": {
         "title": "GIMZZY (3.0 update) – Screenshot Telemetry Benchmark (RT On · No FG)",
         "verdict": "ITS ALMOST HERE · 3.0 update · 90% Overall",
@@ -1277,7 +921,8 @@
           "graphics": "85%",
           "story": "20%"
         }
-      ]
+      ],
+      "images": []
     },
     {
       "id": "darner",
@@ -1579,7 +1224,8 @@
           "graphics": "85%",
           "story": "N/A"
         }
-      ]
+      ],
+      "images": []
     },
     {
       "id": "revictory",
@@ -7508,7 +7154,8 @@
           "graphics": "70%",
           "story": "10%"
         }
-      ]
+      ],
+      "images": []
     },
     {
       "id": "hyphen",
@@ -8259,7 +7906,8 @@
           "graphics": "90%",
           "story": "20%"
         }
-      ]
+      ],
+      "images": []
     },
     {
       "id": "victory-rtx3050-4gb",

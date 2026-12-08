@@ -58,7 +58,7 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 - **History is append-only.** Insert new `snapshots`/`events`/`repo_stats` rows; never update or delete. Retire builds via `removed_at`.
 - **Never edit an existing migration** (`server/migrations/0001_init.sql` ... `0003_benchmark_retirements.sql`). Add the next number; sqlx checksums applied migrations.
 - **Keep `web/src/app.html`'s `<!-- og:start` / `<!-- og:end -->` markers and literal `<title>actiVIty</title>`**: `server/src/og.rs` rewrites them per route for link previews.
-- **`builds.json` and `estimator-model.json` are compiled in** (`include_str!`). Edits need a rebuild. An empty DB is seeded from `builds.json`; an existing one is synced on the next start after the file changes (`seed::sync_if_changed`: new builds added, changed records appended, dropped benchmarks retired, nothing deleted).
+- **`builds.json` and `estimator-model.json` are compiled in** (`include_str!`). Edits need a rebuild. An empty DB is seeded from `builds.json`; an existing one is synced on the next start after the file changes (`seed::sync_if_changed`: new builds added, changed records appended, dropped benchmarks retired; image lists mirror the file, the only rows sync deletes).
 - **No `.env` loading.** Set env vars in the shell / systemd unit. `TRACKER=off` also stops the X and Discord pollers.
 
 ## Commands
