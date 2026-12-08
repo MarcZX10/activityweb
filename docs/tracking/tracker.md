@@ -30,7 +30,7 @@
 
 Repo key: `"{host}/{owner}/{name}"` for tracked kinds (e.g. `git.leonida.now/leonida/mandy`; trailing path such as `/releases` is dropped, `.git` is stripped). For `untracked`, `"{host}/{rest of path}"`.
 
-With the seed data this gives 19 `github` repos (14 current builds + 5 retired), 4 `gitea` repos (`git.gtahub.st/TrustNo1/Darner`, `git.gtahub.st/MrEikka/jaxe`, `git.leonida.now/leonida/mandy`, `oceanport.site/SpaYco/OceanDrive`) and 4 `untracked` (CNF on fluxer.gg, GIMZZY on discord.gg, two retired builds on anonymous.4open.science). Retired builds' repos are tracked too ("development often continues").
+With the seed data this gives 20 `github` repos (15 current builds + 5 retired), 4 `gitea` repos (`git.gtahub.st/TrustNo1/Darner`, `git.gtahub.st/MrEikka/jaxe`, `git.leonida.now/leonida/mandy`, `oceanport.site/SpaYco/OceanDrive`) and 4 `untracked` (CNF on fluxerusercontent.com, GIMZZY on gofile.io, two retired builds on anonymous.4open.science). Retired builds' repos are tracked too ("development often continues").
 
 ## A run: `Tracker::run_once`
 
@@ -99,7 +99,7 @@ Titles: first line of the commit message (body: the rest, max 600 chars), releas
 | `POLL_SECONDS` | 300 with token, 3600 without | Sleep between runs (after a run finishes). |
 | `TRACKER` | on | `off` disables the tracker loop (and the X and Discord loops). |
 
-A GitHub repo costs 5 requests per run (1 if it is gone). With the seed data that is about 95 GitHub requests per run.
+A GitHub repo costs 5 requests per run (1 if it is gone). With the seed data that is about 100 GitHub requests per run.
 
 ## Rename following (GitHub only)
 
@@ -177,7 +177,7 @@ Add it to the `"discord.gg" | "fluxer.gg"` style arms in `repo_ref` with a reaso
 
 ## Gotchas / known inconsistencies
 
-- **Anonymous mode cannot finish a run.** Without `GITHUB_TOKEN`, a run needs about 95 GitHub requests but GitHub allows 60/hour anonymously (unauthenticated 304s still count, per GitHub's docs). The run stops at the rate limit, and since repos are processed in `ORDER BY key` order, the same repos late in the order are starved every hour. Set `GITHUB_TOKEN` in any real deployment.
+- **Anonymous mode cannot finish a run.** Without `GITHUB_TOKEN`, a run needs about 100 GitHub requests but GitHub allows 60/hour anonymously (unauthenticated 304s still count, per GitHub's docs). The run stops at the rate limit, and since repos are processed in `ORDER BY key` order, the same repos late in the order are starved every hour. Set `GITHUB_TOKEN` in any real deployment.
 - `server/.env.example` sets `POLL_SECONDS=300` with an empty `GITHUB_TOKEN`, which overrides the safer 3600 default. Also the binary does not load `.env` files itself (no dotenv crate); variables must come from the environment (e.g. systemd `EnvironmentFile`).
 - `oceanport.site/SpaYco/OceanDrive` is classified `gitea` by the catch-all rule. It is probably not a Gitea server, so it likely errors every run ("does not look like a Gitea or Forgejo server" or "did not return JSON") and shows up in `last_error` and run errors.
 - **ETag saved before events are stored.** If a GitHub repo fails partway (e.g. rate limit on `/tags`), the events already fetched for that repo are discarded but their ETags were saved, so the next run gets `304` and skips them. They come back only when the list changes (and only if still within the first page).

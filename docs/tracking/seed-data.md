@@ -31,7 +31,7 @@ Extracted read-only from `Traizeryt/websiteport` `builds.js` at commit `ac74f71.
 | `projects[].renderRes` | string, optional (`"540p"`) | yes -> `builds.render_res`, synced like the other descriptive fields |
 | `projects[].consoleFps` | array, optional: `{console: "series-s"\|"series-x", fps, ours, note}` | yes -> `builds.console_fps` (JSON text; unknown consoles and non-numbers dropped), synced like the other descriptive fields |
 | `lowEndRanking` | `[{rank, url, score, name}]` (4) | yes, matched to projects by `url` -> `builds.low_end_rank/low_end_score` |
-| `projects` | array (21) | yes |
+| `projects` | array (23) | yes |
 | `removedBuilds` | object keyed by old name (10) | yes |
 
 ### `projects[]`
@@ -112,7 +112,7 @@ Not imported into SQLite. Served as is by `/api/estimator`. See [estimator.md](e
 6. `INSERT OR REPLACE INTO meta`: `seeded_from = "Traizeryt/websiteport@{sha7}"`, `seeded_at = now`, `seed_hash = data_hash(builds.json)`.
 7. Commit.
 
-Result with the current file: 28 builds (21 current, 7 retired), 313 imported history entries (plus current-record rows where they differ), 13 benchmarks (retired builds without a rename have none), 774 images (images of retired builds are not imported), 27 repos (19 `github`, 4 `gitea`, 4 `untracked`).
+Result with the current file (checked 2026-12-08 by seeding an empty database): 30 builds (23 current, 7 retired), 310 snapshot rows (imported history plus current-record rows where they differ), 15 benchmarks (retired builds without a rename have none), 686 images (images of retired builds are not imported), 28 repos (20 `github`, 4 `gitea`, 4 `untracked`).
 
 ### Idempotency of `seed`
 

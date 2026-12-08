@@ -18,7 +18,7 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 | `server/src/news.rs` | X (Twitter) creator posts, in memory only (`News`). |
 | `server/src/discord.rs` | Discord invite info for the banner, in memory only (`Discord`). |
 | `server/src/og.rs` | Link previews: serves the SPA shell (`index.html`) with Open Graph / Twitter tags rewritten per route (`og::shell`). Unit test. |
-| `server/migrations/0001_init.sql`, `0002_news_pins.sql` | The schema (see [database.md](database.md)). |
+| `server/migrations/0001_init.sql` ... `0005_console_fps.sql` | The schema (see [database.md](database.md)). |
 | `research/buildwatch/builds.json` | Seed data, compiled into the binary with `include_str!` (`seed::BUILDWATCH_JSON`). |
 | `research/buildwatch/estimator-model.json` | Served verbatim by `GET /api/estimator`, also compiled in with `include_str!`. |
 
@@ -109,15 +109,15 @@ Same as above with `post(...)`, take `h: HeaderMap`, and call `check_editor(&st,
 
 ### Add a migration
 
-1. Create `server/migrations/0002_<what>.sql` (sqlx orders by the numeric prefix). Never edit `0001_init.sql`: sqlx stores a checksum per applied migration and refuses to start if an applied file changed.
+1. Create the next numbered file, e.g. `server/migrations/0006_<what>.sql` (sqlx orders by the numeric prefix). Never edit `0001_init.sql`: sqlx stores a checksum per applied migration and refuses to start if an applied file changed.
 2. Migrations are embedded at compile time by `sqlx::migrate!`, so rebuild (`cargo build`). They run automatically at startup, including for `sync`.
 3. Update the row structs in `api.rs` if you add columns that endpoints read. Note `load_world` uses `SELECT *` into `BuildRow`/`SnapRow`/`BenchRow`/`RepoRow`; `sqlx::FromRow` ignores extra columns, so adding columns is safe, removing or renaming one breaks those queries at runtime.
-4. If the seed should fill the new column, update `server/src/seed.rs`. The seed only fills an empty DB and `sync` only adds rows and refreshes descriptive `builds` fields, so existing databases need a backfill in the migration itself.
+4. If the seed should fill the new column, update `server/src/seed.rs`. The seed only fills an empty DB and `sync` (`seed::sync_if_changed`) only adds rows and refreshes descriptive `builds` fields, so existing databases need a backfill in the migration itself.
 5. Update [database.md](database.md).
 
 ### Change the seed data or estimator model
 
-Both JSON files are compiled in with `include_str!`. Edit them in `research/buildwatch/`, then rebuild. A changed `builds.json` only affects new (empty) databases.
+Both JSON files are compiled in with `include_str!`. Edit them in `research/buildwatch/`, then rebuild. An empty database is seeded from `builds.json`; an existing one picks up a changed file on the next start through `seed::sync_if_changed` (see [seed-data.md](../tracking/seed-data.md)).
 
 ## Gotchas / known inconsistencies
 

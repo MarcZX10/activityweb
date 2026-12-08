@@ -219,7 +219,7 @@ Before calling a screen done:
    Expect hits only from the known exceptions listed in Gotchas below. Also check no `shadow-*` on cards, rows or tiles.
 6. No status dots, emoji or fake data. Every number comes from real data or says it is unknown.
 7. Motion: nothing over 300 ms except the one page-load reveal (≤600 ms) and the spinner; no overshoot; reduced motion snaps.
-8. Run `cd web && npm run check`.
+8. Run `cd web && pnpm check`.
 
 ## How to add a new UI piece
 

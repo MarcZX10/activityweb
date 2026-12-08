@@ -8,12 +8,13 @@ How build stats get into actiVIty, how scores are worked out, how repo activity 
 
 | Path | What it does |
 |---|---|
-| `research/buildwatch/builds.json` | The BuildWatch VI data set (21 builds, 10 removed/renamed, score history). Compiled into the server binary. |
+| `research/buildwatch/builds.json` | The BuildWatch VI data set (23 builds, 10 removed/renamed, score history). Compiled into the server binary. |
 | `research/buildwatch/estimator-model.json` | Hardware estimator model (GPUs, CPUs, baselines, measured FPS). Compiled into the server binary. |
 | `server/src/main.rs` | Startup: migrate, seed, spawn tracker / news / Discord loops, `sync` subcommand, env vars. |
 | `server/src/seed.rs` | Import of `builds.json` into SQLite: first run (`seed_if_empty`, `seed`), later changes (`sync_if_changed`, `sync`). |
 | `server/migrations/0001_init.sql` | Schema: `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `repo_stats`, `events`, `http_cache`, `tracker_runs`, `meta`. |
 | `server/migrations/0002_news_pins.sql` | `news_pins`: X posts pinned by an editor. |
+| `server/migrations/0003_benchmark_retirements.sql` ... `0005_console_fps.sql` | `benchmark_retirements`, `builds.render_res`, `builds.console_fps` (see [database.md](../backend/database.md)). |
 | `server/src/tracker.rs` | `Tracker`: polls GitHub and Gitea/Forgejo, writes `events`, `repo_stats`, `tracker_runs`. |
 | `server/src/score.rs` | `compute()`: the five-part weighted score, coverage and confidence. Pure function, no DB. |
 | `server/src/api.rs` | `/api/*` handlers. Computes scores on every request from the newest snapshot + newest non-retired benchmark. |
@@ -119,7 +120,7 @@ Each loop runs once immediately, then sleeps the interval after each run.
 
 ## Gotchas / known inconsistencies (area-wide)
 
-- `builds.json` and `estimator-model.json` are compiled in with `include_str!`. Editing them has no effect until the server is rebuilt, and `builds.json` only matters for a fresh (empty) database.
+- `builds.json` and `estimator-model.json` are compiled in with `include_str!`. Editing them has no effect until the server is rebuilt. An empty database is seeded from `builds.json`; an existing one gets the changes on the next start through `seed::sync_if_changed` (append-only).
 - Scores are never stored. Changing `score.rs` changes every current and historical score shown on the site at once.
 - The UI calls the imported BuildWatch VI data "old bench reports" and never names the old site or its repo. Older databases still store reasons like `Imported from actiVIty v1 commit ...`; `oldReportsText` in `web/src/lib/format.ts` rewrites them for display. The root `README.md` and `research/buildwatch/README.md` call the source BuildWatch.
 - Per-area bug list: see the "Gotchas" section of each file.

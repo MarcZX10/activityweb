@@ -1,6 +1,6 @@
 # Database
 
-The SQLite schema in `server/migrations/` (`0001_init.sql`, `0002_news_pins.sql`, `0003_benchmark_retirements.sql`), table by table, with which code writes and reads each table.
+The SQLite schema in `server/migrations/` (`0001_init.sql` through `0005_console_fps.sql`), table by table, with which code writes and reads each table.
 
 > Read this when: you query or change the schema, add a migration, debug data on a live server, or set up backups.
 
@@ -11,6 +11,8 @@ The SQLite schema in `server/migrations/` (`0001_init.sql`, `0002_news_pins.sql`
 | `server/migrations/0001_init.sql` | First migration: 10 tables and 4 indexes. |
 | `server/migrations/0002_news_pins.sql` | Adds `news_pins` (editor-pinned X posts). |
 | `server/migrations/0003_benchmark_retirements.sql` | Adds `benchmark_retirements` (benchmarks that stopped counting). |
+| `server/migrations/0004_render_res.sql` | Adds `builds.render_res`. |
+| `server/migrations/0005_console_fps.sql` | Adds `builds.console_fps`. |
 | `server/src/main.rs` | Opens the DB (WAL, foreign keys, busy timeout) and runs `sqlx::migrate!`. |
 | `server/src/seed.rs` | Fills `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `meta` on first start; `sync` adds rows (and `benchmark_retirements`) when `builds.json` changes. |
 | `server/src/tracker.rs` | Writes `repos` status, `repo_stats`, `events`, `http_cache`, `tracker_runs`. |
@@ -235,7 +237,7 @@ Writes: `api::pin_post` (`INSERT OR IGNORE`), `api::unpin_post` (`DELETE`). Read
 
 ## How to change the schema
 
-1. Add the next numbered file, e.g. `server/migrations/0003_<name>.sql`. Do not edit an existing migration such as `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
+1. Add the next numbered file, e.g. `server/migrations/0006_<name>.sql`. Do not edit an existing migration such as `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
 2. Backfill existing rows inside the migration if needed; the seed only runs on an empty `builds` table and `sync` does not backfill new columns.
 3. Update the writers (`seed.rs`, `tracker.rs`, `api.rs`) and the row structs in `api.rs` if the API should expose the column.
 4. `cargo build && cargo run` against a copy of a real DB to check the migration applies; `cargo test`.
