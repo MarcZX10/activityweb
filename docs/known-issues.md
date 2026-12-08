@@ -55,7 +55,6 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 - `/activity` "What we follow" cards link to `/builds/null` when `buildId` is null.
 - `/activity` `more()` and `/builds` `toggleRetired()` have no `catch`; `/compare` and `/builds` fail silently.
 - `/estimate` has `vram` state but no input to change it.
-- `/builds/[id]` History links every `sourceRef` to `github.com/Traizeryt/websiteport`.
 - `BuildDetail.repoDetail` in `api.ts` is typed with fields the server doesn't send; `BuildDetail.repoStats` is fetched but never rendered.
 - Values duplicated from server config: X handles in `CreatorNews` and the home credits, the Discord invite in `DiscordBanner`.
 - `package.json` maps `#lib` to a missing `src/lib/index.js`; `components.json` names a missing `#lib/hooks`.
@@ -76,7 +75,7 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 
 ## Naming and brand
 
-- README still says "rebuild of BuildWatch VI" and has a "What is different from BuildWatch" section; the rename commit left odd phrases ("Hand-ranked by actiVIty on an RTX 5050", "disagree with actiVIty v1", "actiVIty's prediction").
+- README still says "rebuild of BuildWatch VI" and has a "What is different from BuildWatch" section; the rename commit left an odd phrase ("Hand-ranked by actiVIty on an RTX 5050").
 - README licence line omits Unbounded.
 - Favicon hard-codes dark-theme mesh colours.
 - The home link-preview title from `og.rs` and `app.html` is Title Case ("Track Progress of Translation Layers"), against R-052. Route titles in `og::route_meta` duplicate each page's `<svelte:head>` title and can drift.

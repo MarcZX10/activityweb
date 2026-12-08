@@ -47,7 +47,7 @@ All outputs are rounded to 1 decimal. `vramShortGb` is returned too.
 
 ### What the page shows
 
-- `kind === 'measured'`: the tester-measured median FPS for that exact card (RT off), labelled "Imported from actiVIty v1", plus "The formula below would have guessed {low}-{high} FPS."
+- `kind === 'measured'`: the tester-measured median FPS for that exact card (RT off), labelled "Imported from old bench reports", plus "The formula below would have guessed {low}-{high} FPS."
 - `kind === 'projected'`: "{low}-{high} FPS" and "1% lows near {onePercent}".
 - A bar of the middle figure against 30 FPS, and the factor list with each `value` and `why`.
 

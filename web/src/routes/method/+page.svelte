@@ -24,7 +24,7 @@
 <div use:reveal class="site-container site-page">
 	<div class="mx-auto flex w-full max-w-[880px] flex-col gap-[18px]">
 		<PageHeader eyebrow="actiVIty / method" title="How scoring works">
-			actiVIty v1 typed one score by hand for each build. actiVIty now works it out from parts, says where each part came from, and leaves out what nobody measured instead of guessing.
+			The old bench reports gave each build one hand-typed score. actiVIty now works it out from parts, says where each part came from, and leaves out what nobody measured instead of guessing.
 		</PageHeader>
 	</div>
 
@@ -90,12 +90,12 @@
 		</section>
 
 		<section class="mx-auto mt-10 flex w-full max-w-[880px] flex-col gap-[18px]" aria-labelledby="disagree-heading">
-			{@render sectionHead('disagree-heading', 'Where we disagree with actiVIty v1 most', 'The same inputs, scored by the published weights instead of by hand.')}
+			{@render sectionHead('disagree-heading', 'Where we disagree with the old bench reports most', 'The same inputs, scored by the published weights instead of by hand.')}
 			<Card.Root data-reveal>
 				<Facts
 					items={disagreements.map(({ b, diff }) => [
 						b.name,
-						`${b.score?.value} here · ${b.reportedScore} on v1 · ${diff > 0 ? '+' : '−'}${Math.abs(diff)}`
+						`${b.score?.value} here · ${b.reportedScore} in the old reports · ${diff > 0 ? '+' : '−'}${Math.abs(diff)}`
 					])}
 				/>
 			</Card.Root>

@@ -57,7 +57,7 @@
 
 	const cols: [SortKey, string][] = [
 		['score', 'Score'],
-		['reported', 'v1 score'],
+		['reported', 'Old score'],
 		['fps', 'FPS'],
 		['stability', 'Stability'],
 		['graphics', 'Graphics'],
@@ -69,7 +69,7 @@
 
 <div use:reveal class="site-container site-page">
 	<PageHeader eyebrow="actiVIty / {data.overview?.counts.builds ?? 0} builds" title="Every build">
-		Ranked by the actiVIty score. The v1 column is the old hand-typed number, kept so you can see where the two disagree.
+		Ranked by the actiVIty score. The old score column is the hand-typed number from the old bench reports, kept so you can see where the two disagree.
 	</PageHeader>
 
 	<div class="flex flex-wrap items-center justify-center gap-2" data-reveal>

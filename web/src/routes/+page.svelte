@@ -229,7 +229,7 @@
 		<!-- Closing call to action -->
 		<section class="mt-24 flex flex-col items-center gap-4 rounded-lg border border-line bg-panel px-6 py-14 text-center" data-reveal>
 			<h2 class="type-title m-0 max-w-[22ch]">See how every score is worked out.</h2>
-			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">The weights, the confidence rules and the builds where we disagree with actiVIty v1.</p>
+			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">The weights, the confidence rules and the builds where we disagree with the old bench reports.</p>
 			<Button href="/method" size="lg">Read the method</Button>
 		</section>
 	</div>

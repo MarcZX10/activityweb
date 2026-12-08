@@ -209,12 +209,12 @@ pub async fn seed(pool: &SqlitePool, json: &str) -> Result<()> {
             .bind(rec.get("pros").cloned().unwrap_or(Value::Array(vec![])).to_string())
             .bind(rec.get("cons").cloned().unwrap_or(Value::Array(vec![])).to_string())
             .bind(&first_at).bind(&last).bind(&last)
-            .bind(format!("Removed from actiVIty v1 after commit {}.", r["lastSeenCommit"].as_str().unwrap_or("?")))
+            .bind("Removed from the old bench reports.")
             .execute(&mut *tx).await?;
             let current = snap_from_record(rec, &last);
             let needs_current = history.last().map(|l| !same(l, &current)).unwrap_or(true);
             for s in history.iter().chain(needs_current.then_some(&current)) {
-                let reason = s.source_ref.as_ref().map(|c| format!("Imported from actiVIty v1 commit {c}.")).unwrap_or_else(|| "Last actiVIty v1 record before removal.".into());
+                let reason = if s.source_ref.is_some() { "Imported from old bench reports." } else { "Last old bench report before removal." };
                 insert_snapshot(&mut tx, &id, s, &reason).await?;
             }
             if let Some(b) = rec.get("benchmark").filter(|b| b.is_object()) {
@@ -467,10 +467,7 @@ async fn insert_project(tx: &mut sqlx::SqliteConnection, p: &Value, ctx: &Ctx) -
     let current = snap_from_record(p, &updated);
     let needs_current = history.last().map(|l| !same(l, &current)).unwrap_or(true);
     for s in history.iter().chain(needs_current.then_some(&current)) {
-        let reason = match &s.source_ref {
-            Some(c) => format!("Imported from actiVIty v1 commit {c}."),
-            None => format!("Imported from actiVIty v1 at commit {}.", ctx.source_commit),
-        };
+        let reason = "Imported from old bench reports.";
         insert_snapshot(tx, &id, s, &reason).await?;
     }
 

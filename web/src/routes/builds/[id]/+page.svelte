@@ -15,7 +15,7 @@
 	import FpsBars from '#lib/components/app/FpsBars.svelte';
 	import LineChart from '#lib/components/app/LineChart.svelte';
 	import { reveal, countUp } from '#lib/components/app/motion.js';
-	import { ago, date, num, osLabel, vendorLabel, pct, fps } from '#lib/format.js';
+	import { ago, date, num, osLabel, vendorLabel, pct, fps, oldReportsText } from '#lib/format.js';
 	import ExternalIcon from '@lucide/svelte/icons/external-link';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
@@ -41,7 +41,7 @@
 			points: b.history.map((h) => ({ x: new Date(h.recordedAt).getTime(), y: h.derivedScore, label: date(h.recordedAt, true) }))
 		},
 		{
-			name: 'actiVIty v1 score (hand-typed)',
+			name: 'Old score (hand-typed)',
 			color: 'var(--chart-2)',
 			dashed: true,
 			points: b.history.map((h) => ({ x: new Date(h.recordedAt).getTime(), y: h.reportedScore, label: date(h.recordedAt, true) }))
@@ -75,7 +75,7 @@
 	};
 
 	const sourceNames: Record<string, string> = {
-		'buildwatch-import': 'actiVIty v1 import',
+		'buildwatch-import': 'Old bench reports',
 		editor: 'Editor',
 		benchmark: 'Benchmark'
 	};
@@ -89,7 +89,7 @@
 <div use:reveal class="site-container site-page">
 		<PageHeader eyebrow="Builds / {b.author}" title={b.name}>
 			{#if b.removedAt}
-				<p class="m-0">Retired on {date(b.removedAt)}. {b.removedNote}</p>
+				<p class="m-0">Retired on {date(b.removedAt)}. {oldReportsText(b.removedNote)}</p>
 			{:else}
 				<p class="m-0"><Metrics text={b.summary} /></p>
 			{/if}
@@ -147,7 +147,7 @@
 					<Card.Root data-reveal>
 						<Card.Title>About this build</Card.Title>
 						<p class="m-0 whitespace-pre-line text-text-2"><Metrics text={b.details || b.summary} /></p>
-						<p class="m-0 text-[12px] text-text-3">Text imported from actiVIty v1 on {date(b.updatedAt)}. Ranks it mentions are from v1, not current.</p>
+						<p class="m-0 text-[12px] text-text-3">Text imported from old bench reports on {date(b.updatedAt)}. Ranks it mentions are from those reports, not current.</p>
 					</Card.Root>
 					{#if b.pros.length || b.cons.length}
 						<div class="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
@@ -181,7 +181,7 @@
 			items={[
 				['actiVIty score', b.score?.value ?? null],
 				['Measured weight', b.score ? pct(b.score.coverage * 100) : null],
-				['v1 score', b.reportedScore],
+				['Old score', b.reportedScore],
 				['Status', b.status],
 				['Tested', b.verified ? 'Verified' : 'Estimated'],
 				['Vendor', vendorLabel(b.vendors)],
@@ -227,7 +227,7 @@
 								: bench.sample === 'small'
 									? `Small sample: ${num(bench.totalFrames)} frames, too few to judge frame pacing.`
 									: 'No frame-time log.'}
-							Imported from actiVIty v1, recorded {date(bench.recordedAt)}.
+							Imported from old bench reports, recorded {date(bench.recordedAt)}.
 						</p>
 					</Card.Root>
 					<div class="grid grid-cols-1 gap-[18px] xl:grid-cols-2">
@@ -374,7 +374,7 @@
 							series={historySeries}
 							stepped
 							xFormat={(t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
-							ariaLabel="actiVIty score and v1 score for {b.name} over time"
+							ariaLabel="actiVIty score and old score for {b.name} over time"
 						/>
 					{:else}
 						<p class="m-0 text-text-3">Only one record so far. The chart appears after the first change.</p>
@@ -387,7 +387,7 @@
 							<tr>
 								<th>When</th>
 								<th class="num">Score</th>
-								<th class="num">v1</th>
+								<th class="num">Old</th>
 								<th>Status</th>
 								<th class="num">FPS</th>
 								<th class="num">Stability</th>
@@ -407,8 +407,8 @@
 									<td class="num">{h.stability ?? '–'}</td>
 									<td class="num">{h.graphics ?? '–'}</td>
 									<td class="num">{h.story ?? '–'}</td>
-									<td class="text-[12px] text-text-3" title={h.reason ?? ''}>
-										{sourceNames[h.source] ?? h.source}{#if h.sourceRef} · <a class="underline decoration-line-strong underline-offset-2 hover:text-text" href="https://github.com/Traizeryt/websiteport/commit/{h.sourceRef}" target="_blank" rel="noopener noreferrer">{h.sourceRef}</a>{/if}{#if h.editor} · {h.editor}{/if}
+									<td class="text-[12px] text-text-3" title={oldReportsText(h.reason)}>
+										{sourceNames[h.source] ?? h.source}{#if h.editor} · {h.editor}{/if}
 									</td>
 								</tr>
 							{/each}

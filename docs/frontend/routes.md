@@ -77,7 +77,7 @@ Data: `data.overview.builds`; no `+page.ts`.
 
 - Controls: vendor `Tabs` (`all` / `nvidia` / `amd`), `Input` text filter on `name author`, button "Show retired builds (N)".
 - `toggleRetired()` fetches `api(fetch, '/builds?removed=true')` once and keeps builds with `removedAt`, appended to the list.
-- Sort keys (`SortKey`): `score`, `reported` (v1 score), `fps` (`benchmark.avgFps ?? metrics.fps`), `stability`, `graphics`, `activity` (`repo.lastEventAt`), `name`. Numeric sorts are descending, missing values as -1; `name` ascending. Clicking a column header sets the sort; there is no ascending/descending toggle.
+- Sort keys (`SortKey`): `score`, `reported` (old score), `fps` (`benchmark.avgFps ?? metrics.fps`), `stability`, `graphics`, `activity` (`repo.lastEventAt`), `name`. Numeric sorts are descending, missing values as -1; `name` ascending. Clicking a column header sets the sort; there is no ascending/descending toggle.
 - Table (`ui/table`): rank, `Cover` + name + meta, score + `Confidence`, then (from `phone:` up) v1, FPS (with `*` when `benchmark.referenceRig` is false), stability, graphics, last change.
 - Whole row is clickable via `navigate('/builds/' + id)`; the name link stops propagation.
 - All filter/sort state is local, not in the URL.
@@ -92,9 +92,9 @@ Tabs (`view`, local state, default `overview`):
 
 | Tab | Content |
 |---|---|
-| Overview | Score card (`countUp` on the number, `Confidence`, v1 score, rank, `ScoreBreakdown`), "About this build" (`details || summary` via `Metrics`), pros/cons lists, "At a glance" with two `Facts` cards (numbers; source host and tracking). |
+| Overview | Score card (`countUp` on the number, `Confidence`, old score, rank, `ScoreBreakdown`), "About this build" (`details || summary` via `Metrics`), pros/cons lists, "At a glance" with two `Facts` cards (numbers; source host and tracking). |
 | Benchmark | Uses `bench = b.benchmarks[0]`. Header card (rig line, reference-rig note, sample size), `FpsBars` (target `bench.targetFps ?? 30`), frame-time `Facts`, optional VRAM `LineChart` from `bench.detail.vramGrowth`, test settings `Facts`, notes, then a ray tracing card (`bench.detail.rayTracing`: on/off FPS, cost, median and p99 frame, peak VRAM) and a memory use card (`bench.detail.memory`: VRAM peak/avg/budget, working set peak/avg, private, commit, lowest free RAM); each says "not measured" when its key is missing. `EmptyState` if no benchmark. |
-| History | Stepped `LineChart` of `derivedScore` vs `reportedScore` (dashed) over `history[].recordedAt` (only if more than one record), then a table of every snapshot, newest first. Source column maps `buildwatch-import` / `editor` / `benchmark` to labels and links `sourceRef` to `https://github.com/Traizeryt/websiteport/commit/{sourceRef}`. |
+| History | Stepped `LineChart` of `derivedScore` vs `reportedScore` (dashed) over `history[].recordedAt` (only if more than one record), then a table of every snapshot, newest first. Source column maps `buildwatch-import` / `editor` / `benchmark` to labels ("Old bench reports", "Editor", "Benchmark") plus the editor name; `sourceRef` is not shown. The row title is the reason through `oldReportsText`. |
 | Activity | `EmptyState` when `repoDetail` is null or `untracked`. Otherwise stat cards (stars, forks, changes this week, last push), an `unavailableStatus` warning (404 / other), `EventRow showBuild={false}` list, last-check line. |
 | Images | Thumbnail grid; clicking opens a `Dialog` (`size="wide"`) with Previous/Next buttons over `b.images`. |
 
@@ -149,7 +149,6 @@ Loader: `api<Method>(fetch, '/method')` → `{ method, error }`.
 - `/activity` `more()` and `/builds` `toggleRetired()` have no `catch`; an API failure becomes an unhandled rejection with no message to the user (the activity button does reset `loading`).
 - `/compare` silently shows "Pick a build." if a build id fails to load.
 - `/estimate` says "Video memory: N GB, the usual amount for this card" and the `vram` state exists, but there is no input to change it.
-- `/builds/[id]` History links every `sourceRef` to `github.com/Traizeryt/websiteport`, regardless of `source`.
 - The 60 s `invalidate('app:overview')` re-renders overview figures, but numbers animated with `countUp` may not update (see [motion.md](motion.md)).
 - Tab selections (home list tab, build detail tab, `/builds` sort/filter) are not in the URL, so they reset on reload and cannot be linked.
 

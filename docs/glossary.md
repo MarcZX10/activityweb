@@ -9,7 +9,7 @@ Terms used across the code and these docs, with where each lives.
 | Term | Meaning | Where |
 |---|---|---|
 | **actiVIty** | The site's name. Always a capital VI. Rendered as live text in `LogoMark.svelte`. | [ops/brand-assets.md](ops/brand-assets.md) |
-| **BuildWatch VI / "actiVIty v1"** | The previous site this rebuild replaces and is seeded from. Some code calls it "actiVIty v1". | `research/buildwatch/` |
+| **Old bench reports** (BuildWatch VI, formerly "actiVIty v1") | The data this site was seeded from. In UI text always "old bench reports" / "old score"; never the old site's name or repo. Older DB rows may still say "actiVIty v1" (rewritten for display by `oldReportsText`). | `research/buildwatch/` |
 | **Build** | One community GTA VI PC port project. Row in `builds`; retired (not deleted) via `removed_at`. | [backend/database.md](backend/database.md) |
 | **Snapshot** | A point-in-time record of a build's state (FPS reported, ratings, verified flag, ...). The newest snapshot is the current state. Append-only. | `snapshots` table, [tracking/history-and-events.md](tracking/history-and-events.md) |
 | **Benchmark** | A measured run (avg FPS, frame-time log, GPU). The newest one feeds performance and pacing. | `benchmarks` table, [tracking/scoring.md](tracking/scoring.md) |

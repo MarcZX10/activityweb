@@ -49,7 +49,7 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 
 ## Rules that bite if you skip them
 
-- **The name is `actiVIty`**, capital VI, everywhere visible. The wordmark is live text in `LogoMark.svelte`, not an image.
+- **The name is `actiVIty`**, capital VI, everywhere visible. The wordmark is live text in `LogoMark.svelte`, not an image. The imported data is "old bench reports" in UI text: never name the old site, "actiVIty v1" or its repo.
 - **Never edit `design/ncf-mesh/`**. It is a vendored snapshot. Token values in `web/src/lib/ncf-mesh/` are generated upstream; don't hand-edit them either.
 - **Colours only from tokens/utilities** (`bg-panel`, `text-text-2`, `border-line`, mesh classes). No hex, no Tailwind palette colours, no home-made gradients. Cards are flat with a 1px line border. Sentence case. Motion 100-300 ms, ease-out, respects reduced motion. Details: [`docs/design/README.md`](docs/design/README.md).
 - **Svelte 5 runes only** (`$props`, `$state`, `$derived`, `$effect`, snippets, `onclick=`). Imports use the `#lib/...` alias with `.js` extensions on `.ts` files, not `$lib`.

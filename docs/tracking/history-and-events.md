@@ -55,8 +55,8 @@ Every field is a full replacement: omitted metrics become NULL (not measured), t
 `seed.rs` turns each entry into a snapshot:
 
 - `recorded_at = to_utc(at)`, `source = 'buildwatch-import'`, `source_ref = commit`, `reported_score = score`, metrics parsed by `metric()` (`"N/A"` -> NULL).
-- `reason = "Imported from actiVIty v1 commit {sha}."`
-- After history, the project's current record (`snap_from_record`, timed at the project's `updated`) is added only if it differs from the last history entry (`same()` compares score, status, verified and the four metrics). Its reason is `"Imported from actiVIty v1 at commit {source sha, 7 chars}."` (for retired builds: `"Last actiVIty v1 record before removal."`).
+- `reason = "Imported from old bench reports."` (databases seeded before 8 Dec 2026 hold "Imported from actiVIty v1 commit {sha}."; the build page shows those through `oldReportsText` in `web/src/lib/format.ts`)
+- After history, the project's current record (`snap_from_record`, timed at the project's `updated`) is added only if it differs from the last history entry (`same()` compares score, status, verified and the four metrics). Its reason is `"Imported from old bench reports."` (for retired builds: `"Last old bench report before removal."`).
 - History is sorted by `at` after merging.
 
 Size of the import: 313 history entries (235 for current builds, 78 for removed/renamed ones) from 88 distinct websiteport commits. The "138 commits" in `README.md` and `research/buildwatch/README.md` is the number of commits the research scanned, not the number that changed a score; it cannot be checked from `builds.json`.
@@ -68,7 +68,7 @@ Size of the import: 313 history entries (235 for current builds, 78 for removed/
 | Case | What `seed.rs` does |
 |---|---|
 | `renamedTo` set (GIMZZY -> "GIMZZY (3.0 update)"; gamingwithhomie and larp -> larpcity) | No build row. Its `scoreHistory` is merged into the build whose **`name`** equals `renamedTo`, so the new build's history starts with the old name's history. |
-| `renamedTo` null (DexNom, KLBF Lab, Kelvaroq, VIctory-AMD, VIctory-NVIDIA, VIctory-Neymar, asda-nvidia) | Inserted as a retired build: `id = slug(name)` (e.g. `klbf-lab`), `removed_at = updated_at = lastSeenAt`, `removed_note = "Removed from actiVIty v1 after commit {lastSeenCommit}."`, history + last record as snapshots, benchmark if any, repo row (still tracked). |
+| `renamedTo` null (DexNom, KLBF Lab, Kelvaroq, VIctory-AMD, VIctory-NVIDIA, VIctory-Neymar, asda-nvidia) | Inserted as a retired build: `id = slug(name)` (e.g. `klbf-lab`), `removed_at = updated_at = lastSeenAt`, `removed_note = "Removed from the old bench reports."`, history + last record as snapshots, benchmark if any, repo row (still tracked). |
 
 Builds are never deleted. Retired builds are hidden from `/api/builds` unless `?removed=true`, are always included in `/api/builds/{id}`, sort after active builds and get no `rank`. `overview.counts.retired` counts them.
 

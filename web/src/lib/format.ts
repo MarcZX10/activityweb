@@ -141,3 +141,14 @@ export function progressColor(value: number | null | undefined): string {
 	const hue = 25 + (v / 100) * 120;
 	return `oklch(0.72 0.17 ${hue.toFixed(1)})`;
 }
+
+/** Stored import texts (snapshot reasons, retirement notes) name the old site and its commits.
+ *  Show them as "old bench reports" instead; the rows themselves stay as recorded. */
+export function oldReportsText(s: string | null | undefined): string {
+	if (!s) return '';
+	return s
+		.replace(/Imported from actiVIty v1 (?:at )?commit \w+\./g, 'Imported from old bench reports.')
+		.replace(/Removed from actiVIty v1 after commit \S+\./g, 'Removed from the old bench reports.')
+		.replace(/Last actiVIty v1 record before removal\./g, 'Last old bench report before removal.')
+		.replace(/actiVIty v1/g, 'old bench reports');
+}

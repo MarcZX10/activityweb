@@ -185,7 +185,7 @@ Edit `server/src/seed.rs`, add a test next to `parses_metrics` / `classifies_hos
 - Whiplash's URL is `#`, so it gets `repo_url` NULL and no `repos` row (not even `untracked`).
 - `oceanport.site/SpaYco/OceanDrive` is classified as `gitea` by `repo_ref`'s catch-all (see [tracker.md](tracker.md)).
 - If `pros`/`cons` were missing, `p["pros"].to_string()` would store the text `null` rather than `[]` (all current projects have them).
-- Two names for the same source: code strings say "actiVIty v1", research and `README.md` say "BuildWatch VI".
+- Names: UI text says "old bench reports"; research and `README.md` say "BuildWatch VI"; older DB rows say "actiVIty v1".
 - The research README says history was "rebuilt from 138 git commits"; the file contains 313 entries from 88 distinct commits (the rest of the 138 changed nothing score-related, presumably).
 
 ## Related

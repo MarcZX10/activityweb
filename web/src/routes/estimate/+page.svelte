@@ -100,7 +100,7 @@
 						<p class="type-eyebrow">{est.kind === 'measured' ? 'Measured by testers on this card' : 'Rough projection'}</p>
 						{#if est.measuredFps !== null}
 							<p class="type-number m-0 mt-1">{est.measuredFps} FPS</p>
-							<p class="m-0 text-text-2">Median frame rate reported for {build.name} on a {gpu?.name}, ray tracing off. Imported from actiVIty v1.</p>
+							<p class="m-0 text-text-2">Median frame rate reported for {build.name} on a {gpu?.name}, ray tracing off. Imported from old bench reports.</p>
 							<p class="m-0 text-[13px] text-text-3">The formula below would have guessed {est.low}–{est.high} FPS.</p>
 						{:else}
 							<p class="type-number m-0 mt-1">{est.low}–{est.high} FPS</p>

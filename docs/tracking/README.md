@@ -121,7 +121,7 @@ Each loop runs once immediately, then sleeps the interval after each run.
 
 - `builds.json` and `estimator-model.json` are compiled in with `include_str!`. Editing them has no effect until the server is rebuilt, and `builds.json` only matters for a fresh (empty) database.
 - Scores are never stored. Changing `score.rs` changes every current and historical score shown on the site at once.
-- Code strings and the method page call BuildWatch VI "actiVIty v1" (for example the snapshot reasons `Imported from actiVIty v1 commit ...`). The root `README.md` and `research/buildwatch/README.md` call it BuildWatch. They are the same thing.
+- The UI calls the imported BuildWatch VI data "old bench reports" and never names the old site or its repo. Older databases still store reasons like `Imported from actiVIty v1 commit ...`; `oldReportsText` in `web/src/lib/format.ts` rewrites them for display. The root `README.md` and `research/buildwatch/README.md` call the source BuildWatch.
 - Per-area bug list: see the "Gotchas" section of each file.
 
 ## Related

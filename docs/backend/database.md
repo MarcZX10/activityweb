@@ -71,7 +71,7 @@ Every change to a build's reported state. The newest row (by `recorded_at, id`) 
 | `recorded_at` | TEXT NOT NULL | |
 | `source` | TEXT NOT NULL | `buildwatch-import` (seed) or `editor` (API). Schema comment also lists `benchmark`, not used by code. |
 | `source_ref` | TEXT | websiteport commit sha for imported history. |
-| `editor`, `reason` | TEXT | Who and why. Editor API requires both; import sets `reason` to "Imported from actiVIty v1 ..." text. |
+| `editor`, `reason` | TEXT | Who and why. Editor API requires both; import sets `reason` to "Imported from old bench reports." (older DBs: "Imported from actiVIty v1 commit ..."). |
 | `reported_score` | INTEGER | BuildWatch's hand-typed score, reference only (not used in `score::compute`). |
 | `status` | TEXT NOT NULL | `Playable`, `In-Game`, `Boots`, `Menus`, `Not Booting`, `Private`. |
 | `verified` | INTEGER NOT NULL | 1 = tested by the lab, 0 = estimated. |
