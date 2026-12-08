@@ -86,14 +86,14 @@ Data: `data.overview.builds`; no `+page.ts`.
 
 Loader: `api<BuildDetail>(fetch, '/builds/' + encodeURIComponent(params.id))`. On failure it calls `error(status || 500, message)` (uses `ApiError.status`), so a missing build shows `+error.svelte` as 404.
 
-Header: `PageHeader` (eyebrow `Builds / {author}`), summary via `Metrics` or the retired note; actions: source link (`repo.webUrl ?? repoUrl`) and "Compare with another build" (`/compare?a={id}`). Badges: vendor, OS, status, verified (`tag-1`) / estimated (`tag-2`), Benchmarked, Low-end #N.
+Header: `PageHeader` (eyebrow `Builds / {author}`), summary via `Metrics` or the retired note; actions: source link (`repo.webUrl ?? repoUrl`; labelled "Source code" for a source archive such as a `.zip`, `gofile.io` or `fluxerusercontent.com` link, else "Open on {host}" / "Open source on {host}") and "Compare with another build" (`/compare?a={id}`). Badges: vendor, OS, status, verified (`tag-1`) / estimated (`tag-2`), Benchmarked, Low-end #N.
 
 Tabs (`view`, local state, default `overview`):
 
 | Tab | Content |
 |---|---|
 | Overview | Score card (`countUp` on the number, `Confidence`, old score, rank, `ScoreBreakdown`), "About this build" (`details || summary` via `Metrics`), pros/cons lists, "At a glance" with two `Facts` cards (numbers; source host and tracking). |
-| Benchmark | Uses `bench = b.benchmarks[0]`. Header card (rig line, reference-rig note, sample size), `FpsBars` (target `bench.targetFps ?? 30`), frame-time `Facts`, optional VRAM `LineChart` from `bench.detail.vramGrowth`, test settings `Facts`, notes, then a ray tracing card (`bench.detail.rayTracing`: on/off FPS, cost, median and p99 frame, peak VRAM) and a memory use card (`bench.detail.memory`: VRAM peak/avg/budget, working set peak/avg, private, commit, lowest free RAM); each says "not measured" when its key is missing. `EmptyState` if no benchmark. |
+| Benchmark | Uses `bench = b.benchmarks[0]`. Header card (rig line, reference-rig note, sample size), `FpsBars` (target `bench.targetFps ?? 30`), frame-time `Facts`, optional "Memory over the run" `LineChart` (VRAM and game RAM from `bench.detail.memoryTimeline`, else VRAM alone from `bench.detail.vramGrowth`), test settings `Facts`, notes, then a ray tracing card (`bench.detail.rayTracing`: on/off FPS, cost, median and p99 frame, peak VRAM) and a memory use card (`bench.detail.memory`: VRAM peak/avg/budget, working set peak/avg, private, commit, lowest free RAM); each says "not measured" when its key is missing. `EmptyState` if no benchmark. |
 | History | Stepped `LineChart` of `derivedScore` vs `reportedScore` (dashed) over `history[].recordedAt` (only if more than one record), then a table of every snapshot, newest first. Source column maps `buildwatch-import` / `editor` / `benchmark` to labels ("Old bench reports", "Editor", "Benchmark") plus the editor name; `sourceRef` is not shown. The row title is the reason through `oldReportsText`. |
 | Activity | `EmptyState` when `repoDetail` is null or `untracked`. Otherwise stat cards (stars, forks, changes this week, last push), an `unavailableStatus` warning (404 / other), `EventRow showBuild={false}` list, last-check line. |
 | Images | Thumbnail grid; clicking opens a `Dialog` (`size="wide"`) with Previous/Next buttons over `b.images`. |

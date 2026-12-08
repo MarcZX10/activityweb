@@ -30,8 +30,23 @@
 	let imageIndex = $state(0);
 
 	const sourceUrl = $derived(b.repo?.webUrl ?? b.repoUrl);
+	// A source archive (a .zip on a file host, gofile) is a download, not a page to open.
+	const isArchive = (url: string) => {
+		try {
+			const u = new URL(url);
+			return u.hostname === 'gofile.io' || u.hostname.endsWith('fluxerusercontent.com') || /\.(zip|7z|rar|tar\.gz|tgz)$/i.test(u.pathname);
+		} catch {
+			return false;
+		}
+	};
 	const sourceLabel = $derived(
-		!sourceUrl ? null : b.repo?.kind === 'untracked' ? `Open on ${b.repo.host}` : `Open source on ${b.repo?.host ?? 'the web'}`
+		!sourceUrl
+			? null
+			: isArchive(sourceUrl)
+				? 'Source code'
+				: b.repo?.kind === 'untracked'
+					? `Open on ${b.repo.host}`
+					: `Open source on ${b.repo?.host ?? 'the web'}`
 	);
 
 	const historySeries = $derived([
@@ -48,19 +63,42 @@
 		}
 	]);
 
-	const vram = $derived(bench?.detail?.vramGrowth ?? null);
-	const vramSeries = $derived(
-		vram
-			? [{ name: 'VRAM', color: 'var(--chart-1)', points: vram.points.map((p, i) => ({ x: i, y: p.gb, label: p.label })) }]
+	// Memory over the run: RAM and VRAM where the run logged both (`memoryTimeline`), else VRAM alone
+	// (`vramGrowth`, the old bench reports).
+	const memChart = $derived.by(() => {
+		const t = bench?.detail?.memoryTimeline;
+		if (t?.points.length) {
+			const points = t.points.map((p) => ({ label: p.label, vram: p.vramGb ?? null, ram: p.ramGb ?? null }));
+			return { points, budgetGb: t.budgetGb ?? null, subtitle: t.subtitle, minY: undefined as number | undefined, maxY: undefined as number | undefined };
+		}
+		const v = bench?.detail?.vramGrowth;
+		if (v?.points.length) {
+			return { points: v.points.map((p) => ({ label: p.label, vram: p.gb as number | null, ram: null as number | null })), budgetGb: v.budgetGb ?? null, subtitle: v.subtitle, minY: v.minY, maxY: v.maxY };
+		}
+		return null;
+	});
+	const memSeries = $derived(
+		memChart
+			? [
+					{ name: 'Video memory (VRAM)', color: 'var(--chart-1)', points: memChart.points.map((p, i) => ({ x: i, y: p.vram, label: p.label })) },
+					...(memChart.points.some((p) => p.ram !== null)
+						? [{ name: 'Game memory (RAM)', color: 'var(--chart-2)', points: memChart.points.map((p, i) => ({ x: i, y: p.ram, label: p.label })) }]
+						: [])
+				]
 			: []
 	);
-	const vramTicks = $derived.by(() => {
-		if (!vram) return [];
-		const lo = vram.minY ?? 0;
-		const hi = vram.maxY ?? Math.ceil(Math.max(...vram.points.map((p) => p.gb)) + 1);
+	const memTicks = $derived.by(() => {
+		if (!memChart) return [];
+		const all = memChart.points.flatMap((p) => [p.vram, p.ram]).filter((v): v is number => v !== null);
+		const lo = memChart.minY ?? 0;
+		const hi = memChart.maxY ?? Math.ceil(Math.max(...all, memChart.budgetGb ?? 0) + 1);
 		const step = (hi - lo) / 4;
 		return Array.from({ length: 5 }, (_, i) => Math.round((lo + i * step) * 10) / 10);
 	});
+	const memPeak = (k: 'vram' | 'ram') => {
+		const v = (memChart?.points ?? []).map((p) => p[k]).filter((x): x is number => x !== null);
+		return v.length ? Math.max(...v) : null;
+	};
 
 	const rt = $derived(bench?.detail?.rayTracing ?? null);
 	const mem = $derived(bench?.detail?.memory ?? null);
@@ -265,23 +303,32 @@
 							{#if bench.detail?.frameTimeSubtitle}<p class="m-0 text-[12px] text-text-3">{bench.detail.frameTimeSubtitle}</p>{/if}
 						</Card.Root>
 					</div>
-					{#if vram}
+					{#if memChart}
+						{@const vPeak = memPeak('vram')}
+						{@const rPeak = memPeak('ram')}
 						<Card.Root data-reveal>
 							<Card.Header>
-								<Card.Title>Video memory over the run</Card.Title>
-								<span class="text-[13px] text-text-2">{vram.points[0]?.gb} GB → {vram.points[vram.points.length - 1]?.gb} GB{vram.budgetGb ? ` of ${vram.budgetGb} GB` : ''}</span>
+								<Card.Title>Memory over the run</Card.Title>
+								<span class="text-[13px] text-text-2">
+									{[
+										vPeak !== null ? `VRAM peak ${vPeak} GB${memChart.budgetGb ? ` of ${memChart.budgetGb} GB` : ''}` : null,
+										rPeak !== null ? `RAM peak ${rPeak} GB` : null
+									]
+										.filter(Boolean)
+										.join(' · ')}
+								</span>
 							</Card.Header>
 							<LineChart
-								series={vramSeries}
-								yMin={vramTicks[0]}
-								yMax={vramTicks[vramTicks.length - 1]}
-								yTicks={vramTicks}
+								series={memSeries}
+								yMin={memTicks[0]}
+								yMax={memTicks[memTicks.length - 1]}
+								yTicks={memTicks}
 								yFormat={(v) => `${v} GB`}
-								xFormat={(i) => vram.points[i]?.label ?? ''}
-								height={200}
-								ariaLabel="Video memory from {vram.points[0]?.gb} GB to {vram.points[vram.points.length - 1]?.gb} GB over the run"
+								xFormat={(i) => memChart.points[i]?.label ?? ''}
+								height={220}
+								ariaLabel="Memory over the run: video memory peak {vPeak ?? 'not measured'} GB, game memory peak {rPeak ?? 'not measured'} GB"
 							/>
-							{#if vram.subtitle}<p class="m-0 text-[12px] text-text-3">{vram.subtitle}</p>{/if}
+							{#if memChart.subtitle}<p class="m-0 text-[12px] text-text-3">{memChart.subtitle}</p>{/if}
 						</Card.Root>
 					{/if}
 					<div class="grid grid-cols-1 gap-[18px] xl:grid-cols-2">

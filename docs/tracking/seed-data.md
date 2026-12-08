@@ -63,12 +63,12 @@ Three shapes exist; `insert_benchmark` folds them into one `benchmarks` row.
 
 | Part | Fields |
 |---|---|
-| top | `title`, `verdict`, `note`, `specs`, `performance`, `frameTime`, `vramGrowth`, optional `memory` (`peakVramMb`, `avgVramMb`, `budgetVramMb`, `peakRamMb`, `avgRamMb`, `privateRamMb`, `commitPeakMb`, `minFreeRamMb`, `note`), `memoryTables` (foxhound, VIctory-MA), `rayTracing` (`mode`, `onFps`, `offFps`, `onMedianMs`, `offMedianMs`, `onP99Ms`, `offP99Ms`, `onVramMb`, `offVramMb`, `note`) |
+| top | `title`, `verdict`, `note`, `specs`, `performance`, `frameTime`, `vramGrowth`, optional `memory` (`peakVramMb`, `avgVramMb`, `budgetVramMb`, `peakRamMb`, `avgRamMb`, `privateRamMb`, `commitPeakMb`, `minFreeRamMb`, `note`), `memoryTables` (foxhound, VIctory-MA), `memoryTimeline` (`subtitle`, `budgetGb`, `points` of `{label, vramGb, ramGb}`), `rayTracing` (`mode`, `onFps`, `offFps`, `onMedianMs`, `offMedianMs`, `onP99Ms`, `offP99Ms`, `onVramMb`, `offVramMb`, `note`) |
 | `specs` | `gpu`, `cpu` or `cpuRam`, `ram`, `resolution`, `upscaling`, `frameGen`, `rayTracing`, `consoleProfile`, `runtime` |
 | `performance` | Either `bars: [{label, value}]` (labels: Average, Median, 1% Low, 0.1% Low, Max FPS / Highest Sample / Peak, Min FPS / Lowest Sample / Low / Min Equiv) or flat `avgFps`, `medianFps`, `maxFps`, `minFps`; plus `targetFps`, `footerLeft`, `footerRight`, `duration`, `activeReadings` |
 | `frameTime` | `totalFrames`, `medianMs`, `p90Ms`, `p95Ms`, `p99Ms`, `over50Ms`, `over100Ms`, `longestMs`, `subtitle`, `windows` |
 
-Mapping notes: `duration` = `performance.duration` else `footerRight`. `detail` (JSON) keeps `performance`, `vramGrowth`, `memory`, `memoryTables`, `rayTracing`, `frameTimeSubtitle`, `specs`. `source` is set to `'buildwatch'`. `recorded_at` = the project's `updated` (not the real run date).
+Mapping notes: `duration` = `performance.duration` else `footerRight`. `detail` (JSON) keeps `performance`, `vramGrowth`, `memory`, `memoryTables`, `memoryTimeline`, `rayTracing`, `frameTimeSubtitle`, `specs`. `source` is set to `'buildwatch'`. `recorded_at` = the project's `updated` (not the real run date).
 
 ### `removedBuilds.{oldName}`
 
@@ -132,7 +132,7 @@ For each `projects[]` entry:
 | `benchmark` present and different from the newest non-retired benchmark (title, note, total frames, `detail`) | Appends a benchmark. |
 | `benchmark` missing or null | Retires the build's non-retired `source='buildwatch'` benchmarks (`benchmark_retirements`). The rows stay; scores and build pages stop using them, as if the build had been seeded without one. |
 | Image list (position, URL, caption of each `http` image) differs from the build's `images` rows | Deletes the build's `images` rows and inserts the file's. Images come only from `builds.json` and are not history, so the file is the source: a picture taken out of the file leaves the site. |
-| Repo | `INSERT OR IGNORE`, as in `seed`. |
+| Repo | `INSERT OR IGNORE`, as in `seed`. When the build's link changed, the old repo row is detached (`build_id` NULL, history kept) and the new one points at the build. |
 
 `updated_at` becomes `MAX(updated_at, project.updated)` for builds that changed. Then `meta.seed_hash` and `meta.synced_at` are written.
 

@@ -56,6 +56,14 @@ pub struct RepoRef {
 }
 
 /// Work out where a build's source lives and whether we can follow it.
+/// File hosts and archive links: the build's source as a download, not a repository with an API.
+pub fn is_archive(host: &str, rest: &str) -> bool {
+    let path = rest.split(['?', '#']).next().unwrap_or("").to_lowercase();
+    host == "gofile.io"
+        || host.ends_with("fluxerusercontent.com")
+        || [".zip", ".7z", ".rar", ".tar.gz", ".tgz"].iter().any(|e| path.ends_with(e))
+}
+
 pub fn repo_ref(url: &str) -> Option<RepoRef> {
     let rest = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"))?;
     let mut parts = rest.split('/').filter(|p| !p.is_empty());
@@ -69,6 +77,8 @@ pub fn repo_ref(url: &str) -> Option<RepoRef> {
             Some(format!("Shared through an invite link on {host}, which has no public activity feed.")),
         ),
         "anonymous.4open.science" => ("untracked", Some("Hosted as an anonymous snapshot, which has no activity feed.".into())),
+        // A source archive to download (CNF's src.zip on Fluxer's file host, GIMZZY's on gofile): not a repository.
+        _ if is_archive(&host, rest) => ("untracked", Some("A source code download (archive file), which has no activity feed.".into())),
         _ if !owner.is_empty() && !name.is_empty() => ("gitea", None),
         _ => ("untracked", Some(format!("{host} has no repository API we can read."))),
     };
@@ -383,8 +393,14 @@ pub async fn sync(pool: &SqlitePool, json: &str) -> Result<SyncReport> {
             changed = true;
         }
 
+        // Repo: a changed link moves the build to the new one. The old row stays (its stats and events are
+        // history) but no longer points at the build; a build has at most one repo.
         if let Some(r) = repo {
+            let moved = sqlx::query("UPDATE repos SET build_id=NULL WHERE build_id=? AND key != ?")
+                .bind(&id).bind(&r.key).execute(&mut *tx).await?;
             insert_repo(&mut tx, &id, &r).await?;
+            sqlx::query("UPDATE repos SET build_id=? WHERE key=? AND build_id IS NULL").bind(&id).bind(&r.key).execute(&mut *tx).await?;
+            changed |= moved.rows_affected() > 0;
         }
 
         if changed {
@@ -513,7 +529,7 @@ async fn insert_snapshot(tx: &mut sqlx::SqliteConnection, build_id: &str, s: &Sn
 /// Keys come out sorted, so the same benchmark always gives the same text (`sync` compares it).
 fn bench_detail(b: &Value) -> String {
     let mut detail = serde_json::Map::new();
-    for k in ["performance", "vramGrowth", "memory", "memoryTables", "rayTracing"] {
+    for k in ["performance", "vramGrowth", "memory", "memoryTables", "memoryTimeline", "rayTracing"] {
         if let Some(v) = b.get(k) {
             detail.insert(k.into(), v.clone());
         }
@@ -587,6 +603,28 @@ mod tests {
         assert_eq!(repo_ref("https://git.leonida.now/leonida/mandy/releases").unwrap().key, "git.leonida.now/leonida/mandy");
         assert_eq!(repo_ref("https://discord.gg/xyz").unwrap().kind, "untracked");
         assert_eq!(slug("KLBF Lab"), "klbf-lab");
+        let zip = repo_ref("https://fluxerusercontent.com/attachments/1/2/src.zip?ex=1&hm=2").unwrap();
+        assert_eq!((zip.kind, zip.host.as_str()), ("untracked", "fluxerusercontent.com"));
+        assert!(zip.web_url.ends_with("src.zip?ex=1&hm=2"));
+        assert_eq!(repo_ref("https://gofile.io/d/xcniqJn7").unwrap().kind, "untracked");
+        assert_eq!(repo_ref("https://git.example.org/o/n").unwrap().kind, "gitea");
+    }
+
+    #[tokio::test]
+    async fn sync_moves_the_build_to_its_new_link() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
+        sqlx::migrate!("./migrations").run(&pool).await.unwrap();
+        let mut a = project("alpha", "nvidia".into(), "28", None);
+        a["url"] = "https://fluxer.gg/INVITE".into();
+        seed(&pool, &file(vec![a.clone()])).await.unwrap();
+        a["url"] = "https://gofile.io/d/abc".into();
+        let r = sync(&pool, &file(vec![a.clone()])).await.unwrap();
+        assert_eq!(r.updated, vec!["alpha"]);
+        assert_eq!(count(&pool, "SELECT COUNT(*) FROM repos WHERE build_id='alpha'").await, 1);
+        assert_eq!(count(&pool, "SELECT COUNT(*) FROM repos WHERE build_id='alpha' AND key='gofile.io/d/abc'").await, 1);
+        assert_eq!(count(&pool, "SELECT COUNT(*) FROM repos").await, 2, "the old repo row stays");
+        let again = sync(&pool, &file(vec![a])).await.unwrap();
+        assert!(again.updated.is_empty(), "{again:?}");
     }
 
     fn project(id: &str, vendor: Value, fps: &str, bench: Option<Value>) -> Value {

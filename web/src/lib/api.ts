@@ -169,6 +169,8 @@ export interface Benchmark {
 	detail: {
 		specs?: Record<string, string>;
 		vramGrowth?: { subtitle?: string; budgetGb?: number; minY?: number; maxY?: number; points: { label: string; gb: number }[] };
+		/** RAM (the game's working set) and VRAM every few seconds of a run, in GB. */
+		memoryTimeline?: { subtitle?: string; budgetGb?: number | null; points: { label: string; vramGb?: number; ramGb?: number }[] };
 		memory?: {
 			peakVramMb?: number | string;
 			avgVramMb?: number | string;

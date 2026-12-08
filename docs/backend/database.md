@@ -97,7 +97,7 @@ One normalised schema for all benchmark runs; raw extra structure in `detail`. T
 | `median_ms`, `p90_ms`, `p95_ms`, `p99_ms`, `longest_ms` | REAL | Frame times. |
 | `over50_ms`, `over100_ms` | INTEGER | Frame counts over the threshold. |
 | `duration`, `note` | TEXT | |
-| `detail` | TEXT NOT NULL DEFAULT `'{}'` | JSON: `performance`, `vramGrowth`, `memory`, `memoryTables`, `rayTracing`, `frameTimeSubtitle`, `specs`. |
+| `detail` | TEXT NOT NULL DEFAULT `'{}'` | JSON: `performance`, `vramGrowth`, `memory`, `memoryTables`, `memoryTimeline`, `rayTracing`, `frameTimeSubtitle`, `specs`. |
 
 Index: `benchmarks_build (build_id, recorded_at)`.
 Writes: `seed::insert_benchmark` only (no API writes benchmarks). Reads: `api::load_world` (latest per build), `api::build_detail` (all). Both skip benchmarks listed in `benchmark_retirements`.
@@ -115,7 +115,7 @@ Writes: `seed`, and `seed::sync`, which replaces a build's rows when the file's 
 
 ### `repos`
 
-Source repositories the tracker watches. At most one per build (the API assumes this).
+Source repositories the tracker watches. At most one per build (the API assumes this): when a build's link changes, `seed::sync` sets the old row's `build_id` to NULL (its stats and events stay) and points the new row at the build. Source archives (a `.zip` link, `gofile.io`, `fluxerusercontent.com`) are `untracked`.
 
 | Column | Type | Notes |
 |---|---|---|
