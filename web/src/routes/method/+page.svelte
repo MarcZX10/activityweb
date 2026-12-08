@@ -107,9 +107,7 @@
 				<Card.Root data-reveal>
 					<Card.Title>Builds and history</Card.Title>
 					<p class="m-0 text-text-2">
-						Builds, ratings, benchmarks and the full score history were imported from actiVIty v1
-						(<a class="font-semibold text-signal-hi hover:underline" href={m.importedFrom.repo} target="_blank" rel="noopener noreferrer">Traizeryt/websiteport</a>
-						at commit {m.importedFrom.commit.slice(0, 7)}), rebuilt from every commit that changed a score. New changes are recorded here with who made them and why.
+						Builds, ratings, benchmarks and the full score history were imported from old bench reports, rebuilt from every report that changed a score. New changes are recorded here with who made them and why.
 					</p>
 				</Card.Root>
 				<Card.Root data-reveal>

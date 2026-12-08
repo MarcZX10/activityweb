@@ -93,7 +93,7 @@ Tabs (`view`, local state, default `overview`):
 | Tab | Content |
 |---|---|
 | Overview | Score card (`countUp` on the number, `Confidence`, v1 score, rank, `ScoreBreakdown`), "About this build" (`details || summary` via `Metrics`), pros/cons lists, "At a glance" with two `Facts` cards (numbers; source host and tracking). |
-| Benchmark | Uses `bench = b.benchmarks[0]`. Header card (rig line, reference-rig note, sample size), `FpsBars` (target `bench.targetFps ?? 30`), frame-time `Facts`, optional VRAM `LineChart` from `bench.detail.vramGrowth`, test settings `Facts`, notes/memory `Facts`. `EmptyState` if no benchmark. |
+| Benchmark | Uses `bench = b.benchmarks[0]`. Header card (rig line, reference-rig note, sample size), `FpsBars` (target `bench.targetFps ?? 30`), frame-time `Facts`, optional VRAM `LineChart` from `bench.detail.vramGrowth`, test settings `Facts`, notes, then a ray tracing card (`bench.detail.rayTracing`: on/off FPS, cost, median and p99 frame, peak VRAM) and a memory use card (`bench.detail.memory`: VRAM peak/avg/budget, working set peak/avg, private, commit, lowest free RAM); each says "not measured" when its key is missing. `EmptyState` if no benchmark. |
 | History | Stepped `LineChart` of `derivedScore` vs `reportedScore` (dashed) over `history[].recordedAt` (only if more than one record), then a table of every snapshot, newest first. Source column maps `buildwatch-import` / `editor` / `benchmark` to labels and links `sourceRef` to `https://github.com/Traizeryt/websiteport/commit/{sourceRef}`. |
 | Activity | `EmptyState` when `repoDetail` is null or `untracked`. Otherwise stat cards (stars, forks, changes this week, last push), an `unavailableStatus` warning (404 / other), `EventRow showBuild={false}` list, last-check line. |
 | Images | Thumbnail grid; clicking opens a `Dialog` (`size="wide"`) with Previous/Next buttons over `b.images`. |
@@ -131,7 +131,7 @@ Loader: `api<Model>(fetch, '/estimator')` → `{ model, error }`.
 
 Loader: `api<Method>(fetch, '/method')` → `{ method, error }`.
 
-- Sections rendered with a local `sectionHead` snippet: five weight cards (`m.weights`), "Putting it together" (`m.minimumCoverage`), basis labels via `Facts`, confidence cards (`m.confidence.high/medium/low`), pacing threshold (`m.minFramesForPacing`, `m.referenceGpu`), "Where we disagree with v1" (top 5 by `|score - reportedScore|` from `data.overview.builds`), data sources (`m.importedFrom.repo`, `m.importedFrom.commit`), test rigs (`m.testRigs`), "What we dropped", closing CTA.
+- Sections rendered with a local `sectionHead` snippet: five weight cards (`m.weights`), "Putting it together" (`m.minimumCoverage`), basis labels via `Facts`, confidence cards (`m.confidence.high/medium/low`), pacing threshold (`m.minFramesForPacing`, `m.referenceGpu`), "Where we disagree with v1" (top 5 by `|score - reportedScore|` from `data.overview.builds`), data sources ("imported from old bench reports"; `m.importedFrom` is no longer shown), test rigs (`m.testRigs`), "What we dropped", closing CTA.
 - Scoring logic itself: [../tracking/scoring.md](../tracking/scoring.md).
 
 ## How to change things
