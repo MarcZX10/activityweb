@@ -26,7 +26,7 @@ Bugs, doc/code mismatches and design-rule violations found while these docs were
 
 ## Tracker and pollers
 
-- **Anonymous tracking can't finish a run.** About 19 repos x 5 requests = ~95 per run versus GitHub's 60/hour anonymous limit; repos late in key order are never checked. `.env.example` makes it worse with `POLL_SECONDS=300` and an empty token.
+- **Anonymous tracking can't finish a run.** About 20 repos x 5 requests = ~100 per run versus GitHub's 60/hour anonymous limit; repos late in key order are never checked. `.env.example` makes it worse with `POLL_SECONDS=300` and an empty token.
 - **ETag saved before events are inserted.** A failure mid-repo drops fetched events and the next run gets 304 and skips them.
 - **OceanDrive** (`oceanport.site/SpaYco/OceanDrive`) falls into the Gitea catch-all and probably errors every run.
 - Gitea tags are not fetched, though `/method` says they are.

@@ -107,7 +107,7 @@ NCF itself (tokens, docs, concept) is MIT, © NativeCompute: `design/ncf-mesh/so
 - **Add a page or component:** start from the existing pieces in [ui-patterns.md](ui-patterns.md). Use `ui/` components and `app/` components before writing new markup. Check `knowledge/16` for the exact classes.
 - **Need a colour, size or duration that is not a token:** do not inline it. NCF rule R-014 says it goes into the tokens first. Tokens are generated upstream from `ncf.toml`; for a site-only value, add a variable in `web/src/app.css` (not in `ncf-tokens.css`) and say why in the PR. See [tokens-and-theming.md](tokens-and-theming.md#how-to-change-tokens).
 - **Before handing back UI work:** run the checklist in [ui-patterns.md](ui-patterns.md#accessibility-and-done-checklist), including the token grep, and look at the page in both casts.
-- **Check the build:** `cd web && npm run check` (svelte-check) and `npm run build`.
+- **Check the build:** `cd web && pnpm check` (svelte-check) and `pnpm build`.
 
 ## Files in this folder
 

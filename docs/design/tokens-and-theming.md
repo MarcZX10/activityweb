@@ -175,7 +175,7 @@ Prefer the `.type-*` classes for display and heading roles: the Tailwind `text-*
 - **Exposing an existing token as a Tailwind utility:** add `--color-<name>: var(--<name>);` (or `--radius-*`, `--shadow-ncf-*`, `--text-*`) to the `@theme inline` block in `tailwind.css`. Note `tailwind.css` is a copy of the vendored kit; record the divergence.
 - **A site-only value:** add a variable or `@utility` in `web/src/app.css`, built from existing tokens where possible, and use it from there. Never inline a hex in a component (R-014).
 - **New theme toggle UI:** use `setMode` from `mode-watcher`; do not toggle classes by hand.
-- **Check:** `cd web && npm run build`, then view the page in both casts (toggle in the header, or emulate `prefers-color-scheme` in devtools) and run the token grep from [ui-patterns.md](ui-patterns.md#accessibility-and-done-checklist).
+- **Check:** `cd web && pnpm build`, then view the page in both casts (toggle in the header, or emulate `prefers-color-scheme` in devtools) and run the token grep from [ui-patterns.md](ui-patterns.md#accessibility-and-done-checklist).
 
 ## Gotchas / known inconsistencies
 

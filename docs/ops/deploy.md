@@ -14,7 +14,7 @@ Production shape (one Rust binary + static web build + one SQLite file) and the 
 | `server/src/api.rs` | `router()`: `/api/health` (plain `ok`), the read endpoints, and the editor endpoints (`/api/editor/builds/{id}/snapshots`, `/api/editor/sync`, `/api/editor/news`, `/api/editor/news/{id}`). |
 | `server/src/og.rs` | HTML shell for every page route with Open Graph / Twitter tags; needs `SITE_URL` or forwarded host/proto headers for absolute URLs. |
 | `server/.env.example` | Example production env (paths `/var/lib/activity/activity.db`, `/opt/activity/web`). |
-| `server/migrations/*.sql` | Embedded via `sqlx::migrate!`; pending ones applied at every start (`0001_init`, `0002_news_pins`). |
+| `server/migrations/*.sql` | Embedded via `sqlx::migrate!`; pending ones applied at every start (`0001_init` through `0005_console_fps`). |
 | `research/buildwatch/builds.json` | Embedded via `include_str!` in `server/src/seed.rs`. |
 | `web/vite.config.ts` | adapter-static with `fallback: 'index.html'`, `appDir: '_app'`. |
 
