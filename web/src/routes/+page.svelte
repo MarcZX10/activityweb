@@ -37,6 +37,9 @@
 
 	// Hero info buttons about the old BuildWatch site; texts live in #lib/buildwatch-notes.ts.
 	let note = $state<NoteKey>('happened');
+	// Both notes are written by tlafinas; the header shows who is speaking.
+	const NOTE_AUTHOR = 'tlafinas';
+	let authorImgFailed = $state(false);
 	let noteOpen = $state(false);
 	const noteBody = $derived(noteBlocks(notes[note].body));
 	function showNote(key: NoteKey) {
@@ -242,25 +245,36 @@
 {/snippet}
 
 <Dialog.Root bind:open={noteOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{notes[note].title}</Dialog.Title>
+	<Dialog.Content class="w-[calc(100vw-24px)] phone:w-[min(680px,calc(100vw-32px))]">
+		<Dialog.Header class="gap-3 px-4 py-3.5 pr-12 phone:px-[18px] phone:py-4 phone:pr-14">
+			<Dialog.Title class="!text-[17px] leading-snug phone:!text-[20px]">{notes[note].title}</Dialog.Title>
+			<a href="https://x.com/{NOTE_AUTHOR}" target="_blank" rel="noopener noreferrer" class="flex w-fit items-center gap-2.5">
+				{#if authorImgFailed}
+					<span class="grid size-9 place-items-center rounded-full bg-sunken text-[13px] font-semibold text-text-2" aria-hidden="true">{NOTE_AUTHOR.charAt(0).toUpperCase()}</span>
+				{:else}
+					<img src="https://unavatar.io/x/{NOTE_AUTHOR}?fallback=false" alt="" width="36" height="36" referrerpolicy="no-referrer" class="size-9 rounded-full bg-sunken object-cover" onerror={() => (authorImgFailed = true)} />
+				{/if}
+				<span class="flex flex-col leading-tight">
+					<span class="text-[14px] font-semibold text-text">{NOTE_AUTHOR}</span>
+					<span class="text-[12px] text-text-3">@{NOTE_AUTHOR} · Co-creator of actiVIty</span>
+				</span>
+			</a>
 		</Dialog.Header>
-		<div class="flex min-h-0 flex-col gap-3 overflow-auto p-5">
+		<div class="flex min-h-0 flex-col gap-2.5 overflow-auto px-4 py-4 phone:gap-3 phone:p-5">
 			{#each noteBody as block, i (i)}
 				{#if block.kind === 'heading'}
 					<h3 class="type-heading m-0 pt-2 text-text first:pt-0">{block.text}</h3>
 				{:else if block.kind === 'list'}
-					<ul class="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[14px] text-text-2">
+					<ul class="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[13.5px] leading-relaxed text-text-2 phone:text-[14px]">
 						{#each block.items as item, j (j)}<li>{@render rich(item)}</li>{/each}
 					</ul>
 				{:else}
-					<p class="m-0 text-[14px] text-text-2">{@render rich(block.text)}</p>
+					<p class="m-0 text-[13.5px] leading-relaxed text-text-2 phone:text-[14px]">{@render rich(block.text)}</p>
 				{/if}
 			{/each}
 		</div>
-		<Dialog.Footer>
-			<Button variant="secondary" onclick={() => (noteOpen = false)}>Close</Button>
+		<Dialog.Footer class="px-4 py-2.5 phone:px-[18px] phone:py-3.5">
+			<Button variant="secondary" size="sm" onclick={() => (noteOpen = false)}>Close</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
