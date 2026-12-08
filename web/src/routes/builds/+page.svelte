@@ -7,6 +7,7 @@
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Cover from '#lib/components/app/Cover.svelte';
 	import Confidence from '#lib/components/app/Confidence.svelte';
+	import ConsoleFps from '#lib/components/app/ConsoleFps.svelte';
 	import { reveal } from '#lib/components/app/motion.js';
 	import { api, type BuildSummary } from '#lib/api.js';
 	import { ago, osLabel, vendorLabel, num, buildIcons } from '#lib/format.js';
@@ -113,6 +114,7 @@
 									<span class="truncate text-[12px] text-text-3">
 										<span class="phone:hidden">{vendorLabel(b.vendors)}</span><span class="hidden phone:inline">{vendorLabel(b.vendors)} · {osLabel(b.os)} · {b.removedAt ? 'Retired' : `${b.status} · ${b.verified ? 'Verified' : 'Estimated'}`}</span>
 									</span>
+									<ConsoleFps list={b.consoleFps} />
 								</span>
 							</a>
 						</td>

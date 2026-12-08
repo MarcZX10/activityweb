@@ -562,6 +562,14 @@
           "graphics": "90%",
           "story": "N/A"
         }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 23.9,
+          "ours": true,
+          "note": "Our bench, 7 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        }
       ]
     },
     {
@@ -1119,7 +1127,21 @@
           "story": "N/A"
         }
       ],
-      "renderRes": "540p"
+      "renderRes": "540p",
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 27.0,
+          "ours": true,
+          "note": "Our bench, 7 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        },
+        {
+          "console": "series-x",
+          "fps": 22.5,
+          "ours": true,
+          "note": "Our bench, 7 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        }
+      ]
     },
     {
       "id": "oceandrive",
@@ -1567,7 +1589,15 @@
           "story": "N/A"
         }
       ],
-      "renderRes": "540p"
+      "renderRes": "540p",
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 24.8,
+          "ours": true,
+          "note": "Our bench, 7 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        }
+      ]
     },
     {
       "id": "gimzzy-3-0-update",
@@ -1747,7 +1777,15 @@
           "story": "N/A"
         }
       ],
-      "renderRes": "540p"
+      "renderRes": "540p",
+      "consoleFps": [
+        {
+          "console": "series-x",
+          "fps": 21.0,
+          "ours": false,
+          "note": "Another tester's benchmark on their RTX 5060 Ti; not directly comparable with our bench."
+        }
+      ]
     },
     {
       "id": "victory-xmem",
@@ -2024,7 +2062,15 @@
           "story": "20%"
         }
       ],
-      "images": []
+      "images": [],
+      "consoleFps": [
+        {
+          "console": "series-x",
+          "fps": 21.8,
+          "ours": false,
+          "note": "Another tester's benchmark on their RX 7800 XT; not directly comparable with our bench."
+        }
+      ]
     },
     {
       "id": "darner",
@@ -2327,7 +2373,21 @@
           "story": "N/A"
         }
       ],
-      "images": []
+      "images": [],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 18.4,
+          "ours": true,
+          "note": "Our bench, 3 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        },
+        {
+          "console": "series-x",
+          "fps": 17.1,
+          "ours": false,
+          "note": "Another tester's benchmark on their RTX 5060 Ti; not directly comparable with our bench."
+        }
+      ]
     },
     {
       "id": "revictory",
@@ -2959,6 +3019,14 @@
           "graphics": "86%",
           "story": "20%"
         }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-x",
+          "fps": 15.8,
+          "ours": false,
+          "note": "Another tester's benchmark on their RX 7800 XT; not directly comparable with our bench."
+        }
       ]
     },
     {
@@ -3321,6 +3389,14 @@
           "stability": "69%",
           "graphics": "83%",
           "story": "20%"
+        }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-x",
+          "fps": 15.0,
+          "ours": false,
+          "note": "Another tester's benchmark on their RTX 5060 Ti; not directly comparable with our bench."
         }
       ]
     },
@@ -3740,6 +3816,14 @@
           "stability": "77%",
           "graphics": "75%",
           "story": "20%"
+        }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-x",
+          "fps": 15.6,
+          "ours": false,
+          "note": "Another tester's benchmark on their RTX 4090; not directly comparable with our bench."
         }
       ]
     },
@@ -4379,6 +4463,20 @@
           "graphics": "82%",
           "story": "20%"
         }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 17.2,
+          "ours": true,
+          "note": "Our bench, 3 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        },
+        {
+          "console": "series-x",
+          "fps": 14.9,
+          "ours": false,
+          "note": "Another tester's benchmark on their RTX 5070 Ti; not directly comparable with our bench."
+        }
       ]
     },
     {
@@ -5005,6 +5103,14 @@
           "stability": "68%",
           "graphics": "75%",
           "story": "20%"
+        }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-x",
+          "fps": 14.0,
+          "ours": false,
+          "note": "Another tester's benchmark on their RTX 5070; not directly comparable with our bench."
         }
       ]
     },
@@ -5910,6 +6016,14 @@
           "graphics": "80%",
           "story": "N/A"
         }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 23.4,
+          "ours": true,
+          "note": "Our bench, 3 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        }
       ]
     },
     {
@@ -6519,6 +6633,14 @@
           "stability": "57%",
           "graphics": "90%",
           "story": "20%"
+        }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-x",
+          "fps": 11.0,
+          "ours": false,
+          "note": "Another tester's benchmark on their RX 9060 XT; not directly comparable with our bench."
         }
       ]
     },
@@ -7564,6 +7686,14 @@
           "graphics": "84%",
           "story": "20%"
         }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 15.6,
+          "ours": true,
+          "note": "Our bench, 3 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        }
       ]
     },
     {
@@ -8338,6 +8468,14 @@
           "stability": "70%",
           "graphics": "72%",
           "story": "20%"
+        }
+      ],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 14.8,
+          "ours": true,
+          "note": "Our bench, 3 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
         }
       ]
     },
@@ -10197,7 +10335,15 @@
         },
         "note": "Our bench on 7 Dec 2026: 180 s warm-up, then 300 s measured on the prologue save and 300 s on the open-world save. Series S, 1080p output with DLSS Quality, frame generation off, ray tracing as the author sets it. FPS and memory are measured on our PC; frame times are estimated from the per-second samples (no per-frame log that night)."
       },
-      "scoreHistory": []
+      "scoreHistory": [],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 28.2,
+          "ours": true,
+          "note": "Our bench, 7 Dec 2026, RTX 5050 Laptop 8 GB: prologue and open world average."
+        }
+      ]
     },
     {
       "id": "luna",
@@ -10606,7 +10752,21 @@
         },
         "note": "Scored on the ray-tracing-off run at the user's call: with hardware ray tracing on, this version lost the GPU in 3 of 6 runs. Our bench on 8 Dec 2026 (v2026.12.08, built from the release source zip), Series S with the author's settings file, frame generation off, 180 s warm-up. Ray tracing on: the prologue lost the GPU after 65 s at about 1 FPS (0x887A0005), the open world held 300 s at 14.4 FPS. Ray tracing off: open world 17.2 FPS, no freezes. Series X: with ray tracing on it crashed at 13 s (prologue) and 231 s (open world, 8.3 FPS); off, 11.1 FPS with no crash. FPS and memory are measured on our PC; frame times are estimated from the per-second samples (no per-frame log)."
       },
-      "scoreHistory": []
+      "scoreHistory": [],
+      "consoleFps": [
+        {
+          "console": "series-s",
+          "fps": 17.2,
+          "ours": true,
+          "note": "Our bench, 8 Dec 2026, RTX 5050 Laptop 8 GB: open world with ray tracing off (with it on, 14.4 FPS and GPU crashes)."
+        },
+        {
+          "console": "series-x",
+          "fps": 11.1,
+          "ours": true,
+          "note": "Our bench, 8 Dec 2026, RTX 5050 Laptop 8 GB: open world with ray tracing off (with it on, 8.3 FPS and GPU crashes)."
+        }
+      ]
     }
   ],
   "removedBuilds": {

@@ -41,6 +41,13 @@ export interface Metrics {
 	story: number | null;
 }
 
+export interface ConsoleFps {
+	console: 'series-s' | 'series-x';
+	fps: number;
+	ours: boolean;
+	note?: string;
+}
+
 export interface BuildSummary {
 	id: string;
 	rank?: number;
@@ -60,6 +67,8 @@ export interface BuildSummary {
 	lowEnd: { rank: number; score: number | null } | null;
 	/** Internal render size by default when below the game's own ("540p"); null otherwise. */
 	renderRes: string | null;
+	/** Average FPS per console profile: our own bench (`ours`) or another tester's benchmark on their PC. */
+	consoleFps: ConsoleFps[] | null;
 	repo: RepoSummary | null;
 	repoUrl: string | null;
 	releasesUrl: string | null;

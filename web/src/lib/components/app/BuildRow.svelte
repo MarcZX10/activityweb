@@ -3,6 +3,7 @@
 	import { ago, osLabel, vendorLabel, buildIcons, buildLinks, renderPenalty } from '#lib/format.js';
 	import Cover from './Cover.svelte';
 	import ScoreBar from './ScoreBar.svelte';
+	import ConsoleFps from './ConsoleFps.svelte';
 	import DownloadIcon from '@lucide/svelte/icons/download';
 	import CodeIcon from '@lucide/svelte/icons/code';
 	import UsersIcon from '@lucide/svelte/icons/users';
@@ -45,6 +46,7 @@
 				</span>
 				<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
 				{#if penalty}<span class="truncate border-b-2 border-warn pb-0.5 text-[12px] font-medium text-warn" title={penalty}>{penalty}</span>{/if}
+				<ConsoleFps list={build.consoleFps} />
 			</span>
 			<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
 				<span class="flex items-baseline justify-end gap-1.5">
@@ -88,6 +90,7 @@
 			</span>
 			<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
 			{#if penalty}<span class="truncate border-b-2 border-warn pb-0.5 text-[12px] font-medium text-warn" title={penalty}>{penalty}</span>{/if}
+			<ConsoleFps list={build.consoleFps} />
 		</span>
 		<span class="flex flex-col items-end gap-1.5 phone:items-stretch">
 			<span class="flex items-baseline justify-end gap-1.5">
