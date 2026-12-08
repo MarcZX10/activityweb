@@ -5921,19 +5921,19 @@
       "name": "Vesper",
       "author": "monte-alt",
       "avatar": "https://github.com/monte-alt.png?size=88",
-      "score": 70,
+      "score": 60,
       "status": "Playable",
       "vendor": "amd",
       "os": "windows",
       "verified": true,
       "url": "https://github.com/monte-alt/vesper",
-      "updated": "2026-12-07T17:39:00Z",
+      "updated": "2026-12-08T04:15:00Z",
       "desc": "AMD-focused VIctory fork for RDNA 4. Fast with a clean, well-lit picture on AMD cards; very slow on NVIDIA.",
       "details": "Built on VIctory and its AMD RDNA 4 community fork, with GDKX memory semantics, enhanced barriers, ReBAR staging, optional FSR 4 and hardware ray tracing. Ran the BuildWatch test at about 38 fps on an RX 9070 XT with a Ryzen 7 9800X3D; the fps shown is scaled down for lower-end AMD PCs.",
       "metrics": {
         "story": "20%",
-        "stability": "57%",
-        "graphics": "90%",
+        "stability": "100%",
+        "graphics": "100%",
         "fps": "11"
       },
       "pros": [
