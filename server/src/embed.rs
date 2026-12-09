@@ -419,7 +419,7 @@ li+li{{border-top:1px solid {line}}}
     } else {
         h.push_str("<ol>\n");
         for r in rows {
-            let href = format!("{origin}/builds/{}", r.id);
+            let href = format!("{origin}/builds/{}", crate::public_api::enc(&r.id));
             let (sc_class, score) = match r.score {
                 Some(_) => ("sc", score_text(r.score)),
                 None => ("sc ns", score_text(None)),

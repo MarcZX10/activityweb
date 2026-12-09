@@ -86,6 +86,7 @@ async fn main() -> Result<()> {
     let og = og::Og { pool: pool.clone(), web_dir: web_dir.clone(), site_url: var("SITE_URL").map(|u| u.trim_end_matches('/').to_string()) };
     let site_url = var("SITE_URL").map(|u| u.trim_end_matches('/').to_string());
     let public = public_api::Public::new(var("API_RATE_LIMIT").and_then(|v| v.parse().ok()).unwrap_or(120));
+    public.clone().spawn_flusher(pool.clone());
     let state = api::AppState { pool, tracker, news, discord, editor_token: var("EDITOR_TOKEN"), poll_secs, tracker_enabled, site_url, public };
     // Built files as they are; every page route gets index.html with its link-preview tags (og.rs).
     let spa = ServeDir::new(&web_dir)
@@ -105,13 +106,18 @@ async fn main() -> Result<()> {
     Ok(())
 }
 
-/// `activity-server keys new <name>` / `keys list` / `keys revoke <id>`: manage /api/v1 keys.
+/// `activity-server keys new [--embed] <name>` / `keys list` / `keys revoke <id>`: manage /api/v1 keys.
 async fn keys_cli(pool: &sqlx::SqlitePool, args: Vec<String>) -> Result<()> {
     match args.first().map(String::as_str) {
         Some("new") if args.len() > 1 => {
-            let name = args[1..].join(" ");
-            let (id, key) = public_api::create(pool, name.trim()).await?;
-            println!("Key {id} for {name}:\n{key}\nCopy it now; only its hash is stored.");
+            let embed = args[1] == "--embed";
+            let name = args[if embed { 2 } else { 1 }..].join(" ");
+            let scope = if embed { "embed" } else { "data" };
+            if let Err(m) = public_api::check_new_key(name.trim(), scope) {
+                anyhow::bail!(m);
+            }
+            let (id, key) = public_api::create(pool, name.trim(), scope).await?;
+            println!("Key {id} ({scope}) for {name}:\n{key}\nCopy it now; only its hash is stored.");
         }
         Some("list") => {
             for k in public_api::list(pool).await? {
@@ -122,7 +128,7 @@ async fn keys_cli(pool: &sqlx::SqlitePool, args: Vec<String>) -> Result<()> {
             let id: i64 = args[1].parse()?;
             println!("{}", if public_api::revoke(pool, id).await? { "Revoked." } else { "No active key with that id." });
         }
-        _ => eprintln!("Usage: activity-server keys new <name> | keys list | keys revoke <id>"),
+        _ => eprintln!("Usage: activity-server keys new [--embed] <name> | keys list | keys revoke <id>"),
     }
     Ok(())
 }
