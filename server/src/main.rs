@@ -72,7 +72,7 @@ async fn main() -> Result<()> {
         news.clone().spawn(Duration::from_secs(news_secs));
     }
 
-    let discord = discord::Discord::new(var("DISCORD_INVITE").unwrap_or_else(|| "Edvew8yfgw".into()));
+    let discord = discord::Discord::new(var("DISCORD_INVITE").unwrap_or_else(|| "V3PH3NQwAy".into()));
     if tracker_enabled {
         discord.clone().spawn(Duration::from_secs(1800));
     }

@@ -11,7 +11,7 @@
 		online: number | null;
 	}
 
-	let info = $state<DiscordInfo>({ inviteUrl: 'https://discord.gg/Edvew8yfgw', name: null, iconUrl: null, members: null, online: null });
+	let info = $state<DiscordInfo>({ inviteUrl: 'https://discord.gg/V3PH3NQwAy', name: null, iconUrl: null, members: null, online: null });
 	let iconFailed = $state(false);
 
 	onMount(() => {

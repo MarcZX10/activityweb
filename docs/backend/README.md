@@ -57,7 +57,7 @@ One Rust binary (`activity-server`) that serves the JSON API under `/api`, runs 
 6. If `argv[1] == "sync"`: run `tracker.run_once()` and exit. (Steps 1-4 still ran, so `sync` also migrates and seeds.)
 7. If tracker enabled: warn if no token, then `tracker.clone().spawn(poll_secs)`. The first run starts immediately.
 8. Build `news::News` from `X_BEARER_TOKEN` and `X_HANDLES` (default `nathanRdev,tlafinas`, `@` stripped). If tracker enabled, `news.spawn(X_POLL_SECONDS or 1800)`; `spawn` itself returns immediately if there is no token.
-9. Build `discord::Discord` from `DISCORD_INVITE` (default `Edvew8yfgw`). If tracker enabled, `discord.spawn(1800 s)` (fixed, not configurable).
+9. Build `discord::Discord` from `DISCORD_INVITE` (default `V3PH3NQwAy`). If tracker enabled, `discord.spawn(1800 s)` (fixed, not configurable).
 10. Read `WEB_DIR` (default `../web/build`) and `SITE_URL` (trailing `/` trimmed), build `og::Og { pool, web_dir, site_url }`, then `api::AppState { pool, tracker, news, discord, editor_token, poll_secs, tracker_enabled }`.
 11. Static files: `ServeDir::new(WEB_DIR).append_index_html_on_directories(false)` with fallback `get(og::shell)`. Real files (`/_app/...`, `/og/*.jpg`, `/favicon.svg`) are served as-is; every other path, including `/`, gets `index.html` from `og::shell` with that route's link-preview tags, status 200 and `Cache-Control: no-cache`, and the SvelteKit client router takes over.
 12. `Router::new().merge(api::router(state)).fallback_service(spa).layer(CompressionLayer).layer(TraceLayer)`.

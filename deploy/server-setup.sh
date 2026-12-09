@@ -59,7 +59,7 @@ EDITOR_TOKEN=
 TRACKER=on
 # X_BEARER_TOKEN=
 # X_HANDLES=nathanRdev,tlafinas
-# DISCORD_INVITE=Edvew8yfgw
+# DISCORD_INVITE=V3PH3NQwAy
 RUST_LOG=info,sqlx=warn
 ENV
   echo "   wrote /etc/activity/activity.env: edit SITE_URL and tokens"

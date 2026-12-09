@@ -34,7 +34,7 @@ Numbers that fail to parse silently fall back to the default (`.parse().ok()`). 
 | `X_BEARER_TOKEN` | unset | X API v2 app token. Unset = news poller never starts, `/api/news` has `enabled: false` and the site shows editor-pinned posts instead. | no | yes |
 | `X_HANDLES` | `nathanRdev,tlafinas` | Comma-separated X handles; whitespace and leading `@` stripped, empties dropped. | no | yes |
 | `X_POLL_SECONDS` | `1800` | Seconds between X refreshes. | no | yes |
-| `DISCORD_INVITE` | `Edvew8yfgw` | Invite code for `/api/discord` and the banner. Refresh interval is hard-coded at 1800 s. | no | yes |
+| `DISCORD_INVITE` | `V3PH3NQwAy` | Invite code for `/api/discord` and the banner. Refresh interval is hard-coded at 1800 s. | no | yes |
 | `RUST_LOG` | `info,sqlx=warn` | `tracing_subscriber::EnvFilter` directives. | yes | no |
 
 Not configurable (hard-coded): DB pool size 8, busy timeout 5 s, Discord refresh 1800 s, HTTP timeouts (tracker 20 s, X 20 s, Discord 15 s), tracker retry (3 attempts, 2 s/4 s backoff), X posts kept (12), `/api/activity` limit max 200.

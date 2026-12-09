@@ -9,7 +9,7 @@
 | Path | What it does |
 |---|---|
 | `server/src/discord.rs` | `Discord` (`new`, `spawn`, `refresh`, `snapshot`). |
-| `server/src/main.rs` | `Discord::new(DISCORD_INVITE or "Edvew8yfgw")`; spawns refresh every 1800 s when `TRACKER` is not `off`. |
+| `server/src/main.rs` | `Discord::new(DISCORD_INVITE or "V3PH3NQwAy")`; spawns refresh every 1800 s when `TRACKER` is not `off`. |
 | `server/src/api.rs` | `GET /api/discord` -> `Discord::snapshot()`. |
 | `web/src/lib/components/app/DiscordBanner.svelte` | The banner. |
 | `web/src/routes/+page.svelte` | Renders `<DiscordBanner />` on the home page. |
@@ -35,7 +35,7 @@ In memory (`Arc<RwLock<Value>>`), starting as `null`. Refreshed immediately at s
 ## `GET /api/discord`
 
 ```json
-{ "inviteUrl": "https://discord.gg/Edvew8yfgw", "name": "...", "iconUrl": "...", "members": 1234, "online": 321 }
+{ "inviteUrl": "https://discord.gg/V3PH3NQwAy", "name": "...", "iconUrl": "...", "members": 1234, "online": 321 }
 ```
 
 Before the first successful refresh, all fields except `inviteUrl` are `null`.
@@ -44,12 +44,12 @@ Before the first successful refresh, all fields except `inviteUrl` are `null`.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `DISCORD_INVITE` | `Edvew8yfgw` | Invite code (not the full URL). |
+| `DISCORD_INVITE` | `V3PH3NQwAy` | Invite code (not the full URL). |
 | `TRACKER` | on | `off` stops the refresh loop. |
 
 ## Front end
 
-`DiscordBanner.svelte` starts with `{ inviteUrl: 'https://discord.gg/Edvew8yfgw', name: null, iconUrl: null, members: null, online: null }`, fetches `/api/discord` on mount and merges the result. It shows:
+`DiscordBanner.svelte` starts with `{ inviteUrl: 'https://discord.gg/V3PH3NQwAy', name: null, iconUrl: null, members: null, online: null }`, fetches `/api/discord` on mount and merges the result. It shows:
 
 - the guild icon (falls back to `LogoMark` if missing or the image fails),
 - "Join the {name ?? 'actiVIty'} Discord",

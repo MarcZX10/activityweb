@@ -47,7 +47,7 @@ Read in `server/src/main.rs` via `var()` (empty or whitespace-only values count 
 | `X_BEARER_TOKEN` | unset | Optional; X API bills per post read. Without it, pin posts with `POST /api/editor/news`. |
 | `X_HANDLES` | `nathanRdev,tlafinas` | Comma-separated, `@` stripped. |
 | `X_POLL_SECONDS` | 1800 | |
-| `DISCORD_INVITE` | `Edvew8yfgw` | Invite code for the banner. |
+| `DISCORD_INVITE` | `V3PH3NQwAy` | Invite code for the banner. |
 | `RUST_LOG` | `info,sqlx=warn` | `tracing_subscriber` env filter. |
 
 `X_BEARER_TOKEN`, `X_HANDLES`, `X_POLL_SECONDS` and `DISCORD_INVITE` are missing from `server/.env.example`; add them to the env file by hand if you need non-defaults.
@@ -79,7 +79,7 @@ GITHUB_TOKEN=github_pat_...
 POLL_SECONDS=300
 EDITOR_TOKEN=<long random string>
 TRACKER=on
-DISCORD_INVITE=Edvew8yfgw
+DISCORD_INVITE=V3PH3NQwAy
 # X_BEARER_TOKEN=
 RUST_LOG=info,sqlx=warn
 ```
