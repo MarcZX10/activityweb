@@ -118,7 +118,10 @@
       "avatar": "https://github.com/gamingwithhomie.png?size=88",
       "score": 83,
       "status": "Playable",
-      "vendor": "nvidia",
+      "vendor": [
+        "nvidia",
+        "amd"
+      ],
       "os": "windows",
       "verified": true,
       "url": "https://github.com/gamingwithhomie/larp",
