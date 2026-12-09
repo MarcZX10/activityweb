@@ -69,7 +69,6 @@
 		},
 		"footer": {
 			"tagline": "Community-builds van GTA VI voor pc, gescoord met gepubliceerde wegingen, met elke wijziging bewaard.",
-			"stats": "<b>{builds}</b> builds · <b>{repos}</b> repo's gevolgd · <b>{changes}</b> wijzigingen deze week",
 			"buildsTitle": "Builds",
 			"toolsTitle": "Tools",
 			"aboutTitle": "Over",
@@ -77,7 +76,19 @@
 			"willItRun": "Draait het op mijn pc?",
 			"source": "Broncode op GitHub",
 			"copyright": "© 2026 actiVIty · Fanproject. Niet verbonden aan Rockstar Games.",
-			"legal": "Juridische vragen:"
+			"legal": "Juridische vragen:",
+			"statBuilds": {
+				"one": "<b>{count}</b> build",
+				"other": "<b>{count}</b> builds"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> repo gevolgd",
+				"other": "<b>{count}</b> repo's gevolgd"
+			},
+			"statChanges": {
+				"one": "<b>{count}</b> wijziging deze week",
+				"other": "<b>{count}</b> wijzigingen deze week"
+			}
 		}
 	},
 	"palette": {
@@ -191,8 +202,8 @@
 		"targetLine": "De dunne lijn markeert het doel van {target} FPS."
 	},
 	"since": {
-		"title": "Sinds de EXE",
-		"titleLong": "uitkwam",
+		"short": "Sinds de EXE",
+		"long": "Sinds de EXE uitkwam",
 		"days": "dagen",
 		"hrs": "uur",
 		"min": "min",
@@ -227,7 +238,10 @@
 		"unreachable": "Kan de server niet bereiken",
 		"reloadToRetry": "Laad de pagina opnieuw om het nog eens te proberen.",
 		"createdBy": "Gemaakt door",
-		"eyebrow": "{date} · {count} builds gevolgd",
+		"eyebrow": {
+			"one": "{date} · {count} build gevolgd",
+			"other": "{date} · {count} builds gevolgd"
+		},
 		"heroTitle": "Volg de voortgang van vertaallagen",
 		"heroBody": "We volgen de voortgang van vertaallagen nauwkeurig, met elke wijziging bijgewerkt en gebenchmarkt.",
 		"seeEveryBuild": "Bekijk alle builds",
@@ -243,7 +257,10 @@
 		"compactTip": "Compact: alleen de ranglijst",
 		"lowEnd": "Low-end",
 		"lowEndNote": "Met de hand gerankt door actiVIty op een RTX 5050 met 8 GB VRAM en 16 GB RAM. De volgorde is handmatig gekozen; de scores zijn berekend.",
-		"seeAll": "Bekijk alle {count} builds →",
+		"seeAll": {
+			"one": "Bekijk {count} build →",
+			"other": "Bekijk alle {count} builds →"
+		},
 		"leading": "Aan kop",
 		"bestVerified": "Beste geverifieerde · {vendor}",
 		"noVerified": "Nog geen geverifieerde build",
@@ -256,10 +273,16 @@
 		"workedOutFact": "{high} van {total} builds met hoge betrouwbaarheid",
 		"kept": "Elke wijziging bewaard",
 		"keptBody": "Elke scorewijziging wordt opgeslagen met wanneer, wie en waarom, terug tot de eerste actiVIty-commit.",
-		"keptFact": "{count} gestopte builds nog in het archief",
+		"keptFact": {
+			"one": "{count} gestopte build nog in het archief",
+			"other": "{count} gestopte builds nog in het archief"
+		},
 		"tracked": "Gevolgd bij de bron",
 		"trackedBody": "Commits, releases en forks komen rechtstreeks van GitHub en Gitea. Activiteit verandert nooit een score.",
-		"trackedFact": "{count} repo's gevolgd",
+		"trackedFact": {
+			"one": "{count} repo gevolgd",
+			"other": "{count} repo's gevolgd"
+		},
 		"recentEyebrow": "Recente activiteit",
 		"recentTitle": "Wat er onlangs veranderde",
 		"recentIntro": "{events} commits, releases en forks deze week in {repos} repo's.",
@@ -290,7 +313,10 @@
 	},
 	"builds": {
 		"title": "Builds",
-		"eyebrow": "actiVIty / {count} builds",
+		"eyebrow": {
+			"one": "actiVIty / {count} build",
+			"other": "actiVIty / {count} builds"
+		},
 		"heading": "Alle builds",
 		"intro": "Gerangschikt op actiVIty-score. De kolom oude score is het handmatig ingetypte cijfer uit de oude benchmarkrapporten, bewaard zodat je ziet waar de twee verschillen.",
 		"filter": "Filter op naam of auteur",
@@ -308,7 +334,10 @@
 	},
 	"activity": {
 		"title": "Activiteit",
-		"eyebrow": "actiVIty / {count} wijzigingen deze week",
+		"eyebrow": {
+			"one": "actiVIty / {count} wijziging deze week",
+			"other": "actiVIty / {count} wijzigingen deze week"
+		},
 		"intro": "Commits, releases, tags en forks uit de bronrepository van elke build, nieuwste eerst. Activiteit wordt getoond zoals die gebeurde en verandert nooit een score.",
 		"commits": "Commits",
 		"releases": "Releases",
@@ -456,7 +485,6 @@
 		"sourceCode": "Broncode",
 		"openOn": "Openen op {host}",
 		"openSourceOn": "Broncode openen op {host}",
-		"theWeb": "het web",
 		"compareWith": "Vergelijk met een andere build",
 		"estimatedNotTested": "Geschat, niet getest",
 		"benchmarked": "Gebenchmarkt",
@@ -505,8 +533,14 @@
 		"rigNotRecorded": "Systeem niet vastgelegd",
 		"referenceRig": " · referentiesysteem",
 		"notReferenceRig": " · niet het referentiesysteem, dus FPS is niet direct vergelijkbaar met andere builds",
-		"fullLog": "Volledige frametime-log: {frames} frames.",
-		"smallSample": "Kleine steekproef: {frames} frames, te weinig om frame pacing te beoordelen.",
+		"fullLog": {
+			"one": "Volledige frametime-log: {frames} frame.",
+			"other": "Volledige frametime-log: {frames} frames."
+		},
+		"smallSample": {
+			"one": "Kleine steekproef: {frames} frame, te weinig om frame pacing te beoordelen.",
+			"other": "Kleine steekproef: {frames} frames, te weinig om frame pacing te beoordelen."
+		},
 		"noLog": "Geen frametime-log.",
 		"importedRecorded": "Geïmporteerd uit oude benchmarkrapporten, vastgelegd op {date}.",
 		"frameRate": "Framerate",
@@ -610,6 +644,7 @@
 		"screenshotAlt": "{name} screenshot {n}",
 		"noScreenshots": "Geen screenshots",
 		"noScreenshotsBody": "actiVIty had geen screenshots voor deze build.",
-		"imageTitle": "{name} · {n} van {total}"
+		"imageTitle": "{name} · {n} van {total}",
+		"openSourceWeb": "Broncode openen op het web"
 	}
 }

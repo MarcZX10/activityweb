@@ -71,7 +71,6 @@
 		},
 		"footer": {
 			"tagline": "Społecznościowe buildy GTA VI na PC, oceniane według jawnych wag, z zapisem każdej zmiany.",
-			"stats": "<b>{builds}</b> buildów · <b>{repos}</b> śledzonych repozytoriów · <b>{changes}</b> zmian w tym tygodniu",
 			"buildsTitle": "Buildy",
 			"toolsTitle": "Narzędzia",
 			"aboutTitle": "O nas",
@@ -79,7 +78,25 @@
 			"willItRun": "Czy pójdzie na moim PC?",
 			"source": "Kod źródłowy na GitHubie",
 			"copyright": "© 2026 actiVIty · Projekt fanowski. Niezwiązany z Rockstar Games.",
-			"legal": "Sprawy prawne:"
+			"legal": "Sprawy prawne:",
+			"statBuilds": {
+				"one": "<b>{count}</b> build",
+				"few": "<b>{count}</b> buildy",
+				"many": "<b>{count}</b> buildów",
+				"other": "<b>{count}</b> buildu"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> śledzone repozytorium",
+				"few": "<b>{count}</b> śledzone repozytoria",
+				"many": "<b>{count}</b> śledzonych repozytoriów",
+				"other": "<b>{count}</b> śledzonego repozytorium"
+			},
+			"statChanges": {
+				"one": "<b>{count}</b> zmiana w tym tygodniu",
+				"few": "<b>{count}</b> zmiany w tym tygodniu",
+				"many": "<b>{count}</b> zmian w tym tygodniu",
+				"other": "<b>{count}</b> zmiany w tym tygodniu"
+			}
 		}
 	},
 	"palette": {
@@ -193,8 +210,8 @@
 		"targetLine": "Cienka linia oznacza cel {target} FPS."
 	},
 	"since": {
-		"title": "Od premiery EXE",
-		"titleLong": "minęło",
+		"short": "Od premiery EXE",
+		"long": "Od premiery EXE minęło",
 		"days": "dni",
 		"hrs": "godz.",
 		"min": "min",
@@ -229,7 +246,12 @@
 		"unreachable": "Nie udało się połączyć z serwerem",
 		"reloadToRetry": "Odśwież stronę, aby spróbować ponownie.",
 		"createdBy": "Twórcy",
-		"eyebrow": "{date} · {count} śledzonych buildów",
+		"eyebrow": {
+			"one": "{date} · {count} śledzony build",
+			"few": "{date} · {count} śledzone buildy",
+			"many": "{date} · {count} śledzonych buildów",
+			"other": "{date} · {count} śledzonego buildu"
+		},
 		"heroTitle": "Śledź postępy warstw translacji",
 		"heroBody": "Dokładnie śledzimy postępy warstw translacji, a każdą zmianę aktualizujemy i testujemy benchmarkiem.",
 		"seeEveryBuild": "Zobacz wszystkie buildy",
@@ -245,7 +267,12 @@
 		"compactTip": "Kompaktowy: tylko ranking",
 		"lowEnd": "Słabszy sprzęt",
 		"lowEndNote": "Ranking ułożony ręcznie przez actiVIty na RTX 5050 z 8 GB VRAM i 16 GB RAM. Kolejność jest wybrana ręcznie, wyniki są wyliczane.",
-		"seeAll": "Zobacz wszystkie buildy ({count}) →",
+		"seeAll": {
+			"one": "Zobacz {count} build →",
+			"few": "Zobacz wszystkie {count} buildy →",
+			"many": "Zobacz wszystkie {count} buildów →",
+			"other": "Zobacz wszystkie {count} buildu →"
+		},
 		"leading": "Prowadzi w wyścigu",
 		"bestVerified": "Najlepszy zweryfikowany · {vendor}",
 		"noVerified": "Brak zweryfikowanego buildu",
@@ -258,10 +285,20 @@
 		"workedOutFact": "{high} z {total} buildów z wysoką wiarygodnością",
 		"kept": "Każda zmiana zapisana",
 		"keptBody": "Każda zmiana wyniku jest zapisana z informacją kiedy, kto i dlaczego, aż do pierwszego commita actiVIty.",
-		"keptFact": "Wycofane buildy wciąż w archiwum: {count}",
+		"keptFact": {
+			"one": "{count} wycofany build wciąż w archiwum",
+			"few": "{count} wycofane buildy wciąż w archiwum",
+			"many": "{count} wycofanych buildów wciąż w archiwum",
+			"other": "{count} wycofanego buildu wciąż w archiwum"
+		},
 		"tracked": "Śledzone u źródła",
 		"trackedBody": "Commity, wydania i forki pochodzą prosto z GitHuba i Gitei. Aktywność nigdy nie zmienia wyniku.",
-		"trackedFact": "Obserwowane repozytoria: {count}",
+		"trackedFact": {
+			"one": "{count} obserwowane repozytorium",
+			"few": "{count} obserwowane repozytoria",
+			"many": "{count} obserwowanych repozytoriów",
+			"other": "{count} obserwowanego repozytorium"
+		},
 		"recentEyebrow": "Ostatnia aktywność",
 		"recentTitle": "Co się ostatnio zmieniło",
 		"recentIntro": "Commity, wydania i forki w tym tygodniu: {events} w {repos} repozytoriach.",
@@ -292,7 +329,12 @@
 	},
 	"builds": {
 		"title": "Buildy",
-		"eyebrow": "actiVIty / buildy: {count}",
+		"eyebrow": {
+			"one": "actiVIty / {count} build",
+			"few": "actiVIty / {count} buildy",
+			"many": "actiVIty / {count} buildów",
+			"other": "actiVIty / {count} buildu"
+		},
 		"heading": "Wszystkie buildy",
 		"intro": "Ranking według wyniku actiVIty. Kolumna starego wyniku to ręcznie wpisana liczba ze starych raportów z testów, zostawiona, żeby było widać, gdzie oba wyniki się różnią.",
 		"filter": "Filtruj po nazwie lub autorze",
@@ -310,7 +352,12 @@
 	},
 	"activity": {
 		"title": "Aktywność",
-		"eyebrow": "actiVIty / zmiany w tym tygodniu: {count}",
+		"eyebrow": {
+			"one": "actiVIty / {count} zmiana w tym tygodniu",
+			"few": "actiVIty / {count} zmiany w tym tygodniu",
+			"many": "actiVIty / {count} zmian w tym tygodniu",
+			"other": "actiVIty / {count} zmiany w tym tygodniu"
+		},
 		"intro": "Commity, wydania, tagi i forki z repozytorium źródłowego każdego buildu, od najnowszych. Aktywność jest pokazywana tak, jak się wydarzyła, i nigdy nie zmienia wyniku.",
 		"commits": "Commity",
 		"releases": "Wydania",
@@ -458,7 +505,6 @@
 		"sourceCode": "Kod źródłowy",
 		"openOn": "Otwórz na {host}",
 		"openSourceOn": "Otwórz źródło na {host}",
-		"theWeb": "stronie",
 		"compareWith": "Porównaj z innym buildem",
 		"estimatedNotTested": "Szacunkowy, nietestowany",
 		"benchmarked": "Przetestowany benchmarkiem",
@@ -507,8 +553,18 @@
 		"rigNotRecorded": "Nie zapisano zestawu",
 		"referenceRig": " · zestaw referencyjny",
 		"notReferenceRig": " · nie zestaw referencyjny, więc FPS nie da się bezpośrednio porównać z innymi buildami",
-		"fullLog": "Pełny log czasów klatek: {frames} klatek.",
-		"smallSample": "Mała próbka: {frames} klatek, za mało, by ocenić płynność klatek.",
+		"fullLog": {
+			"one": "Pełny log czasów klatek: {frames} klatka.",
+			"few": "Pełny log czasów klatek: {frames} klatki.",
+			"many": "Pełny log czasów klatek: {frames} klatek.",
+			"other": "Pełny log czasów klatek: {frames} klatki."
+		},
+		"smallSample": {
+			"one": "Mała próbka: {frames} klatka, za mało, by ocenić płynność klatek.",
+			"few": "Mała próbka: {frames} klatki, za mało, by ocenić płynność klatek.",
+			"many": "Mała próbka: {frames} klatek, za mało, by ocenić płynność klatek.",
+			"other": "Mała próbka: {frames} klatki, za mało, by ocenić płynność klatek."
+		},
 		"noLog": "Brak logu czasów klatek.",
 		"importedRecorded": "Zaimportowano ze starych raportów z testów, zapisano {date}.",
 		"frameRate": "Liczba klatek",
@@ -614,6 +670,7 @@
 		"screenshotAlt": "{name}, zrzut ekranu {n}",
 		"noScreenshots": "Brak zrzutów ekranu",
 		"noScreenshotsBody": "actiVIty nie ma zrzutów ekranu dla tego buildu.",
-		"imageTitle": "{name} · {n} z {total}"
+		"imageTitle": "{name} · {n} z {total}",
+		"openSourceWeb": "Otwórz źródło w sieci"
 	}
 }

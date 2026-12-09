@@ -68,7 +68,6 @@
 		},
 		"footer": {
 			"tagline": "社区 GTA VI PC 构建版，按公开权重评分，每次变动都有记录。",
-			"stats": "追踪 <b>{builds}</b> 个构建版 · <b>{repos}</b> 个仓库 · 本周 <b>{changes}</b> 次变动",
 			"buildsTitle": "构建版",
 			"toolsTitle": "工具",
 			"aboutTitle": "关于",
@@ -76,7 +75,16 @@
 			"willItRun": "我的电脑能跑吗？",
 			"source": "GitHub 源码",
 			"copyright": "© 2026 actiVIty · 粉丝自制，与 Rockstar Games 无关。",
-			"legal": "法律事务联系："
+			"legal": "法律事务联系：",
+			"statBuilds": {
+				"other": "<b>{count}</b> 个构建版"
+			},
+			"statRepos": {
+				"other": "追踪 <b>{count}</b> 个仓库"
+			},
+			"statChanges": {
+				"other": "本周 <b>{count}</b> 次变动"
+			}
 		}
 	},
 	"palette": {
@@ -190,8 +198,8 @@
 		"targetLine": "细线表示 {target} FPS 目标。"
 	},
 	"since": {
-		"title": "距 EXE 发布",
-		"titleLong": "已过",
+		"short": "距 EXE 发布",
+		"long": "距 EXE 发布已过",
 		"days": "天",
 		"hrs": "时",
 		"min": "分",
@@ -226,7 +234,9 @@
 		"unreachable": "无法连接服务器",
 		"reloadToRetry": "重新加载页面再试一次。",
 		"createdBy": "创建者",
-		"eyebrow": "{date} · 追踪 {count} 个构建版",
+		"eyebrow": {
+			"other": "{date} · 追踪 {count} 个构建版"
+		},
 		"heroTitle": "追踪转译层的进度",
 		"heroBody": "我们准确追踪转译层的进度，每次变动都会更新并进行基准测试。",
 		"seeEveryBuild": "查看全部构建版",
@@ -242,7 +252,9 @@
 		"compactTip": "紧凑：只显示排名",
 		"lowEnd": "低配",
 		"lowEndNote": "由 actiVIty 在 RTX 5050（8 GB 显存、16 GB 内存）上手动排名。顺序为人工挑选，评分为计算得出。",
-		"seeAll": "查看全部 {count} 个构建版 →",
+		"seeAll": {
+			"other": "查看全部 {count} 个构建版 →"
+		},
 		"leading": "领跑",
 		"bestVerified": "最佳已验证 · {vendor}",
 		"noVerified": "还没有已验证的构建版",
@@ -255,10 +267,14 @@
 		"workedOutFact": "{total} 个构建版中有 {high} 个为高可信度",
 		"kept": "每次变动都有记录",
 		"keptBody": "每次评分变动都会记录时间、人和原因，可追溯到 actiVIty 的第一次提交。",
-		"keptFact": "{count} 个已下架的构建版仍保留记录",
+		"keptFact": {
+			"other": "{count} 个已下架的构建版仍保留记录"
+		},
 		"tracked": "从源头追踪",
 		"trackedBody": "提交、发布和分支直接来自 GitHub 和 Gitea。动态从不影响评分。",
-		"trackedFact": "关注 {count} 个仓库",
+		"trackedFact": {
+			"other": "关注 {count} 个仓库"
+		},
 		"recentEyebrow": "近期动态",
 		"recentTitle": "最近有什么变化",
 		"recentIntro": "本周 {repos} 个仓库共有 {events} 次提交、发布和分支。",
@@ -289,7 +305,9 @@
 	},
 	"builds": {
 		"title": "构建版",
-		"eyebrow": "actiVIty / {count} 个构建版",
+		"eyebrow": {
+			"other": "actiVIty / {count} 个构建版"
+		},
 		"heading": "全部构建版",
 		"intro": "按 actiVIty 评分排名。旧评分一栏是旧测试报告里手填的数字，保留下来方便你看出两者哪里不一致。",
 		"filter": "按名称或作者筛选",
@@ -307,7 +325,9 @@
 	},
 	"activity": {
 		"title": "动态",
-		"eyebrow": "actiVIty / 本周 {count} 次变动",
+		"eyebrow": {
+			"other": "actiVIty / 本周 {count} 次变动"
+		},
 		"intro": "来自每个构建版源码仓库的提交、发布、标签和分支，最新的在前。动态按实际发生情况展示，从不影响评分。",
 		"commits": "提交",
 		"releases": "发布",
@@ -455,7 +475,6 @@
 		"sourceCode": "源码",
 		"openOn": "在 {host} 上打开",
 		"openSourceOn": "在 {host} 上打开源码",
-		"theWeb": "网页",
 		"compareWith": "与其他构建版对比",
 		"estimatedNotTested": "估算，未测试",
 		"benchmarked": "已做基准测试",
@@ -504,8 +523,12 @@
 		"rigNotRecorded": "未记录测试平台",
 		"referenceRig": " · 参考平台",
 		"notReferenceRig": " · 非参考平台，FPS 无法与其他构建版直接比较",
-		"fullLog": "完整帧时间日志：{frames} 帧。",
-		"smallSample": "样本较少：{frames} 帧，不足以判断帧生成节奏。",
+		"fullLog": {
+			"other": "完整帧时间日志：{frames} 帧。"
+		},
+		"smallSample": {
+			"other": "样本较少：{frames} 帧，不足以判断帧生成节奏。"
+		},
 		"noLog": "无帧时间日志。",
 		"importedRecorded": "导入自旧测试报告，记录于 {date}。",
 		"frameRate": "帧率",
@@ -608,6 +631,7 @@
 		"screenshotAlt": "{name} 截图 {n}",
 		"noScreenshots": "没有截图",
 		"noScreenshotsBody": "actiVIty 没有这个构建版的截图。",
-		"imageTitle": "{name} · 第 {n} 张，共 {total} 张"
+		"imageTitle": "{name} · 第 {n} 张，共 {total} 张",
+		"openSourceWeb": "在网页上打开源码"
 	}
 }

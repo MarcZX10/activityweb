@@ -70,7 +70,6 @@
 		},
 		"footer": {
 			"tagline": "Builds da comunidade de GTA VI para PC, pontuadas com pesos públicos e com cada mudança guardada.",
-			"stats": "<b>{builds}</b> builds · <b>{repos}</b> repositórios acompanhados · <b>{changes}</b> mudanças nesta semana",
 			"buildsTitle": "Builds",
 			"toolsTitle": "Ferramentas",
 			"aboutTitle": "Sobre",
@@ -78,7 +77,22 @@
 			"willItRun": "Roda no meu PC?",
 			"source": "Código no GitHub",
 			"copyright": "© 2026 actiVIty · Feito por fãs. Sem vínculo com a Rockstar Games.",
-			"legal": "Questões jurídicas:"
+			"legal": "Questões jurídicas:",
+			"statBuilds": {
+				"one": "<b>{count}</b> build",
+				"many": "<b>{count}</b> de builds",
+				"other": "<b>{count}</b> builds"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> repositório acompanhado",
+				"many": "<b>{count}</b> de repositórios acompanhados",
+				"other": "<b>{count}</b> repositórios acompanhados"
+			},
+			"statChanges": {
+				"one": "<b>{count}</b> mudança nesta semana",
+				"many": "<b>{count}</b> de mudanças nesta semana",
+				"other": "<b>{count}</b> mudanças nesta semana"
+			}
 		}
 	},
 	"palette": {
@@ -192,8 +206,8 @@
 		"targetLine": "A linha fina marca a meta de {target} FPS."
 	},
 	"since": {
-		"title": "Desde o EXE",
-		"titleLong": "(lançamento)",
+		"short": "Desde o EXE",
+		"long": "Desde o lançamento do EXE",
 		"days": "dias",
 		"hrs": "h",
 		"min": "min",
@@ -228,7 +242,11 @@
 		"unreachable": "Não foi possível conectar ao servidor",
 		"reloadToRetry": "Recarregue a página para tentar de novo.",
 		"createdBy": "Criado por",
-		"eyebrow": "{date} · {count} builds acompanhadas",
+		"eyebrow": {
+			"one": "{date} · {count} build acompanhada",
+			"many": "{date} · {count} de builds acompanhadas",
+			"other": "{date} · {count} builds acompanhadas"
+		},
 		"heroTitle": "Acompanhe o progresso das camadas de tradução",
 		"heroBody": "Acompanhamos com precisão o progresso das camadas de tradução, com cada mudança atualizada e testada em benchmark.",
 		"seeEveryBuild": "Ver todas as builds",
@@ -244,7 +262,11 @@
 		"compactTip": "Compacto: só o ranking",
 		"lowEnd": "Entrada",
 		"lowEndNote": "Ranking feito à mão pelo actiVIty numa RTX 5050 com 8 GB de VRAM e 16 GB de RAM. A ordem é escolhida à mão; as pontuações são calculadas.",
-		"seeAll": "Ver todas as {count} builds →",
+		"seeAll": {
+			"one": "Ver {count} build →",
+			"many": "Ver todas as {count} de builds →",
+			"other": "Ver todas as {count} builds →"
+		},
 		"leading": "Liderando a corrida",
 		"bestVerified": "Melhor verificada · {vendor}",
 		"noVerified": "Nenhuma build verificada ainda",
@@ -257,10 +279,18 @@
 		"workedOutFact": "{high} de {total} builds com confiabilidade alta",
 		"kept": "Cada mudança guardada",
 		"keptBody": "Cada mudança de pontuação é guardada com quando, quem e por quê, desde o primeiro commit do actiVIty.",
-		"keptFact": "{count} builds aposentadas continuam no registro",
+		"keptFact": {
+			"one": "{count} build aposentada continua no registro",
+			"many": "{count} de builds aposentadas continuam no registro",
+			"other": "{count} builds aposentadas continuam no registro"
+		},
 		"tracked": "Acompanhado na fonte",
 		"trackedBody": "Commits, releases e forks vêm direto do GitHub e do Gitea. A atividade nunca mexe numa pontuação.",
-		"trackedFact": "{count} repositórios acompanhados",
+		"trackedFact": {
+			"one": "{count} repositório acompanhado",
+			"many": "{count} de repositórios acompanhados",
+			"other": "{count} repositórios acompanhados"
+		},
 		"recentEyebrow": "Atividade recente",
 		"recentTitle": "O que mudou ultimamente",
 		"recentIntro": "{events} commits, releases e forks nesta semana em {repos} repositórios.",
@@ -291,7 +321,11 @@
 	},
 	"builds": {
 		"title": "Builds",
-		"eyebrow": "actiVIty / {count} builds",
+		"eyebrow": {
+			"one": "actiVIty / {count} build",
+			"many": "actiVIty / {count} de builds",
+			"other": "actiVIty / {count} builds"
+		},
 		"heading": "Todas as builds",
 		"intro": "Ordenadas pela pontuação actiVIty. A coluna de pontuação antiga é o número digitado à mão nos relatórios de benchmark antigos, mantido para você ver onde os dois discordam.",
 		"filter": "Filtre por nome ou autor",
@@ -309,7 +343,11 @@
 	},
 	"activity": {
 		"title": "Atividade",
-		"eyebrow": "actiVIty / {count} mudanças nesta semana",
+		"eyebrow": {
+			"one": "actiVIty / {count} mudança nesta semana",
+			"many": "actiVIty / {count} de mudanças nesta semana",
+			"other": "actiVIty / {count} mudanças nesta semana"
+		},
 		"intro": "Commits, releases, tags e forks do repositório de código de cada build, dos mais recentes para os mais antigos. A atividade aparece como aconteceu e nunca mexe numa pontuação.",
 		"commits": "Commits",
 		"releases": "Releases",
@@ -457,7 +495,6 @@
 		"sourceCode": "Código-fonte",
 		"openOn": "Abrir no {host}",
 		"openSourceOn": "Abrir o código no {host}",
-		"theWeb": "site",
 		"compareWith": "Comparar com outra build",
 		"estimatedNotTested": "Estimada, não testada",
 		"benchmarked": "Com benchmark",
@@ -506,8 +543,16 @@
 		"rigNotRecorded": "Máquina não registrada",
 		"referenceRig": " · máquina de referência",
 		"notReferenceRig": " · não é a máquina de referência, então o FPS não é diretamente comparável com outras builds",
-		"fullLog": "Log de frametime completo: {frames} quadros.",
-		"smallSample": "Amostra pequena: {frames} quadros, poucos demais para avaliar o ritmo de quadros.",
+		"fullLog": {
+			"one": "Log de frametime completo: {frames} quadro.",
+			"many": "Log de frametime completo: {frames} de quadros.",
+			"other": "Log de frametime completo: {frames} quadros."
+		},
+		"smallSample": {
+			"one": "Amostra pequena: {frames} quadro, pouco demais para avaliar o ritmo de quadros.",
+			"many": "Amostra pequena: {frames} de quadros, poucos demais para avaliar o ritmo de quadros.",
+			"other": "Amostra pequena: {frames} quadros, poucos demais para avaliar o ritmo de quadros."
+		},
 		"noLog": "Sem log de frametime.",
 		"importedRecorded": "Importado dos relatórios de benchmark antigos, registrado em {date}.",
 		"frameRate": "Taxa de quadros",
@@ -612,6 +657,7 @@
 		"screenshotAlt": "Captura {n} de {name}",
 		"noScreenshots": "Sem capturas",
 		"noScreenshotsBody": "O actiVIty não tinha capturas desta build.",
-		"imageTitle": "{name} · {n} de {total}"
+		"imageTitle": "{name} · {n} de {total}",
+		"openSourceWeb": "Abrir o código na web"
 	}
 }

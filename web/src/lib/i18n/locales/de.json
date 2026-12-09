@@ -69,7 +69,6 @@
 		},
 		"footer": {
 			"tagline": "Community-Builds von GTA VI für PC, nach veröffentlichten Gewichtungen bewertet – jede Änderung bleibt erhalten.",
-			"stats": "<b>{builds}</b> Builds · <b>{repos}</b> Repos verfolgt · <b>{changes}</b> Änderungen diese Woche",
 			"buildsTitle": "Builds",
 			"toolsTitle": "Tools",
 			"aboutTitle": "Über",
@@ -77,7 +76,19 @@
 			"willItRun": "Läuft es auf meinem PC?",
 			"source": "Quellcode auf GitHub",
 			"copyright": "© 2026 actiVIty · Fanprojekt. Nicht mit Rockstar Games verbunden.",
-			"legal": "Rechtliche Anfragen:"
+			"legal": "Rechtliche Anfragen:",
+			"statBuilds": {
+				"one": "<b>{count}</b> Build",
+				"other": "<b>{count}</b> Builds"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> Repo verfolgt",
+				"other": "<b>{count}</b> Repos verfolgt"
+			},
+			"statChanges": {
+				"one": "<b>{count}</b> Änderung diese Woche",
+				"other": "<b>{count}</b> Änderungen diese Woche"
+			}
 		}
 	},
 	"palette": {
@@ -191,8 +202,8 @@
 		"targetLine": "Die dünne Linie markiert das Ziel von {target} FPS."
 	},
 	"since": {
-		"title": "Seit die EXE",
-		"titleLong": "erschienen ist",
+		"short": "Seit der EXE",
+		"long": "Seit die EXE erschienen ist",
 		"days": "Tage",
 		"hrs": "Std.",
 		"min": "Min.",
@@ -227,7 +238,10 @@
 		"unreachable": "Server nicht erreichbar",
 		"reloadToRetry": "Lade die Seite neu, um es nochmal zu versuchen.",
 		"createdBy": "Erstellt von",
-		"eyebrow": "{date} · {count} Builds verfolgt",
+		"eyebrow": {
+			"one": "{date} · {count} Build verfolgt",
+			"other": "{date} · {count} Builds verfolgt"
+		},
 		"heroTitle": "Fortschritt der Übersetzungsschichten verfolgen",
 		"heroBody": "Wir verfolgen den Fortschritt der Übersetzungsschichten genau – jede Änderung wird aktualisiert und gebenchmarkt.",
 		"seeEveryBuild": "Alle Builds ansehen",
@@ -243,7 +257,10 @@
 		"compactTip": "Kompakt: nur das Ranking",
 		"lowEnd": "Low-End",
 		"lowEndNote": "Von actiVIty von Hand gerankt auf einer RTX 5050 mit 8 GB VRAM und 16 GB RAM. Die Reihenfolge ist handverlesen, die Scores sind berechnet.",
-		"seeAll": "Alle {count} Builds ansehen →",
+		"seeAll": {
+			"one": "{count} Build ansehen →",
+			"other": "Alle {count} Builds ansehen →"
+		},
 		"leading": "Vorne im Rennen",
 		"bestVerified": "Bester verifizierter · {vendor}",
 		"noVerified": "Noch kein verifizierter Build",
@@ -256,10 +273,16 @@
 		"workedOutFact": "{high} von {total} Builds mit hoher Verlässlichkeit",
 		"kept": "Jede Änderung bleibt erhalten",
 		"keptBody": "Jede Score-Änderung wird mit Zeitpunkt, Urheber und Grund gespeichert – zurück bis zum ersten actiVIty-Commit.",
-		"keptFact": "{count} eingestellte Builds weiterhin erfasst",
+		"keptFact": {
+			"one": "{count} eingestellter Build weiterhin erfasst",
+			"other": "{count} eingestellte Builds weiterhin erfasst"
+		},
 		"tracked": "Direkt an der Quelle verfolgt",
 		"trackedBody": "Commits, Releases und Forks kommen direkt von GitHub und Gitea. Aktivität verändert nie einen Score.",
-		"trackedFact": "{count} Repos verfolgt",
+		"trackedFact": {
+			"one": "{count} Repo verfolgt",
+			"other": "{count} Repos verfolgt"
+		},
 		"recentEyebrow": "Letzte Aktivität",
 		"recentTitle": "Was sich zuletzt getan hat",
 		"recentIntro": "{events} Commits, Releases und Forks diese Woche in {repos} Repos.",
@@ -290,7 +313,10 @@
 	},
 	"builds": {
 		"title": "Builds",
-		"eyebrow": "actiVIty / {count} Builds",
+		"eyebrow": {
+			"one": "actiVIty / {count} Build",
+			"other": "actiVIty / {count} Builds"
+		},
 		"heading": "Alle Builds",
 		"intro": "Nach actiVIty-Score sortiert. Die Spalte „Alter Score“ ist die von Hand eingetippte Zahl aus den alten Benchmark-Berichten – so siehst du, wo die beiden auseinandergehen.",
 		"filter": "Nach Name oder Autor filtern",
@@ -308,7 +334,10 @@
 	},
 	"activity": {
 		"title": "Aktivität",
-		"eyebrow": "actiVIty / {count} Änderungen diese Woche",
+		"eyebrow": {
+			"one": "actiVIty / {count} Änderung diese Woche",
+			"other": "actiVIty / {count} Änderungen diese Woche"
+		},
 		"intro": "Commits, Releases, Tags und Forks aus dem Quell-Repository jedes Builds, neueste zuerst. Aktivität wird so gezeigt, wie sie passiert ist, und verändert nie einen Score.",
 		"commits": "Commits",
 		"releases": "Releases",
@@ -456,7 +485,6 @@
 		"sourceCode": "Quellcode",
 		"openOn": "Auf {host} öffnen",
 		"openSourceOn": "Quellcode auf {host} öffnen",
-		"theWeb": "dem Web",
 		"compareWith": "Mit anderem Build vergleichen",
 		"estimatedNotTested": "Geschätzt, nicht getestet",
 		"benchmarked": "Gebenchmarkt",
@@ -505,8 +533,14 @@
 		"rigNotRecorded": "System nicht erfasst",
 		"referenceRig": " · Referenzsystem",
 		"notReferenceRig": " · nicht das Referenzsystem, daher sind die FPS nicht direkt mit anderen Builds vergleichbar",
-		"fullLog": "Vollständiges Frametime-Log: {frames} Frames.",
-		"smallSample": "Kleine Stichprobe: {frames} Frames, zu wenige, um das Frame-Pacing zu beurteilen.",
+		"fullLog": {
+			"one": "Vollständiges Frametime-Log: {frames} Frame.",
+			"other": "Vollständiges Frametime-Log: {frames} Frames."
+		},
+		"smallSample": {
+			"one": "Kleine Stichprobe: {frames} Frame, zu wenig, um das Frame-Pacing zu beurteilen.",
+			"other": "Kleine Stichprobe: {frames} Frames, zu wenige, um das Frame-Pacing zu beurteilen."
+		},
 		"noLog": "Kein Frametime-Log.",
 		"importedRecorded": "Aus alten Benchmark-Berichten importiert, erfasst am {date}.",
 		"frameRate": "Bildrate",
@@ -610,6 +644,7 @@
 		"screenshotAlt": "{name} Screenshot {n}",
 		"noScreenshots": "Keine Screenshots",
 		"noScreenshotsBody": "actiVIty hatte keine Screenshots für diesen Build.",
-		"imageTitle": "{name} · {n} von {total}"
+		"imageTitle": "{name} · {n} von {total}",
+		"openSourceWeb": "Quellcode im Web öffnen"
 	}
 }

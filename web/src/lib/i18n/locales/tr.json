@@ -69,7 +69,6 @@
 		},
 		"footer": {
 			"tagline": "Topluluk yapımı GTA VI PC build'leri; yayınlanmış ağırlıklarla puanlanır, her değişiklik saklanır.",
-			"stats": "<b>{builds}</b> build · <b>{repos}</b> depo takipte · bu hafta <b>{changes}</b> değişiklik",
 			"buildsTitle": "Build'ler",
 			"toolsTitle": "Araçlar",
 			"aboutTitle": "Hakkında",
@@ -77,7 +76,19 @@
 			"willItRun": "Benim PC'mde çalışır mı?",
 			"source": "GitHub'daki kaynak",
 			"copyright": "© 2026 actiVIty · Hayran yapımı. Rockstar Games ile bağlantılı değildir.",
-			"legal": "Hukuki talepler:"
+			"legal": "Hukuki talepler:",
+			"statBuilds": {
+				"one": "<b>{count}</b> build",
+				"other": "<b>{count}</b> build"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> depo takipte",
+				"other": "<b>{count}</b> depo takipte"
+			},
+			"statChanges": {
+				"one": "bu hafta <b>{count}</b> değişiklik",
+				"other": "bu hafta <b>{count}</b> değişiklik"
+			}
 		}
 	},
 	"palette": {
@@ -191,8 +202,8 @@
 		"targetLine": "İnce çizgi {target} FPS hedefini gösterir."
 	},
 	"since": {
-		"title": "EXE'den beri",
-		"titleLong": "yayınlandığından beri",
+		"short": "EXE'den beri",
+		"long": "EXE yayınlandığından beri",
 		"days": "gün",
 		"hrs": "sa",
 		"min": "dk",
@@ -227,7 +238,10 @@
 		"unreachable": "Sunucuya ulaşılamadı",
 		"reloadToRetry": "Tekrar denemek için sayfayı yenile.",
 		"createdBy": "Yapımcılar",
-		"eyebrow": "{date} · {count} build takipte",
+		"eyebrow": {
+			"one": "{date} · {count} build takipte",
+			"other": "{date} · {count} build takipte"
+		},
 		"heroTitle": "Çeviri katmanlarının ilerlemesini takip et",
 		"heroBody": "Çeviri katmanlarındaki ilerlemeyi titizlikle takip ediyoruz; her değişiklik güncellenir ve benchmark'tan geçer.",
 		"seeEveryBuild": "Tüm build'leri gör",
@@ -243,7 +257,10 @@
 		"compactTip": "Sıkı: sadece sıralama",
 		"lowEnd": "Düşük donanım",
 		"lowEndNote": "actiVIty tarafından 8 GB VRAM ve 16 GB RAM'li bir RTX 5050 üzerinde elle sıralandı. Sıra elle seçildi; puanlar hesaplandı.",
-		"seeAll": "{count} build'in hepsini gör →",
+		"seeAll": {
+			"one": "{count} build'i gör →",
+			"other": "{count} build'in hepsini gör →"
+		},
 		"leading": "Yarışın lideri",
 		"bestVerified": "En iyi doğrulanmış · {vendor}",
 		"noVerified": "Henüz doğrulanmış build yok",
@@ -256,10 +273,16 @@
 		"workedOutFact": "{total} build'den {high} tanesi yüksek güvenilirlikte",
 		"kept": "Her değişiklik saklanır",
 		"keptBody": "Her puan değişikliği ne zaman, kim ve neden bilgisiyle, ilk actiVIty commit'ine kadar saklanır.",
-		"keptFact": "{count} emekli build hâlâ kayıtta",
+		"keptFact": {
+			"one": "{count} emekli build hâlâ kayıtta",
+			"other": "{count} emekli build hâlâ kayıtta"
+		},
 		"tracked": "Kaynağından takip",
 		"trackedBody": "Commit'ler, sürümler ve fork'lar doğrudan GitHub ve Gitea'dan gelir. Etkinlik puanı asla değiştirmez.",
-		"trackedFact": "{count} depo takipte",
+		"trackedFact": {
+			"one": "{count} depo takipte",
+			"other": "{count} depo takipte"
+		},
 		"recentEyebrow": "Son etkinlik",
 		"recentTitle": "Son zamanlarda neler değişti",
 		"recentIntro": "Bu hafta {repos} depoda {events} commit, sürüm ve fork.",
@@ -290,7 +313,10 @@
 	},
 	"builds": {
 		"title": "Build'ler",
-		"eyebrow": "actiVIty / {count} build",
+		"eyebrow": {
+			"one": "actiVIty / {count} build",
+			"other": "actiVIty / {count} build"
+		},
 		"heading": "Tüm build'ler",
 		"intro": "actiVIty puanına göre sıralı. Eski puan sütunu, eski test raporlarındaki elle yazılmış rakamdır; ikisinin nerede ayrıştığını görebilmen için tutuluyor.",
 		"filter": "İsme veya yapımcıya göre filtrele",
@@ -308,7 +334,10 @@
 	},
 	"activity": {
 		"title": "Etkinlik",
-		"eyebrow": "actiVIty / bu hafta {count} değişiklik",
+		"eyebrow": {
+			"one": "actiVIty / bu hafta {count} değişiklik",
+			"other": "actiVIty / bu hafta {count} değişiklik"
+		},
 		"intro": "Her build'in kaynak deposundan commit'ler, sürümler, etiketler ve fork'lar, en yeniden eskiye. Etkinlik olduğu gibi gösterilir ve puanı asla değiştirmez.",
 		"commits": "Commit'ler",
 		"releases": "Sürümler",
@@ -456,7 +485,6 @@
 		"sourceCode": "Kaynak kod",
 		"openOn": "{host} üzerinde aç",
 		"openSourceOn": "Kaynağı {host} üzerinde aç",
-		"theWeb": "web",
 		"compareWith": "Başka bir build ile karşılaştır",
 		"estimatedNotTested": "Tahmini, test edilmedi",
 		"benchmarked": "Benchmark yapıldı",
@@ -505,8 +533,14 @@
 		"rigNotRecorded": "Sistem kaydedilmedi",
 		"referenceRig": " · referans sistem",
 		"notReferenceRig": " · referans sistem değil, bu yüzden FPS diğer build'lerle doğrudan karşılaştırılamaz",
-		"fullLog": "Tam kare süresi kaydı: {frames} kare.",
-		"smallSample": "Küçük örnek: {frames} kare, kare akışını değerlendirmek için çok az.",
+		"fullLog": {
+			"one": "Tam kare süresi kaydı: {frames} kare.",
+			"other": "Tam kare süresi kaydı: {frames} kare."
+		},
+		"smallSample": {
+			"one": "Küçük örnek: {frames} kare, kare akışını değerlendirmek için çok az.",
+			"other": "Küçük örnek: {frames} kare, kare akışını değerlendirmek için çok az."
+		},
 		"noLog": "Kare süresi kaydı yok.",
 		"importedRecorded": "Eski test raporlarından aktarıldı, kayıt tarihi {date}.",
 		"frameRate": "Kare hızı",
@@ -610,6 +644,7 @@
 		"screenshotAlt": "{name} ekran görüntüsü {n}",
 		"noScreenshots": "Ekran görüntüsü yok",
 		"noScreenshotsBody": "actiVIty'de bu build için ekran görüntüsü yoktu.",
-		"imageTitle": "{name} · {n} / {total}"
+		"imageTitle": "{name} · {n} / {total}",
+		"openSourceWeb": "Kaynağı web'de aç"
 	}
 }
