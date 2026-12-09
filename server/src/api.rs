@@ -26,9 +26,12 @@ pub struct AppState {
     pub editor_token: Option<String>,
     pub poll_secs: u64,
     pub tracker_enabled: bool,
+    /// Public origin (SITE_URL), used for links in /api/v1 responses and embeds.
+    pub site_url: Option<String>,
+    pub public: crate::public_api::Public,
 }
 
-pub struct ApiError(StatusCode, String);
+pub struct ApiError(pub StatusCode, pub String);
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
@@ -60,7 +63,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/editor/sync", post(sync_now))
         .route("/api/editor/news", post(pin_post))
         .route("/api/editor/news/{id}", axum::routing::delete(unpin_post))
-        .with_state(state)
+        .with_state(state.clone())
+        .merge(crate::public_api::router(state))
 }
 
 async fn discord(State(st): State<AppState>) -> Json<Value> {
@@ -124,7 +128,7 @@ async fn unpin_post(State(st): State<AppState>, h: HeaderMap, Path(id): Path<Str
 // ---------------------------------------------------------------- rows
 
 #[derive(sqlx::FromRow, Clone)]
-struct BuildRow {
+pub(crate) struct BuildRow {
     id: String,
     name: String,
     author: String,
@@ -150,81 +154,81 @@ struct BuildRow {
 
 #[derive(sqlx::FromRow, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct SnapRow {
-    id: i64,
-    build_id: String,
-    recorded_at: String,
-    source: String,
-    source_ref: Option<String>,
-    editor: Option<String>,
-    reason: Option<String>,
-    reported_score: Option<i64>,
-    status: String,
-    verified: bool,
-    fps: Option<f64>,
-    stability: Option<f64>,
-    graphics: Option<f64>,
-    story: Option<f64>,
+pub(crate) struct SnapRow {
+    pub(crate) id: i64,
+    pub(crate) build_id: String,
+    pub(crate) recorded_at: String,
+    pub(crate) source: String,
+    pub(crate) source_ref: Option<String>,
+    pub(crate) editor: Option<String>,
+    pub(crate) reason: Option<String>,
+    pub(crate) reported_score: Option<i64>,
+    pub(crate) status: String,
+    pub(crate) verified: bool,
+    pub(crate) fps: Option<f64>,
+    pub(crate) stability: Option<f64>,
+    pub(crate) graphics: Option<f64>,
+    pub(crate) story: Option<f64>,
 }
 
 #[derive(sqlx::FromRow, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct BenchRow {
-    id: i64,
-    build_id: String,
-    recorded_at: String,
-    source: String,
-    title: Option<String>,
-    verdict: Option<String>,
-    gpu: Option<String>,
-    cpu: Option<String>,
-    ram: Option<String>,
-    resolution: Option<String>,
-    upscaling: Option<String>,
-    frame_gen: Option<String>,
-    ray_tracing: Option<String>,
-    console_profile: Option<String>,
-    target_fps: Option<f64>,
-    avg_fps: Option<f64>,
-    median_fps: Option<f64>,
-    low1_fps: Option<f64>,
-    low01_fps: Option<f64>,
-    min_fps: Option<f64>,
-    max_fps: Option<f64>,
-    total_frames: Option<i64>,
-    median_ms: Option<f64>,
-    p90_ms: Option<f64>,
-    p95_ms: Option<f64>,
-    p99_ms: Option<f64>,
-    over50_ms: Option<i64>,
-    over100_ms: Option<i64>,
-    longest_ms: Option<f64>,
-    duration: Option<String>,
-    note: Option<String>,
+pub(crate) struct BenchRow {
+    pub(crate) id: i64,
+    pub(crate) build_id: String,
+    pub(crate) recorded_at: String,
+    pub(crate) source: String,
+    pub(crate) title: Option<String>,
+    pub(crate) verdict: Option<String>,
+    pub(crate) gpu: Option<String>,
+    pub(crate) cpu: Option<String>,
+    pub(crate) ram: Option<String>,
+    pub(crate) resolution: Option<String>,
+    pub(crate) upscaling: Option<String>,
+    pub(crate) frame_gen: Option<String>,
+    pub(crate) ray_tracing: Option<String>,
+    pub(crate) console_profile: Option<String>,
+    pub(crate) target_fps: Option<f64>,
+    pub(crate) avg_fps: Option<f64>,
+    pub(crate) median_fps: Option<f64>,
+    pub(crate) low1_fps: Option<f64>,
+    pub(crate) low01_fps: Option<f64>,
+    pub(crate) min_fps: Option<f64>,
+    pub(crate) max_fps: Option<f64>,
+    pub(crate) total_frames: Option<i64>,
+    pub(crate) median_ms: Option<f64>,
+    pub(crate) p90_ms: Option<f64>,
+    pub(crate) p95_ms: Option<f64>,
+    pub(crate) p99_ms: Option<f64>,
+    pub(crate) over50_ms: Option<i64>,
+    pub(crate) over100_ms: Option<i64>,
+    pub(crate) longest_ms: Option<f64>,
+    pub(crate) duration: Option<String>,
+    pub(crate) note: Option<String>,
     #[serde(skip)]
-    detail: String,
+    pub(crate) detail: String,
 }
 
 #[derive(sqlx::FromRow, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct RepoRow {
-    key: String,
-    build_id: Option<String>,
-    host: String,
-    kind: String,
-    owner: String,
-    name: String,
-    web_url: String,
-    untracked_reason: Option<String>,
-    last_checked_at: Option<String>,
-    last_ok_at: Option<String>,
-    last_error: Option<String>,
-    unavailable_status: Option<i64>,
+pub(crate) struct RepoRow {
+    pub(crate) key: String,
+    pub(crate) build_id: Option<String>,
+    pub(crate) host: String,
+    pub(crate) kind: String,
+    pub(crate) owner: String,
+    pub(crate) name: String,
+    pub(crate) web_url: String,
+    pub(crate) untracked_reason: Option<String>,
+    pub(crate) last_checked_at: Option<String>,
+    pub(crate) last_ok_at: Option<String>,
+    pub(crate) last_error: Option<String>,
+    pub(crate) unavailable_status: Option<i64>,
 }
 
 #[derive(sqlx::FromRow, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct StatRow {
+pub(crate) struct StatRow {
     repo_key: String,
     observed_at: String,
     stars: Option<i64>,
@@ -236,7 +240,7 @@ struct StatRow {
 
 #[derive(sqlx::FromRow, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct EventRow {
+pub(crate) struct EventRow {
     id: String,
     repo_key: String,
     kind: String,
@@ -244,19 +248,19 @@ struct EventRow {
     title: String,
     body: Option<String>,
     url: Option<String>,
-    created_at: String,
+    pub(crate) created_at: String,
     seen_at: String,
     time_is_estimate: bool,
     build_id: Option<String>,
     build_name: Option<String>,
 }
 
-const EVENT_SELECT: &str = "SELECT e.id, e.repo_key, e.kind, e.actor, e.title, e.body, e.url, e.created_at, e.seen_at, e.time_is_estimate,
+pub(crate) const EVENT_SELECT: &str = "SELECT e.id, e.repo_key, e.kind, e.actor, e.title, e.body, e.url, e.created_at, e.seen_at, e.time_is_estimate,
     r.build_id, b.name AS build_name FROM events e JOIN repos r ON r.key = e.repo_key LEFT JOIN builds b ON b.id = r.build_id";
 
 // ---------------------------------------------------------------- shaping
 
-fn inputs(s: &SnapRow, b: Option<&BenchRow>) -> Inputs {
+pub(crate) fn inputs(s: &SnapRow, b: Option<&BenchRow>) -> Inputs {
     Inputs {
         fps: s.fps,
         stability: s.stability,
@@ -276,18 +280,18 @@ fn bench_json(b: &BenchRow) -> Value {
     v
 }
 
-struct World {
-    builds: Vec<BuildRow>,
-    snaps: HashMap<String, Vec<SnapRow>>,
-    bench: HashMap<String, BenchRow>,
-    repos: HashMap<String, RepoRow>,
-    stats: HashMap<String, StatRow>,
-    last_event: HashMap<String, String>,
-    events_7d: HashMap<String, i64>,
-    images: HashMap<String, i64>,
+pub(crate) struct World {
+    pub(crate) builds: Vec<BuildRow>,
+    pub(crate) snaps: HashMap<String, Vec<SnapRow>>,
+    pub(crate) bench: HashMap<String, BenchRow>,
+    pub(crate) repos: HashMap<String, RepoRow>,
+    pub(crate) stats: HashMap<String, StatRow>,
+    pub(crate) last_event: HashMap<String, String>,
+    pub(crate) events_7d: HashMap<String, i64>,
+    pub(crate) images: HashMap<String, i64>,
 }
 
-async fn load_world(pool: &SqlitePool) -> Result<World, sqlx::Error> {
+pub(crate) async fn load_world(pool: &SqlitePool) -> Result<World, sqlx::Error> {
     let builds: Vec<BuildRow> = sqlx::query_as("SELECT * FROM builds").fetch_all(pool).await?;
     let mut snaps: HashMap<String, Vec<SnapRow>> = HashMap::new();
     for s in sqlx::query_as::<_, SnapRow>("SELECT * FROM snapshots ORDER BY recorded_at, id").fetch_all(pool).await? {
@@ -356,7 +360,7 @@ fn summary(w: &World, b: &BuildRow) -> Value {
     })
 }
 
-fn ranked(w: &World, include_removed: bool) -> Vec<Value> {
+pub(crate) fn ranked(w: &World, include_removed: bool) -> Vec<Value> {
     let mut list: Vec<Value> = w.builds.iter().filter(|b| include_removed || b.removed_at.is_none()).map(|b| summary(w, b)).collect();
     list.sort_by(|a, b| {
         let key = |v: &Value| (v["removedAt"].is_null(), v["score"]["value"].as_i64().unwrap_or(-1), (v["score"]["coverage"].as_f64().unwrap_or(0.0) * 100.0) as i64);
@@ -536,7 +540,7 @@ async fn estimator() -> Response {
 
 // ---------------------------------------------------------------- editor
 
-fn check_editor(st: &AppState, h: &HeaderMap) -> Result<(), ApiError> {
+pub(crate) fn check_editor(st: &AppState, h: &HeaderMap) -> Result<(), ApiError> {
     let Some(token) = &st.editor_token else {
         return Err(ApiError(StatusCode::FORBIDDEN, "Editing is turned off. Set EDITOR_TOKEN on the server to turn it on.".into()));
     };
