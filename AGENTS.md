@@ -28,6 +28,7 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 | Colours, type, spacing, dark/light | [`docs/design/tokens-and-theming.md`](docs/design/tokens-and-theming.md) |
 | UI copy / wording | [`docs/design/ui-patterns.md`](docs/design/ui-patterns.md) (writing rules) |
 | Animation | [`docs/frontend/motion.md`](docs/frontend/motion.md) |
+| UI text, translations, language switcher | [`docs/frontend/i18n.md`](docs/frontend/i18n.md) |
 | API types / fetching | [`docs/frontend/data-and-state.md`](docs/frontend/data-and-state.md), [`docs/backend/api.md`](docs/backend/api.md) |
 | Add an endpoint | [`docs/backend/README.md`](docs/backend/README.md), [`docs/backend/api.md`](docs/backend/api.md) |
 | Database schema / migration | [`docs/backend/database.md`](docs/backend/database.md) |
@@ -53,6 +54,7 @@ Start here, then open the one doc for the area you are touching. Full index: [`d
 - **Never edit `design/ncf-mesh/`**. It is a vendored snapshot. Token values in `web/src/lib/ncf-mesh/` are generated upstream; don't hand-edit them either.
 - **Colours only from tokens/utilities** (`bg-panel`, `text-text-2`, `border-line`, mesh classes). No hex, no Tailwind palette colours, no home-made gradients. Cards are flat with a 1px line border. Sentence case. Motion 100-300 ms, ease-out, respects reduced motion. Details: [`docs/design/README.md`](docs/design/README.md).
 - **Svelte 5 runes only** (`$props`, `$state`, `$derived`, `$effect`, snippets, `onclick=`). Imports use the `#lib/...` alias with `.js` extensions on `.ts` files, not `$lib`.
+- **No literal UI text.** Visible strings go in `web/src/lib/i18n/locales/en.json` and render with `t()` from `#lib/i18n/index.svelte.js` (other languages are `locales/<code>.json`). Score part labels/`how` texts there mirror `score.rs`.
 - **Navigate with `navigate()` from `#lib/nav.js`, never `goto()`**, or the hash-routed preview build breaks. All fetches go through `api()` in `web/src/lib/api.ts`.
 - **Scores are never stored.** `api.rs` calls `score::compute` on every request from the newest snapshot + newest non-retired benchmark. Changing `score.rs` changes every current and historical score. Keep `/method` page text in step with `score.rs`.
 - **History is append-only.** Insert new `snapshots`/`events`/`repo_stats` rows; never update or delete. Retire builds via `removed_at`.

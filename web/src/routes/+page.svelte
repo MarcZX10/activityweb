@@ -61,7 +61,7 @@
 		};
 	});
 	const top = $derived(o?.builds[0]);
-	const today = $derived(new Date().toLocaleDateString(i18n.locale, { weekday: 'long', day: 'numeric', month: 'long' }));
+	const today = $derived(new Date().toLocaleDateString(i18n.intl, { weekday: 'long', day: 'numeric', month: 'long' }));
 	const tracked = $derived(o ? o.sync.trackedRepos : 0);
 </script>
 

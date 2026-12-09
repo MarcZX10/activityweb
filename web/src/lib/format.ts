@@ -1,13 +1,13 @@
 import { i18n, t } from '#lib/i18n/index.svelte.js';
 
-// Intl formatters follow the interface language (i18n.locale); one of each per locale.
+// Intl formatters follow the interface language (i18n.intl); one of each per locale.
 const cache = new Map<string, unknown>();
 function cached<T>(key: string, make: () => T): T {
 	if (!cache.has(key)) cache.set(key, make());
 	return cache.get(key) as T;
 }
-const nf = () => cached(`n:${i18n.locale}`, () => new Intl.NumberFormat(i18n.locale));
-const rtf = () => cached(`r:${i18n.locale}`, () => new Intl.RelativeTimeFormat(i18n.locale, { numeric: 'auto' }));
+const nf = () => cached(`n:${i18n.intl}`, () => new Intl.NumberFormat(i18n.intl));
+const rtf = () => cached(`r:${i18n.intl}`, () => new Intl.RelativeTimeFormat(i18n.intl, { numeric: 'auto' }));
 
 export function num(n: number | null | undefined, digits = 0): string {
 	if (n === null || n === undefined || Number.isNaN(n)) return '–';
@@ -44,7 +44,7 @@ export function ago(iso: string | null | undefined, now = Date.now()): string {
 
 export function date(iso: string | null | undefined, withTime = false): string {
 	if (!iso) return '–';
-	return new Date(iso).toLocaleString(i18n.locale, {
+	return new Date(iso).toLocaleString(i18n.intl, {
 		day: 'numeric',
 		month: 'short',
 		year: 'numeric',

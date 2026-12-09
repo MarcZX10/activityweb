@@ -21,6 +21,7 @@ Agent-oriented documentation for every part of the site. Each file opens with a 
 | [frontend/components.md](frontend/components.md) | Every `components/app/` component and the shadcn-svelte `ui/` set. |
 | [frontend/data-and-state.md](frontend/data-and-state.md) | `api.ts`, types, `estimator.ts`, `format.ts`, navigation, prefs and theme. |
 | [frontend/motion.md](frontend/motion.md) | Motion and GSAP usage, `motion.ts` actions, reduced motion. |
+| [frontend/i18n.md](frontend/i18n.md) | Interface languages: message files, `t()`, plurals, the language switcher, adding a language. |
 
 ## Design system ([design/](design/README.md))
 

@@ -76,6 +76,8 @@ const pluralRules = new Map<string, Intl.PluralRules>();
 
 class I18n {
 	locale = $state<Locale>('en');
+	/** Tag for Intl date/number formatting. English keeps the site's day-month-year style (en-GB). */
+	intl = $derived(this.locale === 'en' ? 'en-GB' : this.locale);
 	#messages = $state.raw<Messages>(en);
 	#ready: Promise<void> | null = null;
 

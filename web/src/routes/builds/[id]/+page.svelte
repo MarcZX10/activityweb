@@ -411,7 +411,7 @@
 						<LineChart
 							series={historySeries}
 							stepped
-							xFormat={(x) => new Date(x).toLocaleDateString(i18n.locale, { day: 'numeric', month: 'short' })}
+							xFormat={(x) => new Date(x).toLocaleDateString(i18n.intl, { day: 'numeric', month: 'short' })}
 							ariaLabel={t('detail.historyAria', { name: b.name })}
 						/>
 					{:else}
