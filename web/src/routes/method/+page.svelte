@@ -6,6 +6,7 @@
 	import { reveal } from '#lib/components/app/motion.js';
 	import { num } from '#lib/format.js';
 	import type { PageProps } from './$types';
+	import { t } from '#lib/i18n/index.svelte.js';
 
 	let { data }: PageProps = $props();
 	const m = $derived(data.method);
@@ -19,12 +20,12 @@
 	);
 </script>
 
-<svelte:head><title>How scoring works · actiVIty</title></svelte:head>
+<svelte:head><title>{t('method.title')} · actiVIty</title></svelte:head>
 
 <div use:reveal class="site-container site-page">
 	<div class="mx-auto flex w-full max-w-[880px] flex-col gap-[18px]">
-		<PageHeader eyebrow="actiVIty / method" title="How scoring works">
-			The old bench reports gave each build one hand-typed score. actiVIty now works it out from parts, says where each part came from, and leaves out what nobody measured instead of guessing.
+		<PageHeader eyebrow={t('method.eyebrow')} title={t('method.title')}>
+			{t('method.intro')}
 		</PageHeader>
 	</div>
 
@@ -33,41 +34,41 @@
 	{:else}
 		<!-- The five parts: feature columns -->
 		<section class="flex flex-col gap-[18px]" aria-labelledby="parts-heading">
-			{@render sectionHead('parts-heading', 'The five parts', 'Each build is scored on five things. The share of the score each one carries is fixed and published.')}
+			{@render sectionHead('parts-heading', t('method.partsTitle'), t('method.partsIntro'))}
 			<div class="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-5">
 				{#each m.weights as w (w.key)}
 					<Card.Root data-reveal>
-						<p class="type-eyebrow">{w.label}</p>
+						<p class="type-eyebrow">{t(`score.parts.${w.key}.label`)}</p>
 						<p class="type-number m-0 mt-1">{Math.round(w.weight * 100)}%</p>
-						<div class="mesh-bar" role="progressbar" aria-label="{w.label} weight" aria-valuemin={0} aria-valuemax={100} aria-valuenow={w.weight * 100}>
+						<div class="mesh-bar" role="progressbar" aria-label={t('method.weightLabel', { label: t(`score.parts.${w.key}.label`) })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={w.weight * 100}>
 							<span style:width="{w.weight * 100}%"></span>
 						</div>
-						<p class="m-0 text-[13px] text-text-2">{w.how}</p>
+						<p class="m-0 text-[13px] text-text-2">{t(`score.parts.${w.key}.how`, { target: m.targetFps, minFrames: num(m.minFramesForPacing) })}</p>
 					</Card.Root>
 				{/each}
 			</div>
 		</section>
 
 		<section class="mx-auto mt-10 flex w-full max-w-[880px] flex-col gap-[18px]" aria-labelledby="together-heading">
-			{@render sectionHead('together-heading', 'Putting it together', 'A weighted average of what was measured, and nothing else.')}
+			{@render sectionHead('together-heading', t('method.togetherTitle'), t('method.togetherIntro'))}
 			<div class="grid grid-cols-1 gap-[18px] md:grid-cols-2">
 				<Card.Root data-reveal>
-					<Card.Title>Only what was measured</Card.Title>
+					<Card.Title>{t('method.onlyMeasured')}</Card.Title>
 					<p class="m-0 text-text-2">
-						The score is the weighted average of the parts that were measured. If a build has no frame-time log, frame pacing is left out and the other four parts share its weight.
+						{t('method.onlyMeasuredBody')}
 					</p>
 					<p class="m-0 text-text-2">
-						If less than {Math.round(m.minimumCoverage * 100)}% of the weight is measured, the build gets no score at all rather than a number built on one or two guesses.
+						{t('method.minCoverage', { pct: Math.round(m.minimumCoverage * 100) })}
 					</p>
 				</Card.Root>
 				<Card.Root data-reveal>
-					<Card.Title>Every part is labelled</Card.Title>
+					<Card.Title>{t('method.labelled')}</Card.Title>
 					<Facts
 						items={[
-							['Measured', 'Read from a benchmark log'],
-							['Tester rating', "A tester's judgement, 0 to 100"],
-							['Reported', 'Stated by the tester or developer'],
-							['Not measured', 'Left out of the score']
+							[t('format.basis.measured'), t('method.measuredHow')],
+							[t('format.basis.rated'), t('method.ratedHow')],
+							[t('format.basis.reported'), t('method.reportedHow')],
+							[t('common.notMeasured'), t('method.notMeasuredHow')]
 						]}
 					/>
 				</Card.Root>
@@ -75,58 +76,58 @@
 		</section>
 
 		<section class="mx-auto mt-10 flex w-full max-w-[880px] flex-col gap-[18px]" aria-labelledby="confidence-heading">
-			{@render sectionHead('confidence-heading', 'Confidence', 'How much of a score rests on logs rather than judgement.')}
+			{@render sectionHead('confidence-heading', t('method.confidenceTitle'), t('method.confidenceIntro'))}
 			<div class="grid grid-cols-1 gap-[18px] md:grid-cols-3">
-				{#each [['High', m.confidence.high], ['Medium', m.confidence.medium], ['Low', m.confidence.low]] as [label, text] (label)}
+				{#each ['high', 'medium', 'low'] as level (level)}
 					<Card.Root data-reveal>
-						<p class="type-tile-title m-0">{label}</p>
-						<p class="m-0 text-[13px] text-text-2">{text}</p>
+						<p class="type-tile-title m-0">{t(`method.confidence.${level}.label`)}</p>
+						<p class="m-0 text-[13px] text-text-2">{t(`method.confidence.${level}.text`, { minFrames: num(m.minFramesForPacing) })}</p>
 					</Card.Root>
 				{/each}
 			</div>
 			<p class="m-0 text-center text-[13px] text-text-2" data-reveal>
-				Frame pacing needs at least {num(m.minFramesForPacing)} logged frames. FPS from any card other than the {m.referenceGpu} reference rig is marked, because a faster card makes a build look better than it is.
+				{t('method.pacingNote', { minFrames: num(m.minFramesForPacing), gpu: m.referenceGpu })}
 			</p>
 		</section>
 
 		<section class="mx-auto mt-10 flex w-full max-w-[880px] flex-col gap-[18px]" aria-labelledby="disagree-heading">
-			{@render sectionHead('disagree-heading', 'Where we disagree with the old bench reports most', 'The same inputs, scored by the published weights instead of by hand.')}
+			{@render sectionHead('disagree-heading', t('method.disagreeTitle'), t('method.disagreeIntro'))}
 			<Card.Root data-reveal>
 				<Facts
 					items={disagreements.map(({ b, diff }) => [
 						b.name,
-						`${b.score?.value} here · ${b.reportedScore} in the old reports · ${diff > 0 ? '+' : '−'}${Math.abs(diff)}`
+						t('method.disagreeRow', { here: b.score?.value ?? '–', old: b.reportedScore ?? '–', diff: `${diff > 0 ? '+' : '−'}${Math.abs(diff)}` })
 					])}
 				/>
 			</Card.Root>
 		</section>
 
 		<section class="mx-auto mt-10 flex w-full max-w-[880px] flex-col gap-[18px]" aria-labelledby="sources-heading">
-			{@render sectionHead('sources-heading', 'Where the data comes from', 'Imported history, then live sources.')}
+			{@render sectionHead('sources-heading', t('method.sourcesTitle'), t('method.sourcesIntro'))}
 			<div class="grid grid-cols-1 gap-[18px] md:grid-cols-2">
 				<Card.Root data-reveal>
-					<Card.Title>Builds and history</Card.Title>
+					<Card.Title>{t('method.historyTitle')}</Card.Title>
 					<p class="m-0 text-text-2">
-						Builds, ratings, benchmarks and the full score history were imported from old bench reports, rebuilt from every report that changed a score. New changes are recorded here with who made them and why.
+						{t('method.historyBody')}
 					</p>
 				</Card.Root>
 				<Card.Root data-reveal>
-					<Card.Title>Repo activity</Card.Title>
+					<Card.Title>{t('method.repoTitle')}</Card.Title>
 					<p class="m-0 text-text-2">
-						Commits, releases, tags and forks come straight from the GitHub and Gitea APIs. They are shown, never scored.
+						{t('method.repoBody')}
 					</p>
 				</Card.Root>
 				<Card.Root data-reveal>
-					<Card.Title>Test rigs</Card.Title>
-					<Facts items={[['Main rig', m.testRigs.primary], ['Low-end rig', m.testRigs.lowEnd]]} />
-					<p class="m-0 text-[12px] text-text-3">As stated by actiVIty. Several benchmarks were run on other cards; each says which.</p>
+					<Card.Title>{t('method.rigsTitle')}</Card.Title>
+					<Facts items={[[t('method.mainRig'), m.testRigs.primary], [t('method.lowEndRig'), m.testRigs.lowEnd]]} />
+					<p class="m-0 text-[12px] text-text-3">{t('method.rigsNote')}</p>
 				</Card.Root>
 				<Card.Root data-reveal>
-					<Card.Title>What we dropped</Card.Title>
+					<Card.Title>{t('method.droppedTitle')}</Card.Title>
 					<ul class="m-0 flex list-disc flex-col gap-1.5 pl-5 text-text-2">
-						<li>The release-date countdown and the "playable by" prediction. Nobody can know that date.</li>
-						<li>The "AI analysis" steps in the estimator. It was always a fixed formula; it now says so and shows its factors.</li>
-						<li>Silent score edits. Every change is kept and shown in each build's history.</li>
+						<li>{t('method.dropped1')}</li>
+						<li>{t('method.dropped2')}</li>
+						<li>{t('method.dropped3')}</li>
 					</ul>
 				</Card.Root>
 			</div>
@@ -134,9 +135,9 @@
 
 		<!-- Closing call to action -->
 		<section class="mx-auto mt-12 flex w-full max-w-[880px] flex-col items-center gap-4 rounded-lg border border-line bg-panel px-6 py-12 text-center" data-reveal>
-			<h2 class="type-title m-0 text-[30px]">See every score, worked out.</h2>
-			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">Open any build to see its parts, its benchmark and every change since it was first recorded.</p>
-			<Button href="/builds" size="lg">See every build</Button>
+			<h2 class="type-title m-0 text-[30px]">{t('method.ctaTitle')}</h2>
+			<p class="m-0 max-w-[52ch] text-[15px] text-text-2">{t('method.ctaBody')}</p>
+			<Button href="/builds" size="lg">{t('method.ctaButton')}</Button>
 		</section>
 	{/if}
 </div>

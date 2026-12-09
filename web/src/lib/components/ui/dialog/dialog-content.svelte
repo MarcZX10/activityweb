@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.svelte.js';
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
@@ -33,7 +34,7 @@
 		{#if showClose}
 			<DialogPrimitive.Close
 				class="absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-sm text-text-2 transition-colors hover:bg-hover hover:text-text"
-				aria-label="Close"
+				aria-label={t('common.close')}
 			>
 				<XIcon class="size-4" strokeWidth={1.8} />
 			</DialogPrimitive.Close>

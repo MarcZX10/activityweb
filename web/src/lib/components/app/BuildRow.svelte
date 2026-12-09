@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { BuildSummary } from '#lib/api.js';
+	import { t } from '#lib/i18n/index.svelte.js';
 	import { ago, osLabel, vendorLabel, buildIcons, buildLinks, renderPenalty } from '#lib/format.js';
 	import Cover from './Cover.svelte';
 	import ScoreBar from './ScoreBar.svelte';
@@ -17,10 +18,10 @@
 	const icon = { download: DownloadIcon, source: CodeIcon, community: UsersIcon };
 	const activity = $derived(
 		build.repo?.lastEventAt
-			? `Last commit or release ${ago(build.repo.lastEventAt)}`
+			? t('build.lastActivity', { ago: ago(build.repo.lastEventAt) })
 			: build.repo?.kind === 'untracked' || !build.repo
-				? 'Source activity not trackable'
-				: 'No activity seen yet'
+				? t('build.activityNotTrackable')
+				: t('build.noActivity')
 	);
 	const base =
 		'relative z-10 h-7 items-center gap-1.5 rounded-sm border px-2.5 text-[12px] font-semibold transition-colors duration-150 [&_svg]:size-3.5 phone:h-8 phone:px-3 phone:text-[13px] phone:[&_svg]:size-4';
@@ -31,10 +32,10 @@
 {#if actions}
 	<!-- Expanded: identity and score on top, the build's links in their own row underneath. -->
 	<div data-reveal class="race-item group relative flex flex-col gap-2 p-2.5 phone:gap-2.5 phone:px-4 phone:py-3.5">
-		<a href="/builds/{build.id}" class="absolute inset-0 rounded-[12px]" aria-label="{build.name} details"></a>
+		<a href="/builds/{build.id}" class="absolute inset-0 rounded-[12px]" aria-label={t('build.details', { name: build.name })}></a>
 		<div class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 phone:grid-cols-[auto_auto_minmax(0,1fr)_220px] phone:gap-4">
 			{#if showRank}
-				<span class="num-badge" aria-label={build.rank ? `Rank ${build.rank}` : 'Not ranked'}>{build.rank ?? '–'}</span>
+				<span class="num-badge" aria-label={build.rank ? t('build.rank', { rank: build.rank }) : t('build.notRanked')}>{build.rank ?? '–'}</span>
 			{:else}
 				<span class="w-0"></span>
 			{/if}
@@ -42,7 +43,7 @@
 			<span class="flex min-w-0 flex-col gap-0.5">
 				<span class="truncate text-[14px] font-semibold text-text phone:text-[15px]">{build.name}</span>
 				<span class="truncate text-[12px] text-text-3">
-					{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
+					{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? t('common.unknown')} · {t(build.verified ? 'common.verified' : 'common.estimated')}
 				</span>
 				<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
 				{#if penalty}<span class="truncate border-b-2 border-warn pb-0.5 text-[12px] font-medium text-warn" title={penalty}>{penalty}</span>{/if}
@@ -52,10 +53,10 @@
 				<span class="flex items-baseline justify-end gap-1.5">
 					<span class="type-heading text-[18px] tabular-nums phone:text-[22px]">{s ?? '–'}{#if s !== null}<span class="text-[15px] text-text-2">%</span>{/if}</span>
 					{#if build.scoreDelta}
-						<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
+						<span class="text-[12px] text-text-3" title={t(build.scoreDelta > 0 ? 'score.deltaUp' : 'score.deltaDown', { value: Math.abs(build.scoreDelta) })}>{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
 					{/if}
 				</span>
-				<ScoreBar value={s} label="actiVIty score for {build.name}" class="hidden phone:block" />
+				<ScoreBar value={s} label={t('build.scoreFor', { name: build.name })} class="hidden phone:block" />
 			</span>
 		</div>
 		<div class="flex flex-wrap items-center gap-2 {showRank ? 'pl-9 phone:pl-10' : 'pl-3 phone:pl-4'}">
@@ -66,8 +67,8 @@
 				</a>
 			{/each}
 			<span class="ml-auto hidden gap-2 phone:flex">
-				<a href="/builds/{build.id}" class="{quiet} inline-flex"><InfoIcon aria-hidden="true" />Details</a>
-				<a href="/compare?a={encodeURIComponent(build.id)}" class="{quiet} inline-flex"><ScaleIcon aria-hidden="true" />Compare</a>
+				<a href="/builds/{build.id}" class="{quiet} inline-flex"><InfoIcon aria-hidden="true" />{t('build.detailsButton')}</a>
+				<a href="/compare?a={encodeURIComponent(build.id)}" class="{quiet} inline-flex"><ScaleIcon aria-hidden="true" />{t('build.compareButton')}</a>
 			</span>
 		</div>
 	</div>
@@ -78,7 +79,7 @@
 		class="race-item grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 p-2.5 phone:grid-cols-[auto_auto_minmax(0,1fr)_200px]"
 	>
 		{#if showRank}
-			<span class="num-badge" aria-label={build.rank ? `Rank ${build.rank}` : 'Not ranked'}>{build.rank ?? '–'}</span>
+			<span class="num-badge" aria-label={build.rank ? t('build.rank', { rank: build.rank }) : t('build.notRanked')}>{build.rank ?? '–'}</span>
 		{:else}
 			<span class="w-0"></span>
 		{/if}
@@ -86,7 +87,7 @@
 		<span class="flex min-w-0 flex-col gap-0.5">
 			<span class="truncate text-[14px] font-semibold text-text">{build.name}</span>
 			<span class="truncate text-[12px] text-text-3">
-				{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? 'Unknown'} · {build.verified ? 'Verified' : 'Estimated'}
+				{build.author} · {vendorLabel(build.vendors)} · {osLabel(build.os)} · {build.status ?? t('common.unknown')} · {t(build.verified ? 'common.verified' : 'common.estimated')}
 			</span>
 			<span class="hidden truncate text-[12px] text-text-3 phone:block">{activity}</span>
 			{#if penalty}<span class="truncate border-b-2 border-warn pb-0.5 text-[12px] font-medium text-warn" title={penalty}>{penalty}</span>{/if}
@@ -96,10 +97,10 @@
 			<span class="flex items-baseline justify-end gap-1.5">
 				<span class="type-heading text-[20px] tabular-nums">{s ?? '–'}{#if s !== null}<span class="text-[14px] text-text-2">%</span>{/if}</span>
 				{#if build.scoreDelta}
-					<span class="text-[12px] text-text-3" title="{build.scoreDelta > 0 ? 'Up' : 'Down'} {Math.abs(build.scoreDelta)} since the last change">{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
+					<span class="text-[12px] text-text-3" title={t(build.scoreDelta > 0 ? 'score.deltaUp' : 'score.deltaDown', { value: Math.abs(build.scoreDelta) })}>{build.scoreDelta > 0 ? '+' : '−'}{Math.abs(build.scoreDelta)}</span>
 				{/if}
 			</span>
-			<ScoreBar value={s} label="actiVIty score for {build.name}" class="hidden phone:block" />
+			<ScoreBar value={s} label={t('build.scoreFor', { name: build.name })} class="hidden phone:block" />
 		</span>
 	</a>
 {/if}

@@ -9,12 +9,15 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import IconTip from './IconTip.svelte';
 	import CommandPalette from './CommandPalette.svelte';
-	import { nav, isActive } from './nav';
+	import { home, nav, isActive } from './nav';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import { mode, setMode } from 'mode-watcher';
 	import type { Overview } from '#lib/api.js';
 	import { ago } from '#lib/format.js';
+	import { t } from '#lib/i18n/index.svelte.js';
+	import Rich from '#lib/i18n/Rich.svelte';
+	import LanguageSwitcher from './LanguageSwitcher.svelte';
 
 	// Website shell: a top bar with centred navigation, the page, and a footer.
 	let { overview, children }: { overview: Overview | null; children: Snippet } = $props();
@@ -30,20 +33,21 @@
 	const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 	const sync = $derived(overview?.sync);
 	const syncText = $derived.by(() => {
-		if (!sync) return 'Loading…';
-		if (__PREVIEW__) return 'Preview with a data snapshot. Live tracking runs on the server.';
-		if (!sync.enabled) return 'Repo tracking is off';
+		if (!sync) return t('common.loading');
+		if (__PREVIEW__) return t('shell.sync.preview');
+		if (!sync.enabled) return t('shell.sync.off');
 		const r = sync.lastRun;
-		if (!r) return 'Waiting for the first sync…';
+		if (!r) return t('shell.sync.waiting');
 		const failed = r.errors.length;
-		const base = `Synced ${ago(r.finishedAt, now)}`;
-		return failed ? `${base} · ${failed} of ${r.reposChecked} repos could not be read` : base;
+		const when = ago(r.finishedAt, now);
+		return failed ? t('shell.sync.failed', { ago: when, failed, total: r.reposChecked }) : t('shell.sync.synced', { ago: when });
 	});
 
+	// Titles and labels are i18n keys.
 	const footer = [
-		{ title: 'Builds', links: [{ href: '/', label: 'Overview' }, { href: '/builds', label: 'Every build' }, { href: '/activity', label: 'Activity' }] },
-		{ title: 'Tools', links: [{ href: '/compare', label: 'Compare builds' }, { href: '/estimate', label: 'Will it run on my PC?' }] },
-		{ title: 'About', links: [{ href: '/method', label: 'How scoring works' }, { href: 'https://github.com/exiledddev/activityweb', label: 'Source on GitHub' }] }
+		{ title: 'shell.footer.buildsTitle', links: [{ href: '/', label: 'nav.overview' }, { href: '/builds', label: 'shell.footer.everyBuild' }, { href: '/activity', label: 'nav.activity' }] },
+		{ title: 'shell.footer.toolsTitle', links: [{ href: '/compare', label: 'shell.compareBuilds' }, { href: '/estimate', label: 'shell.footer.willItRun' }] },
+		{ title: 'shell.footer.aboutTitle', links: [{ href: '/method', label: 'nav.howScoringWorks' }, { href: 'https://github.com/exiledddev/activityweb', label: 'shell.footer.source' }] }
 	];
 </script>
 
@@ -51,11 +55,11 @@
 	<!-- Top bar -->
 	<header class="sticky top-0 z-40 border-b border-line bg-titlebar">
 		<div class="site-container flex h-16 items-center gap-4">
-			<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="actiVIty home">
+			<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label={t('shell.home')}>
 				<LogoMark />
 				<span class="wordmark">acti<span class="wordmark-vi">VI</span>ty</span>
 			</a>
-			<nav aria-label="Main" class="mx-auto hidden items-center gap-1 phone:flex">
+			<nav aria-label={t('nav.main')} class="mx-auto hidden items-center gap-1 phone:flex">
 				{#each nav as n (n.href)}
 					{@const active = isActive(page.url.pathname, n.href)}
 					<a
@@ -65,33 +69,34 @@
 							? 'bg-nav-on text-nav-on-text shadow-[inset_0_0_0_1px_var(--line)]'
 							: 'text-text-2 hover:bg-hover hover:text-text'}"
 					>
-						{n.label}
+						{t(n.key)}
 					</a>
 				{/each}
 			</nav>
 			<div class="ml-auto flex items-center gap-1 phone:ml-0">
-				<IconTip text="Search · {isMac ? '⌘K' : 'Ctrl+K'}">
+				<IconTip text={t('shell.searchTip', { shortcut: isMac ? '⌘K' : 'Ctrl+K' })}>
 					{#snippet children(props)}
-						<Button {...props} variant="ghost" size="icon" aria-label="Search" onclick={() => (paletteOpen = true)}>
+						<Button {...props} variant="ghost" size="icon" aria-label={t('shell.search')} onclick={() => (paletteOpen = true)}>
 							<SearchIcon strokeWidth={1.8} />
 						</Button>
 					{/snippet}
 				</IconTip>
-				<IconTip text={mode.current === 'dark' ? 'Light mode' : 'Dark mode'}>
+				<IconTip text={t(mode.current === 'dark' ? 'shell.lightMode' : 'shell.darkMode')}>
 					{#snippet children(props)}
 						<Button
 							{...props}
 							variant="ghost"
 							size="icon"
-							aria-label={mode.current === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+							aria-label={t(mode.current === 'dark' ? 'shell.switchToLight' : 'shell.switchToDark')}
 							onclick={() => setMode(mode.current === 'dark' ? 'light' : 'dark')}
 						>
 							{#if mode.current === 'dark'}<SunIcon strokeWidth={1.8} />{:else}<MoonIcon strokeWidth={1.8} />{/if}
 						</Button>
 					{/snippet}
 				</IconTip>
-				<Button href="/compare" variant="secondary" size="sm" class="hidden phone:inline-flex">Compare builds</Button>
-				<Button variant="ghost" size="icon" class="phone:hidden" aria-label="Open the menu" onclick={() => (menuOpen = true)}>
+				<LanguageSwitcher />
+				<Button href="/compare" variant="secondary" size="sm" class="hidden phone:inline-flex">{t('shell.compareBuilds')}</Button>
+				<Button variant="ghost" size="icon" class="phone:hidden" aria-label={t('shell.openMenu')} onclick={() => (menuOpen = true)}>
 					<MenuIcon strokeWidth={1.8} />
 				</Button>
 			</div>
@@ -111,24 +116,23 @@
 					<span class="wordmark">acti<span class="wordmark-vi">VI</span>ty</span>
 				</a>
 				<p class="m-0 max-w-[36ch] text-[13px] text-text-2">
-					Community GTA VI PC builds, scored from published weights, with every change kept.
+					{t('shell.footer.tagline')}
 				</p>
 				{#if overview}
 					<p class="m-0 text-[12.5px] text-text-3">
-						<b class="text-text">{overview.counts.builds}</b> builds · <b class="text-text">{overview.sync.trackedRepos}</b> repos tracked ·
-						<b class="text-text">{overview.counts.eventsLast7d}</b> changes this week
+						<Rich k="shell.footer.stats" params={{ builds: overview.counts.builds, repos: overview.sync.trackedRepos, changes: overview.counts.eventsLast7d }} boldClass="text-text" />
 					</p>
 				{/if}
 			</div>
 			{#each footer as col (col.title)}
 				<div class="flex flex-col gap-2.5">
-					<p class="type-group m-0">{col.title}</p>
+					<p class="type-group m-0">{t(col.title)}</p>
 					{#each col.links as l (l.href)}
 						<a
 							href={l.href}
 							target={l.href.startsWith('http') ? '_blank' : undefined}
 							rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-							class="w-fit text-[14px] text-text-2 transition-colors duration-150 hover:text-text">{l.label}</a
+							class="w-fit text-[14px] text-text-2 transition-colors duration-150 hover:text-text">{t(l.label)}</a
 						>
 					{/each}
 				</div>
@@ -136,8 +140,8 @@
 		</div>
 		<div class="border-t border-line">
 			<div class="site-container flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-[12px] text-text-3">
-				<span>© 2026 actiVIty · Fan-made. Not affiliated with Rockstar Games.</span>
-				<span>Legal inquiries: <a href="mailto:legal@nativecompute.net" class="font-semibold text-text-2 transition-colors duration-150 hover:text-text">legal@nativecompute.net</a></span>
+				<span>{t('shell.footer.copyright')}</span>
+				<span>{t('shell.footer.legal')} <a href="mailto:legal@nativecompute.net" class="font-semibold text-text-2 transition-colors duration-150 hover:text-text">legal@nativecompute.net</a></span>
 				<span>{syncText}</span>
 			</div>
 		</div>
@@ -145,10 +149,10 @@
 </div>
 
 <Dialog.Root bind:open={menuOpen}>
-	<Dialog.Content size="sm" class="left-4 top-4 translate-x-0 translate-y-0" aria-label="Menu">
-		<Dialog.Header><Dialog.Title>Menu</Dialog.Title></Dialog.Header>
-		<nav aria-label="Main" class="flex flex-col gap-0.5 p-3">
-			{#each [{ href: '/', label: 'Overview' }, ...nav] as n (n.href)}
+	<Dialog.Content size="sm" class="left-4 top-4 translate-x-0 translate-y-0" aria-label={t('shell.menu')}>
+		<Dialog.Header><Dialog.Title>{t('shell.menu')}</Dialog.Title></Dialog.Header>
+		<nav aria-label={t('nav.main')} class="flex flex-col gap-0.5 p-3">
+			{#each [home, ...nav] as n (n.href)}
 				{@const active = isActive(page.url.pathname, n.href)}
 				<a
 					href={n.href}
@@ -156,7 +160,7 @@
 					onclick={() => (menuOpen = false)}
 					class="flex h-11 items-center rounded-xs px-3 text-[15px] font-medium transition-colors duration-150 {active
 						? 'bg-nav-on text-nav-on-text shadow-[inset_0_0_0_1px_var(--line)]'
-						: 'text-text-2 hover:bg-hover hover:text-text'}">{n.label}</a
+						: 'text-text-2 hover:bg-hover hover:text-text'}">{t(n.key)}</a
 				>
 			{/each}
 		</nav>
