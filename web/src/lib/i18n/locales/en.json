@@ -69,7 +69,6 @@
 		},
 		"footer": {
 			"tagline": "Community GTA VI PC builds, scored from published weights, with every change kept.",
-			"stats": "<b>{builds}</b> builds · <b>{repos}</b> repos tracked · <b>{changes}</b> changes this week",
 			"buildsTitle": "Builds",
 			"toolsTitle": "Tools",
 			"aboutTitle": "About",
@@ -77,7 +76,19 @@
 			"willItRun": "Will it run on my PC?",
 			"source": "Source on GitHub",
 			"copyright": "© 2026 actiVIty · Fan-made. Not affiliated with Rockstar Games.",
-			"legal": "Legal inquiries:"
+			"legal": "Legal inquiries:",
+			"statBuilds": {
+				"one": "<b>{count}</b> build",
+				"other": "<b>{count}</b> builds"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> repo tracked",
+				"other": "<b>{count}</b> repos tracked"
+			},
+			"statChanges": {
+				"one": "<b>{count}</b> change this week",
+				"other": "<b>{count}</b> changes this week"
+			}
 		}
 	},
 	"palette": {
@@ -191,8 +202,8 @@
 		"targetLine": "The thin line marks the {target} FPS target."
 	},
 	"since": {
-		"title": "Since EXE",
-		"titleLong": "was released",
+		"short": "Since EXE",
+		"long": "Since EXE was released",
 		"days": "days",
 		"hrs": "hrs",
 		"min": "min",
@@ -227,7 +238,10 @@
 		"unreachable": "Could not reach the server",
 		"reloadToRetry": "Reload the page to try again.",
 		"createdBy": "Created by",
-		"eyebrow": "{date} · {count} builds tracked",
+		"eyebrow": {
+			"one": "{date} · {count} build tracked",
+			"other": "{date} · {count} builds tracked"
+		},
 		"heroTitle": "Track Progress of Translation Layers",
 		"heroBody": "We track the progress on translation layers accurately, with every change updated and benchmarked.",
 		"seeEveryBuild": "See every build",
@@ -243,7 +257,10 @@
 		"compactTip": "Compact: just the ranking",
 		"lowEnd": "Low-end",
 		"lowEndNote": "Hand-ranked by actiVIty on an RTX 5050 with 8 GB of VRAM and 16 GB of RAM. Order is hand-picked; scores are worked out.",
-		"seeAll": "See all {count} builds →",
+		"seeAll": {
+			"one": "See {count} build →",
+			"other": "See all {count} builds →"
+		},
 		"leading": "Leading the race",
 		"bestVerified": "Best verified · {vendor}",
 		"noVerified": "No verified build yet",
@@ -256,10 +273,16 @@
 		"workedOutFact": "{high} of {total} builds at high confidence",
 		"kept": "Every change kept",
 		"keptBody": "Each score change is stored with when, who and why, back to the first actiVIty commit.",
-		"keptFact": "{count} retired builds still on record",
+		"keptFact": {
+			"one": "{count} retired build still on record",
+			"other": "{count} retired builds still on record"
+		},
 		"tracked": "Tracked at the source",
 		"trackedBody": "Commits, releases and forks come straight from GitHub and Gitea. Activity never moves a score.",
-		"trackedFact": "{count} repos followed",
+		"trackedFact": {
+			"one": "{count} repo followed",
+			"other": "{count} repos followed"
+		},
 		"recentEyebrow": "Recent activity",
 		"recentTitle": "What changed lately",
 		"recentIntro": "{events} commits, releases and forks this week across {repos} repos.",
@@ -290,7 +313,10 @@
 	},
 	"builds": {
 		"title": "Builds",
-		"eyebrow": "actiVIty / {count} builds",
+		"eyebrow": {
+			"one": "actiVIty / {count} build",
+			"other": "actiVIty / {count} builds"
+		},
 		"heading": "Every build",
 		"intro": "Ranked by the actiVIty score. The old score column is the hand-typed number from the old bench reports, kept so you can see where the two disagree.",
 		"filter": "Filter by name or author",
@@ -308,7 +334,10 @@
 	},
 	"activity": {
 		"title": "Activity",
-		"eyebrow": "actiVIty / {count} changes this week",
+		"eyebrow": {
+			"one": "actiVIty / {count} change this week",
+			"other": "actiVIty / {count} changes this week"
+		},
 		"intro": "Commits, releases, tags and forks from every build's source repository, newest first. Activity is shown as it happened and never moves a score.",
 		"commits": "Commits",
 		"releases": "Releases",
@@ -456,7 +485,6 @@
 		"sourceCode": "Source code",
 		"openOn": "Open on {host}",
 		"openSourceOn": "Open source on {host}",
-		"theWeb": "the web",
 		"compareWith": "Compare with another build",
 		"estimatedNotTested": "Estimated, not tested",
 		"benchmarked": "Benchmarked",
@@ -505,8 +533,14 @@
 		"rigNotRecorded": "Rig not recorded",
 		"referenceRig": " · reference rig",
 		"notReferenceRig": " · not the reference rig, so FPS is not directly comparable with other builds",
-		"fullLog": "Full frame-time log: {frames} frames.",
-		"smallSample": "Small sample: {frames} frames, too few to judge frame pacing.",
+		"fullLog": {
+			"one": "Full frame-time log: {frames} frame.",
+			"other": "Full frame-time log: {frames} frames."
+		},
+		"smallSample": {
+			"one": "Small sample: {frames} frame, too few to judge frame pacing.",
+			"other": "Small sample: {frames} frames, too few to judge frame pacing."
+		},
 		"noLog": "No frame-time log.",
 		"importedRecorded": "Imported from old bench reports, recorded {date}.",
 		"frameRate": "Frame rate",
@@ -610,6 +644,7 @@
 		"screenshotAlt": "{name} screenshot {n}",
 		"noScreenshots": "No screenshots",
 		"noScreenshotsBody": "actiVIty had no screenshots for this build.",
-		"imageTitle": "{name} · {n} of {total}"
+		"imageTitle": "{name} · {n} of {total}",
+		"openSourceWeb": "Open source on the web"
 	}
 }

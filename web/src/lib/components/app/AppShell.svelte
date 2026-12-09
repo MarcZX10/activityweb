@@ -120,7 +120,9 @@
 				</p>
 				{#if overview}
 					<p class="m-0 text-[12.5px] text-text-3">
-						<Rich k="shell.footer.stats" params={{ builds: overview.counts.builds, repos: overview.sync.trackedRepos, changes: overview.counts.eventsLast7d }} boldClass="text-text" />
+						<Rich k="shell.footer.statBuilds" params={{ count: overview.counts.builds }} boldClass="text-text" /> ·
+						<Rich k="shell.footer.statRepos" params={{ count: overview.sync.trackedRepos }} boldClass="text-text" /> ·
+						<Rich k="shell.footer.statChanges" params={{ count: overview.counts.eventsLast7d }} boldClass="text-text" />
 					</p>
 				{/if}
 			</div>

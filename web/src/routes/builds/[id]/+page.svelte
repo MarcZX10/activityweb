@@ -38,7 +38,7 @@
 				? t('detail.sourceCode')
 				: b.repo?.kind === 'untracked'
 					? t('detail.openOn', { host: b.repo.host })
-					: t('detail.openSourceOn', { host: b.repo?.host ?? t('detail.theWeb') })
+					: b.repo?.host ? t('detail.openSourceOn', { host: b.repo.host }) : t('detail.openSourceWeb')
 	);
 
 	const historySeries = $derived([
@@ -252,9 +252,9 @@
 						</p>
 						<p class="m-0 text-[12px] text-text-3">
 							{bench.sample === 'full'
-								? t('detail.fullLog', { frames: num(bench.totalFrames) })
+								? t('detail.fullLog', { count: bench.totalFrames ?? 0, frames: num(bench.totalFrames) })
 								: bench.sample === 'small'
-									? t('detail.smallSample', { frames: num(bench.totalFrames) })
+									? t('detail.smallSample', { count: bench.totalFrames ?? 0, frames: num(bench.totalFrames) })
 									: t('detail.noLog')}
 							{t('detail.importedRecorded', { date: date(bench.recordedAt) })}
 						</p>

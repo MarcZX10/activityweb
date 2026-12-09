@@ -25,7 +25,7 @@
 </script>
 
 <div class="race-item flex flex-col items-center gap-1.5 p-2.5 text-center phone:gap-2 phone:p-4">
-	<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><TimerIcon class="size-3.5" aria-hidden="true" /><span>{t('since.title')}<span class="hidden phone:inline">&nbsp;{t('since.titleLong')}</span></span></p>
+	<p class="type-eyebrow m-0 inline-flex items-center gap-1.5 !text-[10px] phone:!text-[12px]"><TimerIcon class="size-3.5" aria-hidden="true" /><span class="phone:hidden">{t('since.short')}</span><span class="hidden phone:inline">{t('since.long')}</span></p>
 	<div class="flex gap-1.5 phone:gap-3">
 		{#each since as p (p.u)}
 			<span class="flex min-w-[26px] flex-col items-center phone:min-w-[44px]">
