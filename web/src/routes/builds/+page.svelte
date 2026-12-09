@@ -13,6 +13,7 @@
 	import { ago, osLabel, vendorLabel, num, buildIcons } from '#lib/format.js';
 	import { navigate } from '#lib/nav.js';
 	import type { PageProps } from './$types';
+	import { t } from '#lib/i18n/index.svelte.js';
 
 	let { data }: PageProps = $props();
 
@@ -56,34 +57,35 @@
 		});
 	});
 
+	// Column labels are i18n keys.
 	const cols: [SortKey, string][] = [
-		['score', 'Score'],
-		['reported', 'Old score'],
-		['fps', 'FPS'],
-		['stability', 'Stability'],
-		['graphics', 'Graphics'],
-		['activity', 'Last change']
+		['score', 'common.score'],
+		['reported', 'common.oldScore'],
+		['fps', 'builds.colFps'],
+		['stability', 'builds.colStability'],
+		['graphics', 'builds.colGraphics'],
+		['activity', 'builds.colLastChange']
 	];
 </script>
 
-<svelte:head><title>Builds · actiVIty</title></svelte:head>
+<svelte:head><title>{t('builds.title')} · actiVIty</title></svelte:head>
 
 <div use:reveal class="site-container site-page">
-	<PageHeader eyebrow="actiVIty / {data.overview?.counts.builds ?? 0} builds" title="Every build">
-		Ranked by the actiVIty score. The old score column is the hand-typed number from the old bench reports, kept so you can see where the two disagree.
+	<PageHeader eyebrow={t('builds.eyebrow', { count: data.overview?.counts.builds ?? 0 })} title={t('builds.heading')}>
+		{t('builds.intro')}
 	</PageHeader>
 
 	<div class="flex flex-wrap items-center justify-center gap-2" data-reveal>
 		<Tabs.Root bind:value={vendor}>
 			<Tabs.List>
-				<Tabs.Trigger value="all" class="h-7 px-[11px]">All</Tabs.Trigger>
+				<Tabs.Trigger value="all" class="h-7 px-[11px]">{t('common.all')}</Tabs.Trigger>
 				<Tabs.Trigger value="nvidia" class="h-7 px-[11px]">NVIDIA</Tabs.Trigger>
 				<Tabs.Trigger value="amd" class="h-7 px-[11px]">AMD</Tabs.Trigger>
 			</Tabs.List>
 		</Tabs.Root>
-		<Input bind:value={q} placeholder="Filter by name or author" class="h-[34px] w-[240px]" aria-label="Filter builds" />
+		<Input bind:value={q} placeholder={t('builds.filter')} class="h-[34px] w-[240px]" aria-label={t('builds.filterLabel')} />
 		<Button variant="secondary" size="sm" onclick={toggleRetired}>
-			{showRetired ? 'Hide retired builds' : `Show retired builds (${data.overview?.counts.retired ?? 0})`}
+			{showRetired ? t('builds.hideRetired') : t('builds.showRetired', { count: data.overview?.counts.retired ?? 0 })}
 		</Button>
 	</div>
 
@@ -92,11 +94,11 @@
 			<thead>
 				<tr>
 					<th class="w-10">#</th>
-					<th><button class="font-semibold" onclick={() => (sort = 'name')}>Build{sort === 'name' ? ' ↓' : ''}</button></th>
+					<th><button class="font-semibold" onclick={() => (sort = 'name')}>{t('builds.colBuild')}{sort === 'name' ? ' ↓' : ''}</button></th>
 					{#each cols as [k, label], i (k)}
 						<th class="num whitespace-nowrap {i > 0 ? 'hidden phone:table-cell' : ''}">
 							<button class="font-semibold transition-colors hover:text-text {sort === k ? 'text-text' : ''}" onclick={() => (sort = k)} aria-pressed={sort === k}>
-								{label}{sort === k ? ' ↓' : ''}
+								{t(label)}{sort === k ? ' ↓' : ''}
 							</button>
 						</th>
 					{/each}
@@ -112,7 +114,7 @@
 								<span class="flex min-w-0 flex-col">
 									<span class="truncate font-semibold">{b.name}</span>
 									<span class="truncate text-[12px] text-text-3">
-										<span class="phone:hidden">{vendorLabel(b.vendors)}</span><span class="hidden phone:inline">{vendorLabel(b.vendors)} · {osLabel(b.os)} · {b.removedAt ? 'Retired' : `${b.status} · ${b.verified ? 'Verified' : 'Estimated'}`}</span>
+										<span class="phone:hidden">{vendorLabel(b.vendors)}</span><span class="hidden phone:inline">{vendorLabel(b.vendors)} · {osLabel(b.os)} · {b.removedAt ? t('common.retired') : `${b.status} · ${t(b.verified ? 'common.verified' : 'common.estimated')}`}</span>
 									</span>
 									<ConsoleFps list={b.consoleFps} />
 								</span>
@@ -125,19 +127,19 @@
 							</span>
 						</td>
 						<td class="hidden phone:table-cell num text-text-2">{b.reportedScore ?? '–'}</td>
-						<td class="hidden phone:table-cell num">{num(b.benchmark?.avgFps ?? b.metrics?.fps, 1)}{#if b.benchmark && !b.benchmark.referenceRig}<span class="text-text-3" title="Measured on {b.benchmark.gpu}, not the reference rig">*</span>{/if}</td>
+						<td class="hidden phone:table-cell num">{num(b.benchmark?.avgFps ?? b.metrics?.fps, 1)}{#if b.benchmark && !b.benchmark.referenceRig}<span class="text-text-3" title={t('builds.otherRig', { gpu: b.benchmark.gpu ?? '' })}>*</span>{/if}</td>
 						<td class="hidden phone:table-cell num">{b.metrics?.stability ?? '–'}</td>
 						<td class="hidden phone:table-cell num">{b.metrics?.graphics ?? '–'}</td>
 						<td class="hidden phone:table-cell num whitespace-nowrap text-text-2">
-							{b.repo?.lastEventAt ? ago(b.repo.lastEventAt) : b.repo?.kind === 'untracked' || !b.repo ? 'Not trackable' : 'None seen'}
+							{b.repo?.lastEventAt ? ago(b.repo.lastEventAt) : b.repo?.kind === 'untracked' || !b.repo ? t('common.notTrackable') : t('builds.noneSeen')}
 						</td>
 					</tr>
 				{/each}
 			</tbody>
 		</Table>
-		{#if !rows.length}<p class="m-0 p-4 text-[13px] text-text-3">Nothing matches.</p>{/if}
+		{#if !rows.length}<p class="m-0 p-4 text-[13px] text-text-3">{t('common.nothingMatches')}</p>{/if}
 	</Card.Root>
 	<p class="m-0 text-center text-[12px] text-text-3" data-reveal>
-		* FPS measured on a different graphics card than the reference RTX 5060 Ti rig, so it is not directly comparable.
+		{t('builds.otherRigNote')}
 	</p>
 </div>

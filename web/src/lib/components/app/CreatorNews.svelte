@@ -3,6 +3,7 @@
 	import { mode } from 'mode-watcher';
 	import { api } from '#lib/api.js';
 	import { ago } from '#lib/format.js';
+	import { t } from '#lib/i18n/index.svelte.js';
 	import CreatorChip from './CreatorChip.svelte';
 	import HeartIcon from '@lucide/svelte/icons/heart';
 	import RepeatIcon from '@lucide/svelte/icons/repeat-2';
@@ -82,9 +83,9 @@
 </script>
 
 <section class="flex flex-col items-center gap-3 pt-24 text-center" data-reveal>
-	<p class="type-eyebrow">From the creators</p>
-	<h2 class="type-title m-0">Latest on X</h2>
-	<p class="m-0 max-w-[56ch] text-[15px] text-text-2">News and progress notes straight from the people behind actiVIty.</p>
+	<p class="type-eyebrow">{t('news.eyebrow')}</p>
+	<h2 class="type-title m-0">{t('news.title')}</h2>
+	<p class="m-0 max-w-[56ch] text-[15px] text-text-2">{t('news.intro')}</p>
 </section>
 
 {#if feed === null}
@@ -106,9 +107,9 @@
 				</span>
 				<p class="m-0 whitespace-pre-line break-words text-[14px] text-text-2">{p.text}</p>
 				<span class="mt-auto flex gap-4 text-[12px] text-text-3 [&_svg]:size-3.5">
-					<span class="inline-flex items-center gap-1"><MessageIcon aria-hidden="true" />{short(p.replies)}<span class="sr-only">replies</span></span>
-					<span class="inline-flex items-center gap-1"><RepeatIcon aria-hidden="true" />{short(p.reposts)}<span class="sr-only">reposts</span></span>
-					<span class="inline-flex items-center gap-1"><HeartIcon aria-hidden="true" />{short(p.likes)}<span class="sr-only">likes</span></span>
+					<span class="inline-flex items-center gap-1"><MessageIcon aria-hidden="true" />{short(p.replies)}<span class="sr-only">{t('news.replies')}</span></span>
+					<span class="inline-flex items-center gap-1"><RepeatIcon aria-hidden="true" />{short(p.reposts)}<span class="sr-only">{t('news.reposts')}</span></span>
+					<span class="inline-flex items-center gap-1"><HeartIcon aria-hidden="true" />{short(p.likes)}<span class="sr-only">{t('news.likes')}</span></span>
 				</span>
 			</a>
 		{/each}
@@ -121,7 +122,7 @@
 					<blockquote class="twitter-tweet race-item m-0 flex flex-col gap-2 p-4 text-left" data-theme={mode.current === 'dark' ? 'dark' : 'light'} data-dnt="true" data-conversation="none">
 						<CreatorChip handle={p.handle} />
 						<a href={p.url} target="_blank" rel="noopener noreferrer" class="w-fit text-[13px] font-semibold text-signal-hi">
-							{embedsFailed ? 'Read this post on X →' : 'Loading post…'}
+							{t(embedsFailed ? 'news.readOnX' : 'news.loadingPost')}
 						</a>
 					</blockquote>
 				{/key}
@@ -130,7 +131,7 @@
 	</div>
 	<p class="mx-auto mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-text-3">
 		{#each handles as handle (handle)}
-			<a href="https://x.com/{handle}" target="_blank" rel="noopener noreferrer" class="font-semibold text-text-2 hover:text-text">Follow @{handle} →</a>
+			<a href="https://x.com/{handle}" target="_blank" rel="noopener noreferrer" class="font-semibold text-text-2 hover:text-text">{t('news.follow', { handle })}</a>
 		{/each}
 	</p>
 {:else}
@@ -138,7 +139,7 @@
 		{#each handles as handle (handle)}
 			<a href="https://x.com/{handle}" target="_blank" rel="noopener noreferrer" class="race-item flex items-center justify-between gap-3 p-4">
 				<CreatorChip {handle} />
-				<span class="text-[13px] font-semibold text-signal-hi">See posts on X →</span>
+				<span class="text-[13px] font-semibold text-signal-hi">{t('news.seePosts')}</span>
 			</a>
 		{/each}
 	</div>

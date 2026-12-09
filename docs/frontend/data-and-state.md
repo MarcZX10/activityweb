@@ -100,11 +100,11 @@ Summary of the formula (full description and the model's origin: [../tracking/es
 
 | Function | Returns |
 |---|---|
-| `num(n, digits = 0)` | `–` for null/undefined/NaN; `toFixed(digits)` if `digits`, else en-US grouped integer. |
+| `num(n, digits = 0)` | `–` for null/undefined/NaN; `toFixed(digits)` if `digits`, else an integer grouped for the active language. |
 | `fps(n)` | `'Not measured'` or `'19.2 FPS'` (integers without decimals). |
 | `pct(n)` | `'Not measured'` or rounded `'82%'`. |
 | `ago(iso, now = Date.now())` | `'never'` for null; `Intl.RelativeTimeFormat` (`'3 hours ago'`, `'yesterday'`); `'just now'` under a minute. |
-| `date(iso, withTime = false)` | `–` for null; en-GB `'7 Dec 2026'` (plus `HH:MM` if `withTime`). |
+| `date(iso, withTime = false)` | `–` for null; `'7 Dec 2026'` in English (plus `HH:MM` if `withTime`), the active language's style otherwise. |
 | `vendorLabel(v[])` | `'NVIDIA + AMD'`. |
 | `osLabel(os)` | `'Windows'`, `'Linux'`, else as given. |
 | `confidenceLabel(c)` | `'High confidence'` / `'Medium confidence'` / `'Low confidence'` (anything else is Low). |
@@ -115,7 +115,7 @@ Summary of the formula (full description and the model's origin: [../tracking/es
 | `metricParts(text)` | Splits prose into `{ text, metric }` parts using the `METRIC` regex (ranks, FPS, ms, %, frame counts, resolutions, RTX/RX/Ryzen names, GB, version numbers). Used by `Metrics.svelte`. |
 | `progressColor(value)` | `oklch(0.72 0.17 hue)` with hue 25 → 145 as value goes 0 → 100 (red → green). Used by `ScoreBar`, `ScoreBreakdown`, `OverallProgress`. |
 
-Convention: a missing value is never shown as 0. Use these helpers rather than formatting inline.
+Convention: a missing value is never shown as 0. Use these helpers rather than formatting inline. Words come from `t()` and Intl formatters from `i18n.intl`, so every helper follows the chosen language (see [i18n.md](i18n.md)); the examples above are the English output.
 
 ## Navigation: nav.ts and components/app/nav.ts
 
@@ -126,7 +126,7 @@ navigate(path: string, opts: { reset?: boolean } = {}): Promise<void>
 Preview build: sets `location.hash = '#' + path`. Otherwise `goto(path, opts)`. Note `{ reset: false }` is passed by `/activity` and `/compare`; `goto` has no `reset` option in its documented API (unverified what it does in Kit 3).
 
 `web/src/lib/components/app/nav.ts`
-- `home = { href: '/', label: 'Overview', icon: HomeIcon }`.
+- `home = { href: '/', key: 'nav.overview', icon: HomeIcon }`. `key` is an i18n key; render it with `t(n.key)`.
 - `nav`: Builds (`/builds`), Activity (`/activity`), Compare (`/compare`), Estimate (`/estimate`), Method (`/method`), each with a Lucide icon. Used by the top bar and mobile menu in `AppShell`.
 - `allPages = [home, ...nav]` with Method relabelled "How scoring works". Used by the command palette.
 - `isActive(path, href)`: `/` matches only `/`; others match exact or prefix `href + '/'`.
@@ -162,8 +162,9 @@ To add a preference: add a `#field = $state(...)`, a getter/setter pair that wri
 | Group | Items | Search value | Action |
 |---|---|---|---|
 | Builds | every ranked build (no retired builds) with `Cover` and score | `"{name} {author}"` | `navigate('/builds/{id}')` |
-| Pages | `allPages` | `"Open {label}"` | `navigate(href)` |
+| Pages | `allPages` | `t('palette.open')` ("Open {name}") | `navigate(href)` |
 | Appearance | Switch to light / Switch to dark / Follow the system | as labelled | `setMode('light' \| 'dark' \| 'system')` |
+| Language | each `available` locale (only when there is more than one) | `"Language {name} {code}"` | `i18n.set(code)` |
 
 Opened by Cmd/Ctrl+K (global `svelte:window onkeydown`, toggles) or the search button in the top bar. Filtering and keyboard movement come from bits-ui `Command`.
 

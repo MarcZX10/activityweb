@@ -146,7 +146,7 @@ Run with `cargo test` in `server/`.
 
 ## How to change the scoring
 
-1. Edit `WEIGHTS` (key, label, weight, `how` text) or the constants in `server/src/score.rs`. Keep weights summing to 1.0, or coverage stops meaning "share of weight".
+1. Edit `WEIGHTS` (key, label, weight, `how` text) or the constants in `server/src/score.rs`. The site shows the label and `how` text from `score.parts.<key>` in `web/src/lib/i18n/locales/en.json` (and the confidence texts from `method.confidence`), so update those too ([../frontend/i18n.md](../frontend/i18n.md)). Keep weights summing to 1.0, or coverage stops meaning "share of weight".
 2. If you add or reorder parts, `compute()` zips the parts vector with `WEIGHTS` by position, and confidence reads `parts[1]` as pacing. Update both. Also update the `ScorePart.key` union in `web/src/lib/api.ts`.
 3. Update the hard-coded texts in `api.rs` `method()` (`confidence.high/medium/low`, `minimumCoverage`). They are not derived from `score.rs`.
 4. Update `README.md` ("Five weighted parts (performance 30% ...)").

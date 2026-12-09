@@ -1,6 +1,9 @@
 // The actiVIty hardware estimator (research/buildwatch/estimator-model.json), kept but made honest:
 // no fake "AI analysis" steps, a range instead of a single number, only for builds with a measured
-// baseline, and community-measured numbers shown as such when they exist.
+// baseline, and community-measured numbers shown as such when they exist. Factor texts are i18n keys
+// (estimate.factor.*), read when estimate() runs inside a $derived, so they follow the language.
+
+import { t } from '#lib/i18n/index.svelte.js';
 
 export interface Gpu { id: string; name: string; vendor: 'nvidia' | 'amd' | 'intel'; perf: number; defaultVram: number }
 export interface Cpu { id: string; name: string; group: string; perf: number }
@@ -36,26 +39,26 @@ export function estimate(m: Model, buildId: string, gpu: Gpu, cpu: Cpu, ramGb: n
 
 	const gpuRatio = gpu.perf / base.gpuPerf;
 	const gpuF = Math.pow(gpuRatio, base.gpuW);
-	factors.push({ label: 'Graphics card', value: gpuF, why: `${gpu.name} is ${Math.round(gpuRatio * 100)}% of the test card's speed.` });
+	factors.push({ label: t('estimate.factor.gpu'), value: gpuF, why: t('estimate.factor.gpuWhy', { gpu: gpu.name, pct: Math.round(gpuRatio * 100) }) });
 
 	const sub = gpu.perf < 0.66 ? Math.max(0.54, Math.pow(gpu.perf / 0.66, 0.78)) : 1;
-	if (sub < 1) factors.push({ label: 'Entry-level card', value: sub, why: 'Cards slower than an RTX 4060 lose extra frames in these builds.' });
+	if (sub < 1) factors.push({ label: t('estimate.factor.entry'), value: sub, why: t('estimate.factor.entryWhy') });
 
 	const cpuF = cpu.perf < 0.85 ? Math.max(0.56, Math.pow(cpu.perf / 0.85, 0.72)) : Math.min(1.08, Math.pow(cpu.perf / base.cpuPerf, 0.22));
-	factors.push({ label: 'Processor', value: cpuF, why: `Translation work leans on the CPU; ${cpu.name} is rated ${cpu.perf}.` });
+	factors.push({ label: t('estimate.factor.cpu'), value: cpuF, why: t('estimate.factor.cpuWhy', { cpu: cpu.name, rating: cpu.perf }) });
 
 	const ramF = ramGb <= 8 ? 0.58 : ramGb < 16 ? 0.75 : ramGb < base.ramNeed ? Math.max(0.84, 1 - (base.ramNeed - ramGb) * 0.01) : 1;
-	if (ramF < 1) factors.push({ label: 'System memory', value: ramF, why: `This build used about ${base.ramNeed} GB in testing.` });
+	if (ramF < 1) factors.push({ label: t('estimate.factor.ram'), value: ramF, why: t('estimate.factor.ramWhy', { need: base.ramNeed }) });
 
 	const short = Math.max(0, base.vramNeed - vramGb);
 	const vramF = short > 0 ? Math.max(0.52, 1 - short * 0.052) : 1;
-	if (vramF < 1) factors.push({ label: 'Video memory', value: vramF, why: `It peaked near ${base.vramNeed} GB; your card has ${vramGb} GB.` });
+	if (vramF < 1) factors.push({ label: t('estimate.factor.vram'), value: vramF, why: t('estimate.factor.vramWhy', { need: base.vramNeed, have: vramGb }) });
 
 	const vendorF = gpu.vendor === 'amd' ? base.amdPenalty : base.nvPenalty;
-	if (vendorF !== 1) factors.push({ label: 'Vendor support', value: vendorF, why: `This build is tuned for ${base.nvPenalty < 1 ? 'AMD' : 'NVIDIA'} cards.` });
+	if (vendorF !== 1) factors.push({ label: t('estimate.factor.vendor'), value: vendorF, why: t('estimate.factor.vendorWhy', { vendor: base.nvPenalty < 1 ? 'AMD' : 'NVIDIA' }) });
 
 	const rtF = rt ? (gpu.vendor === 'amd' ? 0.66 : 0.74) : 1;
-	if (rt) factors.push({ label: 'Ray tracing', value: rtF, why: 'Turning ray tracing on costs about a quarter to a third of the frame rate.' });
+	if (rt) factors.push({ label: t('estimate.factor.rt'), value: rtF, why: t('estimate.factor.rtWhy') });
 
 	let avg = base.avg * gpuF * sub * cpuF * ramF * vramF * vendorF * rtF;
 	if (avg > 26) avg = 26 + 9 * (1 - Math.exp(-(avg - 26) / 9));

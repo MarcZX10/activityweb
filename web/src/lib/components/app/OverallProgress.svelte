@@ -3,6 +3,8 @@
 	import { buildIcons, progressColor } from '#lib/format.js';
 	import Cover from './Cover.svelte';
 	import VendorIcon from './brand/VendorIcon.svelte';
+	import { t } from '#lib/i18n/index.svelte.js';
+	import Rich from '#lib/i18n/Rich.svelte';
 
 	// Overall progress per vendor: the best VERIFIED actiVIty score. Each verified build is a tick on
 	// the bar, with its icon above it. Estimated builds never move the bar.
@@ -50,7 +52,7 @@
 			<div
 				class="relative h-2.5 overflow-hidden rounded-full bg-sunken"
 				role="progressbar"
-				aria-label="{lane.label} overall progress"
+				aria-label={t('progress.barLabel', { vendor: lane.label })}
 				aria-valuemin={0}
 				aria-valuemax={100}
 				aria-valuenow={lane.best ?? undefined}
@@ -65,7 +67,7 @@
 			</span>
 		</div>
 	{/each}
-	<p class="m-0 text-center text-[11px] text-text-3">Best <b class="font-semibold text-text-2">verified</b> score per vendor. Ticks are verified builds.</p>
+	<p class="m-0 text-center text-[11px] text-text-3"><Rich k="progress.phoneNote" boldClass="font-semibold text-text-2" /></p>
 </div>
 
 <!-- Wider screens: every verified build's icon above its tick. -->
@@ -101,7 +103,7 @@
 				<div
 					class="absolute inset-x-0 bottom-0 h-3 overflow-hidden rounded-full bg-sunken"
 					role="progressbar"
-					aria-label="{lane.label} overall progress"
+					aria-label={t('progress.barLabel', { vendor: lane.label })}
 					aria-valuemin={0}
 					aria-valuemax={100}
 					aria-valuenow={lane.best ?? undefined}
@@ -121,6 +123,6 @@
 		</div>
 	{/each}
 	<p class="m-0 text-center text-[12px] text-text-3">
-		Each bar is the best <b class="font-semibold text-text-2">verified</b> actiVIty score for that vendor. Every tick is a verified build. Estimated builds never move a bar.
+		<Rich k="progress.note" boldClass="font-semibold text-text-2" />
 	</p>
 </div>

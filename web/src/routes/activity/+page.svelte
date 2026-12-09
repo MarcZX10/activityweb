@@ -13,6 +13,7 @@
 	import { page } from '$app/state';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
 	import type { PageProps } from './$types';
+	import { t } from '#lib/i18n/index.svelte.js';
 
 	let { data }: PageProps = $props();
 
@@ -56,29 +57,29 @@
 	const nameFor = (id: string | null) => builds.find((b) => b.id === id)?.name ?? id ?? '';
 </script>
 
-<svelte:head><title>Activity · actiVIty</title></svelte:head>
+<svelte:head><title>{t('activity.title')} · actiVIty</title></svelte:head>
 
 <div use:reveal class="site-container site-page">
-	<PageHeader eyebrow="actiVIty / {data.overview?.counts.eventsLast7d ?? 0} changes this week" title="Activity">
-		Commits, releases, tags and forks from every build's source repository, newest first. Activity is shown as it happened and never moves a score.
+	<PageHeader eyebrow={t('activity.eyebrow', { count: data.overview?.counts.eventsLast7d ?? 0 })} title={t('activity.title')}>
+		{t('activity.intro')}
 	</PageHeader>
 
 	<div class="flex flex-wrap items-center justify-center gap-2" data-reveal>
 		<Tabs.Root value={kind} onValueChange={(v) => setFilter('kind', v)}>
 			<Tabs.List>
-				<Tabs.Trigger value="all" class="h-7 px-[11px]">All</Tabs.Trigger>
-				<Tabs.Trigger value="commit" class="h-7 px-[11px]">Commits</Tabs.Trigger>
-				<Tabs.Trigger value="release" class="h-7 px-[11px]">Releases</Tabs.Trigger>
-				<Tabs.Trigger value="tag" class="h-7 px-[11px]">Tags</Tabs.Trigger>
-				<Tabs.Trigger value="fork" class="h-7 px-[11px]">Forks</Tabs.Trigger>
+				<Tabs.Trigger value="all" class="h-7 px-[11px]">{t('common.all')}</Tabs.Trigger>
+				<Tabs.Trigger value="commit" class="h-7 px-[11px]">{t('activity.commits')}</Tabs.Trigger>
+				<Tabs.Trigger value="release" class="h-7 px-[11px]">{t('activity.releases')}</Tabs.Trigger>
+				<Tabs.Trigger value="tag" class="h-7 px-[11px]">{t('activity.tags')}</Tabs.Trigger>
+				<Tabs.Trigger value="fork" class="h-7 px-[11px]">{t('activity.forks')}</Tabs.Trigger>
 			</Tabs.List>
 		</Tabs.Root>
 		<Select.Root type="single" value={build} onValueChange={(v) => setFilter('build', v)}>
-			<Select.Trigger class="h-[34px] w-[220px]" aria-label="Filter by build">
-				<span>{build === 'all' ? 'All builds' : nameFor(build)}</span>
+			<Select.Trigger class="h-[34px] w-[220px]" aria-label={t('activity.filterByBuild')}>
+				<span>{build === 'all' ? t('common.allBuilds') : nameFor(build)}</span>
 			</Select.Trigger>
 			<Select.Content>
-				<Select.Item value="all" label="All builds" />
+				<Select.Item value="all" label={t('common.allBuilds')} />
 				{#each builds.filter((b) => b.repo && b.repo.kind !== 'untracked') as b (b.id)}
 					<Select.Item value={b.id} label={b.name} />
 				{/each}
@@ -95,13 +96,13 @@
 				</div>
 				{#if next}
 					<Button variant="secondary" class="self-start" onclick={more} disabled={loading} aria-busy={loading}>
-						{#if loading}<span class="spin"></span>Loading…{:else}Load older activity{/if}
+						{#if loading}<span class="spin"></span>{t('common.loading')}{:else}{t('activity.loadOlder')}{/if}
 					</Button>
 				{/if}
 			{:else}
 				<EmptyState
-					title="No activity to show"
-					body={data.page?.sync.lastRun ? 'Nothing matches these filters yet. Try All.' : 'The tracker has not finished its first sync. Commits and releases show up here.'}
+					title={t('activity.empty')}
+					body={t(data.page?.sync.lastRun ? 'activity.emptyFiltered' : 'activity.emptyFirst')}
 				>
 					{#snippet icon()}<ActivityIcon class="size-[22px]" strokeWidth={1.8} />{/snippet}
 				</EmptyState>
@@ -110,10 +111,10 @@
 
 	<section class="mt-10 flex flex-col gap-[18px]" aria-labelledby="follow-heading">
 		<div class="mx-auto flex max-w-[640px] flex-col items-center gap-2 text-center" data-reveal>
-			<h2 id="follow-heading" class="type-title m-0 text-[28px]">What we follow</h2>
+			<h2 id="follow-heading" class="type-title m-0 text-[28px]">{t('activity.followTitle')}</h2>
 			<p class="m-0 text-[15px] text-text-2">
-				Every build's source, checked every {Math.round((data.page?.sync.intervalSeconds ?? 300) / 60)} minutes.
-				{#if data.page?.sync.lastRun}Last sync {ago(data.page.sync.lastRun.finishedAt)}.{/if}
+				{t('activity.followIntro', { minutes: Math.round((data.page?.sync.intervalSeconds ?? 300) / 60) })}
+				{#if data.page?.sync.lastRun}{t('activity.lastSync', { ago: ago(data.page.sync.lastRun.finishedAt) })}{/if}
 			</p>
 		</div>
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -124,11 +125,11 @@
 					class="flex min-w-0 flex-col gap-1 rounded-md border border-line bg-panel p-3.5 transition-colors duration-150 hover:border-line-strong"
 				>
 					<span class="flex justify-between gap-3 text-[14px]">
-						<span class="truncate font-semibold">{r.buildName ?? nameFor(r.buildId)}{r.retired ? ' (retired)' : ''}</span>
-						<span class="shrink-0 text-[12px] text-text-3">{r.kind === 'github' ? 'GitHub' : r.kind === 'gitea' ? 'Gitea' : 'Not trackable'}</span>
+						<span class="truncate font-semibold">{r.retired ? t('activity.retiredSuffix', { name: r.buildName ?? nameFor(r.buildId) }) : (r.buildName ?? nameFor(r.buildId))}</span>
+						<span class="shrink-0 text-[12px] text-text-3">{r.kind === 'github' ? t('activity.github') : r.kind === 'gitea' ? t('activity.gitea') : t('common.notTrackable')}</span>
 					</span>
 					<span class="line-clamp-2 text-[12px] text-text-3" title={r.lastError ?? r.untrackedReason ?? ''}>
-						{#if r.kind === 'untracked'}{r.untrackedReason}{:else if r.lastError}Could not read it on the last check{:else if r.lastOkAt}Read {ago(r.lastOkAt)}{:else}Not checked yet{/if}
+						{#if r.kind === 'untracked'}{r.untrackedReason}{:else if r.lastError}{t('activity.readError')}{:else if r.lastOkAt}{t('activity.readAgo', { ago: ago(r.lastOkAt) })}{:else}{t('activity.notChecked')}{/if}
 					</span>
 				</a>
 			{/each}
