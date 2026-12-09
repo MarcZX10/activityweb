@@ -70,7 +70,6 @@
 		},
 		"footer": {
 			"tagline": "Les builds PC communautaires de GTA VI, notées selon des poids publiés, avec chaque changement conservé.",
-			"stats": "<b>{builds}</b> builds · <b>{repos}</b> dépôts suivis · <b>{changes}</b> changements cette semaine",
 			"buildsTitle": "Builds",
 			"toolsTitle": "Outils",
 			"aboutTitle": "À propos",
@@ -78,7 +77,22 @@
 			"willItRun": "Ça tourne sur mon PC ?",
 			"source": "Code source sur GitHub",
 			"copyright": "© 2026 actiVIty · Projet de fans. Non affilié à Rockstar Games.",
-			"legal": "Demandes juridiques :"
+			"legal": "Demandes juridiques :",
+			"statBuilds": {
+				"one": "<b>{count}</b> build",
+				"many": "<b>{count}</b> de builds",
+				"other": "<b>{count}</b> builds"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> dépôt suivi",
+				"many": "<b>{count}</b> de dépôts suivis",
+				"other": "<b>{count}</b> dépôts suivis"
+			},
+			"statChanges": {
+				"one": "<b>{count}</b> changement cette semaine",
+				"many": "<b>{count}</b> de changements cette semaine",
+				"other": "<b>{count}</b> changements cette semaine"
+			}
 		}
 	},
 	"palette": {
@@ -192,8 +206,8 @@
 		"targetLine": "La ligne fine marque l'objectif de {target} FPS."
 	},
 	"since": {
-		"title": "Depuis l'EXE",
-		"titleLong": "est sorti",
+		"short": "Depuis l'EXE",
+		"long": "Depuis la sortie de l'EXE",
 		"days": "jours",
 		"hrs": "h",
 		"min": "min",
@@ -228,7 +242,11 @@
 		"unreachable": "Impossible de joindre le serveur",
 		"reloadToRetry": "Recharge la page pour réessayer.",
 		"createdBy": "Créé par",
-		"eyebrow": "{date} · {count} builds suivies",
+		"eyebrow": {
+			"one": "{date} · {count} build suivie",
+			"many": "{date} · {count} de builds suivies",
+			"other": "{date} · {count} builds suivies"
+		},
 		"heroTitle": "Suis la progression des couches de traduction",
 		"heroBody": "On suit précisément la progression des couches de traduction, chaque changement étant mis à jour et benchmarké.",
 		"seeEveryBuild": "Voir toutes les builds",
@@ -244,7 +262,11 @@
 		"compactTip": "Compact : juste le classement",
 		"lowEnd": "Petites configs",
 		"lowEndNote": "Classement manuel par actiVIty sur une RTX 5050 avec 8 GB de VRAM et 16 GB de RAM. L'ordre est choisi à la main ; les scores sont calculés.",
-		"seeAll": "Voir les {count} builds →",
+		"seeAll": {
+			"one": "Voir {count} build →",
+			"many": "Voir les {count} de builds →",
+			"other": "Voir les {count} builds →"
+		},
 		"leading": "En tête de la course",
 		"bestVerified": "Meilleure vérifiée · {vendor}",
 		"noVerified": "Pas encore de build vérifiée",
@@ -257,10 +279,18 @@
 		"workedOutFact": "{high} builds sur {total} en fiabilité élevée",
 		"kept": "Chaque changement conservé",
 		"keptBody": "Chaque changement de score est enregistré avec quand, qui et pourquoi, jusqu'au tout premier commit d'actiVIty.",
-		"keptFact": "{count} builds retirées toujours archivées",
+		"keptFact": {
+			"one": "{count} build retirée toujours archivée",
+			"many": "{count} de builds retirées toujours archivées",
+			"other": "{count} builds retirées toujours archivées"
+		},
 		"tracked": "Suivi à la source",
 		"trackedBody": "Commits, releases et forks viennent directement de GitHub et Gitea. L'activité ne fait jamais bouger un score.",
-		"trackedFact": "{count} dépôts suivis",
+		"trackedFact": {
+			"one": "{count} dépôt suivi",
+			"many": "{count} de dépôts suivis",
+			"other": "{count} dépôts suivis"
+		},
 		"recentEyebrow": "Activité récente",
 		"recentTitle": "Ce qui a changé récemment",
 		"recentIntro": "{events} commits, releases et forks cette semaine sur {repos} dépôts.",
@@ -291,7 +321,11 @@
 	},
 	"builds": {
 		"title": "Builds",
-		"eyebrow": "actiVIty / {count} builds",
+		"eyebrow": {
+			"one": "actiVIty / {count} build",
+			"many": "actiVIty / {count} de builds",
+			"other": "actiVIty / {count} builds"
+		},
 		"heading": "Toutes les builds",
 		"intro": "Classées par score actiVIty. La colonne ancien score est le chiffre tapé à la main dans les anciens rapports de bench, gardé pour que tu voies où les deux divergent.",
 		"filter": "Filtrer par nom ou auteur",
@@ -309,7 +343,11 @@
 	},
 	"activity": {
 		"title": "Activité",
-		"eyebrow": "actiVIty / {count} changements cette semaine",
+		"eyebrow": {
+			"one": "actiVIty / {count} changement cette semaine",
+			"many": "actiVIty / {count} de changements cette semaine",
+			"other": "actiVIty / {count} changements cette semaine"
+		},
 		"intro": "Commits, releases, tags et forks du dépôt source de chaque build, du plus récent au plus ancien. L'activité est affichée telle quelle et ne fait jamais bouger un score.",
 		"commits": "Commits",
 		"releases": "Releases",
@@ -457,7 +495,6 @@
 		"sourceCode": "Code source",
 		"openOn": "Ouvrir sur {host}",
 		"openSourceOn": "Ouvrir la source sur {host}",
-		"theWeb": "le web",
 		"compareWith": "Comparer avec une autre build",
 		"estimatedNotTested": "Estimée, pas testée",
 		"benchmarked": "Benchmarkée",
@@ -506,8 +543,16 @@
 		"rigNotRecorded": "Config non enregistrée",
 		"referenceRig": " · config de référence",
 		"notReferenceRig": " · pas la config de référence, donc les FPS ne sont pas directement comparables aux autres builds",
-		"fullLog": "Journal des temps de frame complet : {frames} frames.",
-		"smallSample": "Petit échantillon : {frames} frames, trop peu pour juger la régularité des frames.",
+		"fullLog": {
+			"one": "Journal des temps de frame complet : {frames} frame.",
+			"many": "Journal des temps de frame complet : {frames} de frames.",
+			"other": "Journal des temps de frame complet : {frames} frames."
+		},
+		"smallSample": {
+			"one": "Petit échantillon : {frames} frame, trop peu pour juger la régularité des frames.",
+			"many": "Petit échantillon : {frames} de frames, trop peu pour juger la régularité des frames.",
+			"other": "Petit échantillon : {frames} frames, trop peu pour juger la régularité des frames."
+		},
 		"noLog": "Pas de journal des temps de frame.",
 		"importedRecorded": "Importé des anciens rapports de bench, enregistré le {date}.",
 		"frameRate": "Fréquence d'images",
@@ -612,6 +657,7 @@
 		"screenshotAlt": "{name} capture d'écran {n}",
 		"noScreenshots": "Pas de captures d'écran",
 		"noScreenshotsBody": "actiVIty n'avait pas de captures d'écran pour cette build.",
-		"imageTitle": "{name} · {n} sur {total}"
+		"imageTitle": "{name} · {n} sur {total}",
+		"openSourceWeb": "Ouvrir la source sur le web"
 	}
 }

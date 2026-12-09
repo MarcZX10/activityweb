@@ -70,7 +70,6 @@
 		},
 		"footer": {
 			"tagline": "Build-uri GTA VI pentru PC făcute de comunitate, punctate după ponderi publice, cu fiecare schimbare păstrată.",
-			"stats": "<b>{builds}</b> build-uri · <b>{repos}</b> repo-uri urmărite · <b>{changes}</b> schimbări săptămâna asta",
 			"buildsTitle": "Build-uri",
 			"toolsTitle": "Unelte",
 			"aboutTitle": "Despre",
@@ -78,7 +77,22 @@
 			"willItRun": "Merge pe PC-ul meu?",
 			"source": "Codul sursă pe GitHub",
 			"copyright": "© 2026 actiVIty · Proiect făcut de fani. Nu este afiliat cu Rockstar Games.",
-			"legal": "Probleme legale:"
+			"legal": "Probleme legale:",
+			"statBuilds": {
+				"one": "<b>{count}</b> build",
+				"few": "<b>{count}</b> build-uri",
+				"other": "<b>{count}</b> de build-uri"
+			},
+			"statRepos": {
+				"one": "<b>{count}</b> repo urmărit",
+				"few": "<b>{count}</b> repo-uri urmărite",
+				"other": "<b>{count}</b> de repo-uri urmărite"
+			},
+			"statChanges": {
+				"one": "<b>{count}</b> schimbare săptămâna asta",
+				"few": "<b>{count}</b> schimbări săptămâna asta",
+				"other": "<b>{count}</b> de schimbări săptămâna asta"
+			}
 		}
 	},
 	"palette": {
@@ -192,8 +206,8 @@
 		"targetLine": "Linia subțire marchează ținta de {target} FPS."
 	},
 	"since": {
-		"title": "De la lansarea EXE",
-		"titleLong": "au trecut",
+		"short": "De la lansarea EXE",
+		"long": "Au trecut de la lansarea EXE",
 		"days": "zile",
 		"hrs": "ore",
 		"min": "min",
@@ -228,7 +242,11 @@
 		"unreachable": "Serverul nu a putut fi contactat",
 		"reloadToRetry": "Reîncarcă pagina ca să încerci din nou.",
 		"createdBy": "Creat de",
-		"eyebrow": "{date} · build-uri urmărite: {count}",
+		"eyebrow": {
+			"one": "{date} · {count} build urmărit",
+			"few": "{date} · {count} build-uri urmărite",
+			"other": "{date} · {count} de build-uri urmărite"
+		},
 		"heroTitle": "Urmărește progresul straturilor de traducere",
 		"heroBody": "Urmărim cu precizie progresul straturilor de traducere, cu fiecare schimbare actualizată și testată prin benchmark.",
 		"seeEveryBuild": "Vezi toate build-urile",
@@ -244,7 +262,11 @@
 		"compactTip": "Compact: doar clasamentul",
 		"lowEnd": "Low-end",
 		"lowEndNote": "Clasat manual de actiVIty pe un RTX 5050 cu 8 GB VRAM și 16 GB RAM. Ordinea e aleasă manual; scorurile sunt calculate.",
-		"seeAll": "Vezi toate build-urile ({count}) →",
+		"seeAll": {
+			"one": "Vezi {count} build →",
+			"few": "Vezi toate cele {count} build-uri →",
+			"other": "Vezi toate cele {count} de build-uri →"
+		},
 		"leading": "În frunte",
 		"bestVerified": "Cel mai bun verificat · {vendor}",
 		"noVerified": "Niciun build verificat încă",
@@ -257,10 +279,18 @@
 		"workedOutFact": "{high} din {total} build-uri cu încredere mare",
 		"kept": "Fiecare schimbare păstrată",
 		"keptBody": "Fiecare schimbare de scor e salvată cu când, cine și de ce, până la primul commit actiVIty.",
-		"keptFact": "Build-uri retrase încă în evidență: {count}",
+		"keptFact": {
+			"one": "{count} build retras e încă în evidență",
+			"few": "{count} build-uri retrase sunt încă în evidență",
+			"other": "{count} de build-uri retrase sunt încă în evidență"
+		},
 		"tracked": "Urmărit la sursă",
 		"trackedBody": "Commit-urile, versiunile și fork-urile vin direct de pe GitHub și Gitea. Activitatea nu mișcă niciodată un scor.",
-		"trackedFact": "Repo-uri urmărite: {count}",
+		"trackedFact": {
+			"one": "{count} repo urmărit",
+			"few": "{count} repo-uri urmărite",
+			"other": "{count} de repo-uri urmărite"
+		},
 		"recentEyebrow": "Activitate recentă",
 		"recentTitle": "Ce s-a schimbat recent",
 		"recentIntro": "Commit-uri, versiuni și fork-uri săptămâna asta: {events}, în {repos} repo-uri.",
@@ -291,7 +321,11 @@
 	},
 	"builds": {
 		"title": "Build-uri",
-		"eyebrow": "actiVIty / build-uri: {count}",
+		"eyebrow": {
+			"one": "actiVIty / {count} build",
+			"few": "actiVIty / {count} build-uri",
+			"other": "actiVIty / {count} de build-uri"
+		},
 		"heading": "Toate build-urile",
 		"intro": "Clasate după scorul actiVIty. Coloana cu scorul vechi e numărul tastat manual din rapoartele vechi de benchmark, păstrat ca să vezi unde nu se potrivesc cele două.",
 		"filter": "Filtrează după nume sau autor",
@@ -309,7 +343,11 @@
 	},
 	"activity": {
 		"title": "Activitate",
-		"eyebrow": "actiVIty / schimbări săptămâna asta: {count}",
+		"eyebrow": {
+			"one": "actiVIty / {count} schimbare săptămâna asta",
+			"few": "actiVIty / {count} schimbări săptămâna asta",
+			"other": "actiVIty / {count} de schimbări săptămâna asta"
+		},
 		"intro": "Commit-uri, versiuni, taguri și fork-uri din repo-ul sursă al fiecărui build, cele mai noi primele. Activitatea e afișată așa cum s-a întâmplat și nu mișcă niciodată un scor.",
 		"commits": "Commit-uri",
 		"releases": "Versiuni",
@@ -457,7 +495,6 @@
 		"sourceCode": "Cod sursă",
 		"openOn": "Deschide pe {host}",
 		"openSourceOn": "Deschide sursa pe {host}",
-		"theWeb": "web",
 		"compareWith": "Compară cu alt build",
 		"estimatedNotTested": "Estimat, netestat",
 		"benchmarked": "Testat prin benchmark",
@@ -506,8 +543,16 @@
 		"rigNotRecorded": "Sistem neînregistrat",
 		"referenceRig": " · sistem de referință",
 		"notReferenceRig": " · nu e sistemul de referință, deci FPS-ul nu e direct comparabil cu alte build-uri",
-		"fullLog": "Log de frametime complet: {frames} cadre.",
-		"smallSample": "Eșantion mic: {frames} cadre, prea puține pentru a judeca ritmul cadrelor.",
+		"fullLog": {
+			"one": "Log de frametime complet: {frames} cadru.",
+			"few": "Log de frametime complet: {frames} cadre.",
+			"other": "Log de frametime complet: {frames} de cadre."
+		},
+		"smallSample": {
+			"one": "Eșantion mic: {frames} cadru, prea puțin pentru a judeca ritmul cadrelor.",
+			"few": "Eșantion mic: {frames} cadre, prea puține pentru a judeca ritmul cadrelor.",
+			"other": "Eșantion mic: {frames} de cadre, prea puține pentru a judeca ritmul cadrelor."
+		},
 		"noLog": "Fără log de frametime.",
 		"importedRecorded": "Importat din rapoartele vechi de benchmark, înregistrat pe {date}.",
 		"frameRate": "Frame rate",
@@ -612,6 +657,7 @@
 		"screenshotAlt": "{name}, captură de ecran {n}",
 		"noScreenshots": "Nicio captură de ecran",
 		"noScreenshotsBody": "actiVIty nu are capturi de ecran pentru acest build.",
-		"imageTitle": "{name} · {n} din {total}"
+		"imageTitle": "{name} · {n} din {total}",
+		"openSourceWeb": "Deschide sursa pe web"
 	}
 }

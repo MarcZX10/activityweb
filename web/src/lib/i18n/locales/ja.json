@@ -68,7 +68,6 @@
 		},
 		"footer": {
 			"tagline": "コミュニティ製の GTA VI PC ビルドを、公開された重みでスコア化。すべての変更を記録しています。",
-			"stats": "<b>{builds}</b> ビルド · <b>{repos}</b> リポジトリを追跡中 · 今週 <b>{changes}</b> 件の変更",
 			"buildsTitle": "ビルド",
 			"toolsTitle": "ツール",
 			"aboutTitle": "概要",
@@ -76,7 +75,16 @@
 			"willItRun": "自分の PC で動く？",
 			"source": "GitHub のソース",
 			"copyright": "© 2026 actiVIty · ファンメイド。Rockstar Games とは関係ありません。",
-			"legal": "法的なお問い合わせ："
+			"legal": "法的なお問い合わせ：",
+			"statBuilds": {
+				"other": "<b>{count}</b> ビルド"
+			},
+			"statRepos": {
+				"other": "<b>{count}</b> リポジトリを追跡中"
+			},
+			"statChanges": {
+				"other": "今週 <b>{count}</b> 件の変更"
+			}
 		}
 	},
 	"palette": {
@@ -190,8 +198,8 @@
 		"targetLine": "細い線は {target} FPS の目標を示します。"
 	},
 	"since": {
-		"title": "EXE 公開から",
-		"titleLong": "公開から",
+		"short": "EXE 公開から",
+		"long": "EXE 公開からの経過",
 		"days": "日",
 		"hrs": "時間",
 		"min": "分",
@@ -226,7 +234,9 @@
 		"unreachable": "サーバーに接続できませんでした",
 		"reloadToRetry": "ページを再読み込みしてもう一度お試しください。",
 		"createdBy": "制作",
-		"eyebrow": "{date} · {count} ビルドを追跡中",
+		"eyebrow": {
+			"other": "{date} · {count} ビルドを追跡中"
+		},
 		"heroTitle": "変換レイヤーの進捗を追跡",
 		"heroBody": "変換レイヤーの進捗を正確に追跡し、すべての変更を更新してベンチマークしています。",
 		"seeEveryBuild": "全ビルドを見る",
@@ -242,7 +252,9 @@
 		"compactTip": "コンパクト：ランキングのみ",
 		"lowEnd": "ローエンド",
 		"lowEndNote": "actiVIty が VRAM 8 GB、RAM 16 GB の RTX 5050 で手動で順位付けしました。順位は手動で選んでいますが、スコアは計算によるものです。",
-		"seeAll": "全 {count} ビルドを見る →",
+		"seeAll": {
+			"other": "全 {count} ビルドを見る →"
+		},
 		"leading": "トップを走る",
 		"bestVerified": "検証済み最高 · {vendor}",
 		"noVerified": "検証済みビルドはまだありません",
@@ -255,10 +267,14 @@
 		"workedOutFact": "{total} ビルド中 {high} ビルドが信頼度：高",
 		"kept": "すべての変更を記録",
 		"keptBody": "スコアの変更はすべて、いつ・誰が・なぜ変えたかとともに、最初の actiVIty コミットまでさかのぼって保存されています。",
-		"keptFact": "終了した {count} ビルドも記録に残っています",
+		"keptFact": {
+			"other": "終了した {count} ビルドも記録に残っています"
+		},
 		"tracked": "ソースから直接追跡",
 		"trackedBody": "コミット、リリース、フォークは GitHub と Gitea から直接取得します。アクティビティがスコアを動かすことはありません。",
-		"trackedFact": "{count} リポジトリを追跡中",
+		"trackedFact": {
+			"other": "{count} リポジトリを追跡中"
+		},
 		"recentEyebrow": "最近のアクティビティ",
 		"recentTitle": "最近の変更",
 		"recentIntro": "今週、{repos} リポジトリで {events} 件のコミット、リリース、フォークがありました。",
@@ -289,7 +305,9 @@
 	},
 	"builds": {
 		"title": "ビルド",
-		"eyebrow": "actiVIty / {count} ビルド",
+		"eyebrow": {
+			"other": "actiVIty / {count} ビルド"
+		},
 		"heading": "全ビルド",
 		"intro": "actiVIty スコア順です。旧スコアの列は旧ベンチレポートで手入力された数値で、両者の食い違いがわかるように残しています。",
 		"filter": "名前または作者で絞り込み",
@@ -307,7 +325,9 @@
 	},
 	"activity": {
 		"title": "アクティビティ",
-		"eyebrow": "actiVIty / 今週 {count} 件の変更",
+		"eyebrow": {
+			"other": "actiVIty / 今週 {count} 件の変更"
+		},
 		"intro": "各ビルドのソースリポジトリのコミット、リリース、タグ、フォークを新しい順に表示します。アクティビティは起きたとおりに表示され、スコアを動かすことはありません。",
 		"commits": "コミット",
 		"releases": "リリース",
@@ -455,7 +475,6 @@
 		"sourceCode": "ソースコード",
 		"openOn": "{host} で開く",
 		"openSourceOn": "{host} でソースを開く",
-		"theWeb": "ウェブ",
 		"compareWith": "別のビルドと比較",
 		"estimatedNotTested": "推定（未テスト）",
 		"benchmarked": "ベンチマーク済み",
@@ -504,8 +523,12 @@
 		"rigNotRecorded": "環境の記録なし",
 		"referenceRig": " · 基準環境",
 		"notReferenceRig": " · 基準環境ではないため、FPS はほかのビルドと直接比較できません",
-		"fullLog": "フレームタイムログ全体：{frames} フレーム。",
-		"smallSample": "サンプル不足：{frames} フレームでは、フレームペーシングを判断するには少なすぎます。",
+		"fullLog": {
+			"other": "フレームタイムログ全体：{frames} フレーム。"
+		},
+		"smallSample": {
+			"other": "サンプル不足：{frames} フレームでは、フレームペーシングを判断するには少なすぎます。"
+		},
 		"noLog": "フレームタイムログなし。",
 		"importedRecorded": "旧ベンチレポートから取り込み、{date} に記録。",
 		"frameRate": "フレームレート",
@@ -608,6 +631,7 @@
 		"screenshotAlt": "{name} のスクリーンショット {n}",
 		"noScreenshots": "スクリーンショットなし",
 		"noScreenshotsBody": "actiVIty にはこのビルドのスクリーンショットがありませんでした。",
-		"imageTitle": "{name} · {n} / {total}"
+		"imageTitle": "{name} · {n} / {total}",
+		"openSourceWeb": "ウェブでソースを開く"
 	}
 }

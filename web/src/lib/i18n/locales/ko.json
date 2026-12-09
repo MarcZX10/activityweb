@@ -68,7 +68,6 @@
 		},
 		"footer": {
 			"tagline": "커뮤니티 GTA VI PC 빌드를 공개된 가중치로 점수 매기고, 모든 변경을 기록해요.",
-			"stats": "빌드 <b>{builds}</b>개 · 추적 중인 저장소 <b>{repos}</b>개 · 이번 주 변경 <b>{changes}</b>건",
 			"buildsTitle": "빌드",
 			"toolsTitle": "도구",
 			"aboutTitle": "소개",
@@ -76,7 +75,16 @@
 			"willItRun": "내 PC에서 돌아갈까?",
 			"source": "GitHub 소스",
 			"copyright": "© 2026 actiVIty · 팬 제작 사이트예요. Rockstar Games와 관련이 없어요.",
-			"legal": "법률 문의:"
+			"legal": "법률 문의:",
+			"statBuilds": {
+				"other": "빌드 <b>{count}</b>개"
+			},
+			"statRepos": {
+				"other": "추적 중인 저장소 <b>{count}</b>개"
+			},
+			"statChanges": {
+				"other": "이번 주 변경 <b>{count}</b>건"
+			}
 		}
 	},
 	"palette": {
@@ -190,8 +198,8 @@
 		"targetLine": "얇은 선은 {target} FPS 목표를 나타내요."
 	},
 	"since": {
-		"title": "EXE 공개 후",
-		"titleLong": "경과",
+		"short": "EXE 공개 후",
+		"long": "EXE 공개 후 경과",
 		"days": "일",
 		"hrs": "시간",
 		"min": "분",
@@ -226,7 +234,9 @@
 		"unreachable": "서버에 연결할 수 없어요",
 		"reloadToRetry": "페이지를 새로고침해서 다시 시도해 보세요.",
 		"createdBy": "제작",
-		"eyebrow": "{date} · 빌드 {count}개 추적 중",
+		"eyebrow": {
+			"other": "{date} · 빌드 {count}개 추적 중"
+		},
 		"heroTitle": "변환 레이어의 진행 상황 추적",
 		"heroBody": "변환 레이어의 진행 상황을 정확하게 추적하고, 모든 변경을 업데이트하고 벤치마크해요.",
 		"seeEveryBuild": "모든 빌드 보기",
@@ -242,7 +252,9 @@
 		"compactTip": "간단히: 순위만 표시",
 		"lowEnd": "저사양",
 		"lowEndNote": "actiVIty가 RTX 5050(VRAM 8 GB, RAM 16 GB)에서 직접 매긴 순위예요. 순서는 직접 정했고, 점수는 계산된 값이에요.",
-		"seeAll": "빌드 {count}개 모두 보기 →",
+		"seeAll": {
+			"other": "빌드 {count}개 모두 보기 →"
+		},
 		"leading": "선두",
 		"bestVerified": "최고 검증 빌드 · {vendor}",
 		"noVerified": "아직 검증된 빌드가 없어요",
@@ -255,10 +267,14 @@
 		"workedOutFact": "빌드 {total}개 중 {high}개가 신뢰도 높음",
 		"kept": "모든 변경을 기록",
 		"keptBody": "점수가 바뀔 때마다 언제, 누가, 왜 바꿨는지 저장돼요. actiVIty의 첫 커밋까지 거슬러 올라가요.",
-		"keptFact": "은퇴한 빌드 {count}개도 기록에 남아 있어요",
+		"keptFact": {
+			"other": "은퇴한 빌드 {count}개도 기록에 남아 있어요"
+		},
 		"tracked": "소스에서 직접 추적",
 		"trackedBody": "커밋, 릴리스, 포크는 GitHub와 Gitea에서 바로 가져와요. 활동은 점수에 절대 영향을 주지 않아요.",
-		"trackedFact": "저장소 {count}개 팔로우 중",
+		"trackedFact": {
+			"other": "저장소 {count}개 팔로우 중"
+		},
 		"recentEyebrow": "최근 활동",
 		"recentTitle": "최근에 바뀐 것",
 		"recentIntro": "이번 주 저장소 {repos}개에서 커밋, 릴리스, 포크 {events}건이 있었어요.",
@@ -289,7 +305,9 @@
 	},
 	"builds": {
 		"title": "빌드",
-		"eyebrow": "actiVIty / 빌드 {count}개",
+		"eyebrow": {
+			"other": "actiVIty / 빌드 {count}개"
+		},
 		"heading": "모든 빌드",
 		"intro": "actiVIty 점수 순위예요. 이전 점수 열은 이전 벤치 보고서에 직접 입력된 숫자로, 두 점수가 어디서 갈리는지 볼 수 있게 남겨 뒀어요.",
 		"filter": "이름 또는 제작자로 필터",
@@ -307,7 +325,9 @@
 	},
 	"activity": {
 		"title": "활동",
-		"eyebrow": "actiVIty / 이번 주 변경 {count}건",
+		"eyebrow": {
+			"other": "actiVIty / 이번 주 변경 {count}건"
+		},
 		"intro": "각 빌드 소스 저장소의 커밋, 릴리스, 태그, 포크를 최신순으로 보여줘요. 활동은 있었던 그대로 표시되고, 점수에는 절대 영향을 주지 않아요.",
 		"commits": "커밋",
 		"releases": "릴리스",
@@ -455,7 +475,6 @@
 		"sourceCode": "소스 코드",
 		"openOn": "{host}에서 열기",
 		"openSourceOn": "{host}에서 소스 열기",
-		"theWeb": "웹",
 		"compareWith": "다른 빌드와 비교",
 		"estimatedNotTested": "추정, 테스트 안 됨",
 		"benchmarked": "벤치마크됨",
@@ -504,8 +523,12 @@
 		"rigNotRecorded": "시스템 기록 없음",
 		"referenceRig": " · 기준 시스템",
 		"notReferenceRig": " · 기준 시스템이 아니라서 FPS를 다른 빌드와 직접 비교할 수 없어요",
-		"fullLog": "전체 프레임 타임 로그: {frames}프레임.",
-		"smallSample": "샘플 부족: {frames}프레임으로는 프레임 페이싱을 판단하기에 너무 적어요.",
+		"fullLog": {
+			"other": "전체 프레임 타임 로그: {frames}프레임."
+		},
+		"smallSample": {
+			"other": "샘플 부족: {frames}프레임으로는 프레임 페이싱을 판단하기에 너무 적어요."
+		},
 		"noLog": "프레임 타임 로그 없음.",
 		"importedRecorded": "이전 벤치 보고서에서 가져옴, {date} 기록.",
 		"frameRate": "프레임 레이트",
@@ -608,6 +631,7 @@
 		"screenshotAlt": "{name} 스크린샷 {n}",
 		"noScreenshots": "스크린샷 없음",
 		"noScreenshotsBody": "actiVIty에 이 빌드의 스크린샷이 없어요.",
-		"imageTitle": "{name} · {total}장 중 {n}번째"
+		"imageTitle": "{name} · {total}장 중 {n}번째",
+		"openSourceWeb": "웹에서 소스 열기"
 	}
 }
