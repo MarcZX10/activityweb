@@ -1,6 +1,6 @@
 # HTTP API
 
-Every route registered in `server/src/api.rs` (`router()`), with parameters, response JSON, tables read and the front-end caller.
+Every route registered in `server/src/api.rs` (`router()`), with parameters, response JSON, tables read and the front-end caller. These `/api/*` routes are the site's own and change with the front end. The stable external API for other sites and apps is `/api/v1` (key-protected, `server/src/public_api.rs`), documented in [public-api.md](public-api.md).
 
 > Read this when: you change or call an endpoint, add a field to a response, or need to know what the front end expects from the server.
 
@@ -11,6 +11,7 @@ Every route registered in `server/src/api.rs` (`router()`), with parameters, res
 | `server/src/api.rs` | All handlers, row structs, `load_world`, `summary`, `ranked`, `sync_state`, `check_editor`. |
 | `server/src/score.rs` | `Score` / `Part` JSON shape and the `/api/method` constants. |
 | `server/src/news.rs`, `server/src/discord.rs` | `snapshot()` methods behind `/api/news` and `/api/discord`. |
+| `server/src/public_api.rs`, `server/src/embed.rs` | The public `/api/v1` routes, embeds and `/api/editor/keys`, merged into `router()`. See [public-api.md](public-api.md). |
 | `server/src/og.rs` | Not an API route: `og::shell` serves `index.html` with per-route link-preview tags for every non-API, non-file path. |
 | `web/src/lib/api.ts` | TypeScript types for these responses and the `api<T>(fetch, path)` helper every caller uses. |
 
@@ -19,8 +20,8 @@ Every route registered in `server/src/api.rs` (`router()`), with parameters, res
 - All JSON keys are camelCase (`#[serde(rename_all = "camelCase")]` or literal keys in `json!`).
 - Timestamps are strings. DB-sourced ones are UTC RFC 3339 with second precision and `Z` (e.g. `2026-12-07T17:39:00Z`); `news`/`discord` use `chrono::Utc::now().to_rfc3339()` (sub-second, `+00:00`).
 - Errors: `{"error": "<sentence for the user>"}` with the status code. Any internal error becomes 500 with a fixed message. Exception: Axum extractor rejections (bad query string, bad/missing JSON body fields) return Axum's plain-text body with 400/415/422, not `{"error"}`.
-- No caching headers. The API sets no `Cache-Control` or `ETag`; every request recomputes from the DB. Responses are gzip-compressed by the global `CompressionLayer` when the client sends `Accept-Encoding: gzip`.
-- No CORS headers. Front end and API are same-origin (dev uses the Vite proxy in `web/vite.config.ts`).
+- No caching headers on `/api/*` (the `/api/v1` routes do set them, see [public-api.md](public-api.md)). The API sets no `Cache-Control` or `ETag`; every request recomputes from the DB. Responses are gzip-compressed by the global `CompressionLayer` when the client sends `Accept-Encoding: gzip`.
+- No CORS headers on `/api/*` (`/api/v1` allows `GET` from any origin). Front end and API are same-origin (dev uses the Vite proxy in `web/vite.config.ts`).
 - Front-end callers pass the path without `/api`: `api<T>(fetch, '/overview')` fetches `/api/overview`. In the static preview build (`__PREVIEW__`) the same helper reads `./data/*.json` instead.
 - Scores are never stored. Every read endpoint that shows a score calls `score::compute` on the latest snapshot plus the latest benchmark of each build.
 
@@ -41,6 +42,19 @@ Every route registered in `server/src/api.rs` (`router()`), with parameters, res
 | POST | `/api/editor/sync` | `sync_now` | editor token | none |
 | POST | `/api/editor/news` | `pin_post` | editor token | none (curl) |
 | DELETE | `/api/editor/news/{id}` | `unpin_post` | editor token | none (curl) |
+| POST | `/api/editor/keys` | `public_api::create_key` | editor token | none (curl), see [public-api.md](public-api.md#key-management-site-owner) |
+| GET | `/api/editor/keys` | `public_api::list_keys` | editor token | none (curl) |
+| DELETE | `/api/editor/keys/{id}` | `public_api::revoke_key` | editor token | none (curl) |
+| GET | `/api/v1` | `public_api::index` | API key | external, see [public-api.md](public-api.md) |
+| GET | `/api/v1/summary` | `public_api::summary` | API key | external |
+| GET | `/api/v1/builds` | `public_api::builds` | API key | external |
+| GET | `/api/v1/builds/{id}` | `public_api::build` | API key | external |
+| GET | `/api/v1/activity` | `public_api::activity` | API key | external |
+| GET | `/api/v1/embed/top.svg` | `public_api::embed_top_svg` | API key (`?key=`) | external `<img>` |
+| GET | `/api/v1/embed/top.html` | `public_api::embed_top_html` | API key (`?key=`) | external `<iframe>` |
+| GET | `/api/v1/embed/builds/{id}.svg` | `public_api::embed_build_svg` | API key (`?key=`) | external `<img>` |
+
+The `/api/v1` routes and the key routes are documented in [public-api.md](public-api.md), not below.
 
 Anything else (including unknown `/api/...` paths) falls through to `ServeDir(WEB_DIR)`; if no file matches, `og::shell` returns `index.html` with status 200, `Cache-Control: no-cache` and "Page not found" link-preview tags (404 plain text only if `index.html` itself is missing). See [README.md](README.md#startup-sequence-serversrcmainrs) and [../ops/brand-assets.md](../ops/brand-assets.md#open-graph-link-preview-images).
 
@@ -289,6 +303,7 @@ Header `Authorization: Bearer <EDITOR_TOKEN>`. Deletes the pin with that post id
 ## Related
 
 - [README.md](README.md) - server overview, startup, adding endpoints
+- [public-api.md](public-api.md) - the stable, key-protected `/api/v1` and embeds
 - [database.md](database.md) - tables referenced above
 - [config.md](config.md) - `EDITOR_TOKEN`, `TRACKER` and friends
 - [../frontend/data-and-state.md](../frontend/data-and-state.md) - how the front end loads these

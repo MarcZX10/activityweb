@@ -1,6 +1,6 @@
 # Database
 
-The SQLite schema in `server/migrations/` (`0001_init.sql` through `0005_console_fps.sql`), table by table, with which code writes and reads each table.
+The SQLite schema in `server/migrations/` (`0001_init.sql` through `0006_api_keys.sql`), table by table, with which code writes and reads each table.
 
 > Read this when: you query or change the schema, add a migration, debug data on a live server, or set up backups.
 
@@ -13,10 +13,12 @@ The SQLite schema in `server/migrations/` (`0001_init.sql` through `0005_console
 | `server/migrations/0003_benchmark_retirements.sql` | Adds `benchmark_retirements` (benchmarks that stopped counting). |
 | `server/migrations/0004_render_res.sql` | Adds `builds.render_res`. |
 | `server/migrations/0005_console_fps.sql` | Adds `builds.console_fps`. |
+| `server/migrations/0006_api_keys.sql` | Adds `api_keys` (keys for the public `/api/v1`). |
 | `server/src/main.rs` | Opens the DB (WAL, foreign keys, busy timeout) and runs `sqlx::migrate!`. |
 | `server/src/seed.rs` | Fills `builds`, `snapshots`, `benchmarks`, `images`, `repos`, `meta` on first start; `sync` adds rows (and `benchmark_retirements`) when `builds.json` changes. |
 | `server/src/tracker.rs` | Writes `repos` status, `repo_stats`, `events`, `http_cache`, `tracker_runs`. |
 | `server/src/api.rs` | Reads everything; the editor API inserts `snapshots` and bumps `builds.updated_at`. |
+| `server/src/public_api.rs` | Writes and reads `api_keys`; the `/api/v1` routes read the same tables as `api.rs`. |
 
 ## Engine settings
 
@@ -36,7 +38,7 @@ erDiagram
     repos ||--o{ events : "repo_key"
 ```
 
-`http_cache`, `tracker_runs`, `meta` and `news_pins` stand alone. No foreign key has `ON DELETE`; the only DELETEs in the code are `unpin_post` on `news_pins` and `seed::sync` replacing a build's `images` rows when the file's list changes (images are display content from `builds.json`, not history).
+`http_cache`, `tracker_runs`, `meta`, `news_pins` and `api_keys` stand alone. No foreign key has `ON DELETE`; the only DELETEs in the code are `unpin_post` on `news_pins` and `seed::sync` replacing a build's `images` rows when the file's list changes (images are display content from `builds.json`, not history).
 
 ## Tables
 
@@ -217,13 +219,31 @@ Added by `0002_news_pins.sql`. Creator posts pinned by an editor, shown with X's
 
 Writes: `api::pin_post` (`INSERT OR IGNORE`), `api::unpin_post` (`DELETE`). Reads: `api::news` (all rows, sorted in Rust by id length then value). Not append-only: pins are config, not history. See [../tracking/x-feed.md](../tracking/x-feed.md).
 
+### `api_keys`
+
+Added by `0006_api_keys.sql`. Keys for the public data API (`/api/v1`). Only a hash of each key is stored; the key itself is shown once, when it is created.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | Used by `keys revoke <id>` and `DELETE /api/editor/keys/{id}`. |
+| `name` | TEXT NOT NULL | Who the key was given to (1 to 80 characters). |
+| `scope` | TEXT NOT NULL DEFAULT `'data'`, CHECK `data`/`embed` | `embed` keys only load `/api/v1/embed/*`. |
+| `prefix` | TEXT NOT NULL | First 12 characters of the key (`act_` + 8 hex), to tell keys apart. |
+| `key_hash` | TEXT NOT NULL UNIQUE | Hex SHA-256 of the full key (`public_api::hash_key`). |
+| `created_at` | TEXT NOT NULL | |
+| `revoked_at` | TEXT | Set = the key no longer works. |
+| `last_used_at` | TEXT | Time of the last accepted request (written about once a minute). |
+| `uses` | INTEGER NOT NULL DEFAULT 0 | Accepted requests, cached embed hits included; counted in memory, added about once a minute. |
+
+Writes: `public_api::create` (INSERT, from `POST /api/editor/keys` and `activity-server keys new`), `public_api::revoke` (UPDATE `revoked_at` once), `Public::flush` (UPDATE `last_used_at`, `uses` once a minute from the in-memory counts that `public_api::authorize` keeps). Reads: `public_api::authorize` (by `key_hash`), `public_api::list`. Not append-only history: rows are updated in place, but never deleted, so a revoked key keeps its row. See [public-api.md](public-api.md).
+
 ## Append-only conventions
 
 - History tables are `snapshots`, `benchmarks`, `benchmark_retirements`, `repo_stats`, `events`, `tracker_runs`. Code only INSERTs into them (plus `tracker_runs` finishing its own row). A change to a build is a new `snapshots` row with `source`, `editor`, `reason`, never an UPDATE.
 - Builds are retired (`removed_at`, `removed_note`), never deleted. No code currently retires a build after the seed; do it with a manual SQL UPDATE or add an editor endpoint.
 - Scores are derived on read (`score::compute`), never stored, so changing the formula re-scores all history.
 - `INSERT OR IGNORE` + stable ids make tracker runs idempotent.
-- Mutable state lives only in `builds` (descriptive fields, `updated_at`), `repos` (sync status, rename), `http_cache`, `meta`, `news_pins`.
+- Mutable state lives only in `builds` (descriptive fields, `updated_at`), `repos` (sync status, rename), `http_cache`, `meta`, `news_pins`, `api_keys` (`revoked_at`, `last_used_at`, `uses`).
 
 ## Backup and inspection
 
@@ -237,7 +257,7 @@ Writes: `api::pin_post` (`INSERT OR IGNORE`), `api::unpin_post` (`DELETE`). Read
 
 ## How to change the schema
 
-1. Add the next numbered file, e.g. `server/migrations/0006_<name>.sql`. Do not edit an existing migration such as `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
+1. Add the next numbered file, e.g. `server/migrations/0007_<name>.sql`. Do not edit an existing migration such as `0001_init.sql` (sqlx checksums applied migrations and will refuse to start).
 2. Backfill existing rows inside the migration if needed; the seed only runs on an empty `builds` table and `sync` does not backfill new columns.
 3. Update the writers (`seed.rs`, `tracker.rs`, `api.rs`) and the row structs in `api.rs` if the API should expose the column.
 4. `cargo build && cargo run` against a copy of a real DB to check the migration applies; `cargo test`.
@@ -256,5 +276,6 @@ Writes: `api::pin_post` (`INSERT OR IGNORE`), `api::unpin_post` (`DELETE`). Read
 - [README.md](README.md) - server overview and adding a migration
 - [api.md](api.md) - which endpoint reads which table
 - [config.md](config.md) - `DATABASE_URL`
+- [public-api.md](public-api.md) - `api_keys` and the public API
 - [../tracking/tracker.md](../tracking/tracker.md), [../tracking/history-and-events.md](../tracking/history-and-events.md), [../tracking/seed-data.md](../tracking/seed-data.md), [../tracking/scoring.md](../tracking/scoring.md)
 - [../ops/deploy.md](../ops/deploy.md)
